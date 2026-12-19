@@ -1399,11 +1399,13 @@ Object.defineProperty($5c300232e2fb99f1$exports, "__esModule", {
     options = options || {};
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment -- upstream HA
     // @ts-ignore
-    detail = detail === null || detail === undefined ? {} : detail;
+    // Diverges from upstream (Sonar S6606): `??` is equivalent to the explicit
+    // null/undefined ternaries used upstream.
+    detail = detail ?? {};
     const event = new Event(type, {
-        bubbles: options.bubbles === undefined ? true : options.bubbles,
+        bubbles: options.bubbles ?? true,
         cancelable: Boolean(options.cancelable),
-        composed: options.composed === undefined ? true : options.composed
+        composed: options.composed ?? true
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- upstream HA Event detail
     event.detail = detail;
@@ -2189,6 +2191,48 @@ const $f5cecba293939c1a$export$569cbbd0d9d55043 = (element, hass, setup, config)
 };
 
 
+var $f14e78138687b521$exports = {};
+"use strict";
+Object.defineProperty($f14e78138687b521$exports, "__esModule", {
+    value: true
+});
+$f14e78138687b521$exports.isDeviceInConfigEntries = $f14e78138687b521$exports.getDeviceConfigEntryIds = $f14e78138687b521$exports.getDevice = void 0;
+/**
+ * Retrieves a device from `hass.devices`.
+ */ const $f14e78138687b521$var$getDevice = (hass, deviceId)=>{
+    const device = hass.devices[deviceId];
+    if (!device) return undefined;
+    return {
+        id: device.id,
+        config_entries: device.config_entries,
+        config_entry_id: device.config_entry_id,
+        identifiers: device.identifiers,
+        manufacturer: device.manufacturer,
+        model: device.model,
+        model_id: device.model_id,
+        name: device.name,
+        name_by_user: device.name_by_user,
+        serial_number: device.serial_number
+    };
+};
+$f14e78138687b521$exports.getDevice = $f14e78138687b521$var$getDevice;
+/**
+ * Returns the config entry ids a device belongs to.
+ * Prefers `config_entry_id` (HA 2026.8+) and falls back to the deprecated
+ * `config_entries` list for older Home Assistant versions.
+ */ const $f14e78138687b521$var$getDeviceConfigEntryIds = (device)=>{
+    if (device.config_entry_id) return [
+        device.config_entry_id
+    ];
+    return device.config_entries ?? [];
+};
+$f14e78138687b521$exports.getDeviceConfigEntryIds = $f14e78138687b521$var$getDeviceConfigEntryIds;
+/**
+ * Whether a device belongs to any of the given config entries.
+ */ const $f14e78138687b521$var$isDeviceInConfigEntries = (device, entryIds)=>(0, $f14e78138687b521$exports.getDeviceConfigEntryIds)(device).some((id)=>entryIds.includes(id));
+$f14e78138687b521$exports.isDeviceInConfigEntries = $f14e78138687b521$var$isDeviceInConfigEntries;
+
+
 const $19442883b2a008d3$export$df7b058ef38e4826 = async (hass)=>{
     const registries = await hass.callWS({
         type: 'config_entries/get',
@@ -2196,7 +2240,9 @@ const $19442883b2a008d3$export$df7b058ef38e4826 = async (hass)=>{
     });
     const registry = registries[0];
     if (!registry) return undefined;
-    return Object.values(hass.devices).find((device)=>device.config_entries.includes(registry.entry_id));
+    return Object.values(hass.devices).find((device)=>(0, $f14e78138687b521$exports.isDeviceInConfigEntries)(device, [
+            registry.entry_id
+        ]));
 };
 
 
@@ -3373,40 +3419,47 @@ const $a86cb9e0bfa570bf$export$7626afb5d912489d = (params)=>{
 
 
 /*!
- * Chart.js v4.5.1
+ * Chart.js v4.6.3
  * https://www.chartjs.org
- * (c) 2025 Chart.js Contributors
+ * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */ /*!
- * Chart.js v4.5.1
+ * Chart.js v4.6.3
  * https://www.chartjs.org
- * (c) 2025 Chart.js Contributors
+ * (c) 2026 Chart.js Contributors
  * Released under the MIT License
  */ /*!
- * @kurkle/color v0.3.4
+ * @kurkle/color v0.6.6
  * https://github.com/kurkle/color#readme
- * (c) 2024 Jukka Kurkela
+ * (c) 2026 Jukka Kurkela
  * Released under the MIT License
- */ function $98ed56a18edeab18$export$2077e0241d6afd3c(v) {
-    return v + 0.5 | 0;
+ */ // src/byte.ts
+function $98ed56a18edeab18$export$2077e0241d6afd3c(value) {
+    return value + 0.5 | 0;
 }
-const $98ed56a18edeab18$export$837ba5c449269406 = (v, l, h)=>Math.max(Math.min(v, h), l);
-function $98ed56a18edeab18$export$bcc6e673dfa14d36(v) {
-    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(v * 2.55), 0, 255);
+var $98ed56a18edeab18$export$837ba5c449269406 = (value, min, max)=>Math.max(Math.min(value, max), min);
+function $98ed56a18edeab18$export$bcc6e673dfa14d36(percent) {
+    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(percent * 255 / 100), 0, 255);
 }
-function $98ed56a18edeab18$export$869b26d4e1bbdb63(v) {
-    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(v / 2.55), 0, 100);
+function $98ed56a18edeab18$export$869b26d4e1bbdb63(byte) {
+    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(byte / 2.55), 0, 100);
 }
-function $98ed56a18edeab18$export$ed9bd8dcaeba14f6(v) {
-    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(v * 255), 0, 255);
+function $98ed56a18edeab18$export$ed9bd8dcaeba14f6(ratio) {
+    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(ratio * 255), 0, 255);
 }
-function $98ed56a18edeab18$export$dbf961a8d278dbef(v) {
-    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(v / 2.55) / 100, 0, 1);
+function $98ed56a18edeab18$export$dbf961a8d278dbef(byte) {
+    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(byte / 2.55) / 100, 0, 1);
 }
-function $98ed56a18edeab18$export$aa35ef1f24408ab9(v) {
-    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(v * 100), 0, 100);
+function $98ed56a18edeab18$export$aa35ef1f24408ab9(ratio) {
+    return $98ed56a18edeab18$export$837ba5c449269406($98ed56a18edeab18$export$2077e0241d6afd3c(ratio * 100), 0, 100);
 }
-const $98ed56a18edeab18$var$map$1 = {
+function $98ed56a18edeab18$export$988633967de92230(value, percent) {
+    if (value === void 0) return 255;
+    const v = value === "none" ? 0 : +value;
+    return percent ? $98ed56a18edeab18$export$bcc6e673dfa14d36(v) : $98ed56a18edeab18$export$ed9bd8dcaeba14f6(v);
+}
+// src/hex.ts
+var $98ed56a18edeab18$var$map = {
     0: 0,
     1: 1,
     2: 2,
@@ -3418,51 +3471,49 @@ const $98ed56a18edeab18$var$map$1 = {
     8: 8,
     9: 9,
     A: 10,
-    B: 11,
-    C: 12,
-    D: 13,
-    E: 14,
-    F: 15,
     a: 10,
+    B: 11,
     b: 11,
+    C: 12,
     c: 12,
+    D: 13,
     d: 13,
+    E: 14,
     e: 14,
+    F: 15,
     f: 15
 };
-const $98ed56a18edeab18$var$hex = [
-    ...'0123456789ABCDEF'
+var $98ed56a18edeab18$var$hex = [
+    ..."0123456789ABCDEF"
 ];
-const $98ed56a18edeab18$var$h1 = (b)=>$98ed56a18edeab18$var$hex[b & 0xF];
-const $98ed56a18edeab18$var$h2 = (b)=>$98ed56a18edeab18$var$hex[(b & 0xF0) >> 4] + $98ed56a18edeab18$var$hex[b & 0xF];
-const $98ed56a18edeab18$var$eq = (b)=>(b & 0xF0) >> 4 === (b & 0xF);
-const $98ed56a18edeab18$var$isShort = (v)=>$98ed56a18edeab18$var$eq(v.r) && $98ed56a18edeab18$var$eq(v.g) && $98ed56a18edeab18$var$eq(v.b) && $98ed56a18edeab18$var$eq(v.a);
+var $98ed56a18edeab18$var$h1 = (b)=>$98ed56a18edeab18$var$hex[b & 15];
+var $98ed56a18edeab18$var$h2 = (b)=>$98ed56a18edeab18$var$hex[(b & 240) >> 4] + $98ed56a18edeab18$var$hex[b & 15];
+var $98ed56a18edeab18$var$eq = (b)=>(b & 240) >> 4 === (b & 15);
+var $98ed56a18edeab18$var$isShort = (v)=>$98ed56a18edeab18$var$eq(v.r) && $98ed56a18edeab18$var$eq(v.g) && $98ed56a18edeab18$var$eq(v.b) && $98ed56a18edeab18$var$eq(v.a);
 function $98ed56a18edeab18$export$625a38b961e8b5e9(str) {
-    var len = str.length;
-    var ret;
-    if (str[0] === '#') {
-        if (len === 4 || len === 5) ret = {
-            r: 255 & $98ed56a18edeab18$var$map$1[str[1]] * 17,
-            g: 255 & $98ed56a18edeab18$var$map$1[str[2]] * 17,
-            b: 255 & $98ed56a18edeab18$var$map$1[str[3]] * 17,
-            a: len === 5 ? $98ed56a18edeab18$var$map$1[str[4]] * 17 : 255
-        };
-        else if (len === 7 || len === 9) ret = {
-            r: $98ed56a18edeab18$var$map$1[str[1]] << 4 | $98ed56a18edeab18$var$map$1[str[2]],
-            g: $98ed56a18edeab18$var$map$1[str[3]] << 4 | $98ed56a18edeab18$var$map$1[str[4]],
-            b: $98ed56a18edeab18$var$map$1[str[5]] << 4 | $98ed56a18edeab18$var$map$1[str[6]],
-            a: len === 9 ? $98ed56a18edeab18$var$map$1[str[7]] << 4 | $98ed56a18edeab18$var$map$1[str[8]] : 255
-        };
-    }
-    return ret;
+    if (str[0] !== "#") return;
+    const len = str.length;
+    if (len === 4 || len === 5) return {
+        a: len === 5 ? $98ed56a18edeab18$var$map[str[4]] << 4 | $98ed56a18edeab18$var$map[str[4]] : 255,
+        b: $98ed56a18edeab18$var$map[str[3]] << 4 | $98ed56a18edeab18$var$map[str[3]],
+        g: $98ed56a18edeab18$var$map[str[2]] << 4 | $98ed56a18edeab18$var$map[str[2]],
+        r: $98ed56a18edeab18$var$map[str[1]] << 4 | $98ed56a18edeab18$var$map[str[1]]
+    };
+    if (len === 7 || len === 9) return {
+        a: len === 9 ? $98ed56a18edeab18$var$map[str[7]] << 4 | $98ed56a18edeab18$var$map[str[8]] : 255,
+        b: $98ed56a18edeab18$var$map[str[5]] << 4 | $98ed56a18edeab18$var$map[str[6]],
+        g: $98ed56a18edeab18$var$map[str[3]] << 4 | $98ed56a18edeab18$var$map[str[4]],
+        r: $98ed56a18edeab18$var$map[str[1]] << 4 | $98ed56a18edeab18$var$map[str[2]]
+    };
 }
-const $98ed56a18edeab18$var$alpha = (a, f)=>a < 255 ? f(a) : '';
-function $98ed56a18edeab18$export$1b06654353ef9f67(v) {
-    var f = $98ed56a18edeab18$var$isShort(v) ? $98ed56a18edeab18$var$h1 : $98ed56a18edeab18$var$h2;
-    return v ? '#' + f(v.r) + f(v.g) + f(v.b) + $98ed56a18edeab18$var$alpha(v.a, f) : undefined;
+var $98ed56a18edeab18$var$alpha = (a, f)=>a < 255 ? f(a) : "";
+function $98ed56a18edeab18$export$1b06654353ef9f67(color) {
+    const f = color && $98ed56a18edeab18$var$isShort(color) ? $98ed56a18edeab18$var$h1 : $98ed56a18edeab18$var$h2;
+    return color ? `#${f(color.r)}${f(color.g)}${f(color.b)}${$98ed56a18edeab18$var$alpha(color.a, f)}` : void 0;
 }
-const $98ed56a18edeab18$var$HUE_RE = /^(hsla?|hwb|hsv)\(\s*([-+.e\d]+)(?:deg)?[\s,]+([-+.e\d]+)%[\s,]+([-+.e\d]+)%(?:[\s,]+([-+.e\d]+)(%)?)?\s*\)$/;
-function $98ed56a18edeab18$var$hsl2rgbn(h, s, l) {
+// src/hue.ts
+var $98ed56a18edeab18$var$HUE_RE = /^(hsla?|hwb|hsv)\(\s*([-+.e\d]+)(?:deg)?[\s,]+([-+.e\d]+)%[\s,]+([-+.e\d]+)%(?:[\s,/]+([-+.e\d]+)(%)?)?\s*\)$/;
+function $98ed56a18edeab18$export$56e42cceb30fa485(h, s, l) {
     const a = s * Math.min(l, 1 - l);
     const f = (n, k = (n + h / 30) % 12)=>l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
     return [
@@ -3480,7 +3531,7 @@ function $98ed56a18edeab18$var$hsv2rgbn(h, s, v) {
     ];
 }
 function $98ed56a18edeab18$var$hwb2rgbn(h, w, b) {
-    const rgb = $98ed56a18edeab18$var$hsl2rgbn(h, 1, 0.5);
+    const rgb = $98ed56a18edeab18$export$56e42cceb30fa485(h, 1, 0.5);
     let i;
     if (w + b > 1) {
         i = 1 / (w + b);
@@ -3498,15 +3549,17 @@ function $98ed56a18edeab18$var$hueValue(r, g, b, d, max) {
     if (g === max) return (b - r) / d + 2;
     return (r - g) / d + 4;
 }
-function $98ed56a18edeab18$export$b5ba70b240f8f7f(v) {
+function $98ed56a18edeab18$export$b5ba70b240f8f7f(color) {
     const range = 255;
-    const r = v.r / range;
-    const g = v.g / range;
-    const b = v.b / range;
+    const r = color.r / range;
+    const g = color.g / range;
+    const b = color.b / range;
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
     const l = (max + min) / 2;
-    let h, s, d;
+    let h = 0;
+    let s = 0;
+    let d;
     if (max !== min) {
         d = max - min;
         s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
@@ -3523,7 +3576,7 @@ function $98ed56a18edeab18$var$calln(f, a, b, c) {
     return (Array.isArray(a) ? f(a[0], a[1], a[2]) : f(a, b, c)).map($98ed56a18edeab18$export$ed9bd8dcaeba14f6);
 }
 function $98ed56a18edeab18$export$4c15bd42559b811d(h, s, l) {
-    return $98ed56a18edeab18$var$calln($98ed56a18edeab18$var$hsl2rgbn, h, s, l);
+    return $98ed56a18edeab18$var$calln($98ed56a18edeab18$export$56e42cceb30fa485, h, s, l);
 }
 function $98ed56a18edeab18$export$e2710022c70fc9ee(h, w, b) {
     return $98ed56a18edeab18$var$calln($98ed56a18edeab18$var$hwb2rgbn, h, w, b);
@@ -3536,534 +3589,505 @@ function $98ed56a18edeab18$var$hue(h) {
 }
 function $98ed56a18edeab18$export$5e91288c399be4f9(str) {
     const m = $98ed56a18edeab18$var$HUE_RE.exec(str);
-    let a = 255;
     let v;
-    if (!m) return;
-    if (m[5] !== v) a = m[6] ? $98ed56a18edeab18$export$bcc6e673dfa14d36(+m[5]) : $98ed56a18edeab18$export$ed9bd8dcaeba14f6(+m[5]);
+    if (!m) return void 0;
+    const a = $98ed56a18edeab18$export$988633967de92230(m[5], m[6]);
     const h = $98ed56a18edeab18$var$hue(+m[2]);
     const p1 = +m[3] / 100;
     const p2 = +m[4] / 100;
-    if (m[1] === 'hwb') v = $98ed56a18edeab18$export$e2710022c70fc9ee(h, p1, p2);
-    else if (m[1] === 'hsv') v = $98ed56a18edeab18$export$b785a357c84e4a04(h, p1, p2);
+    if (m[1] === "hwb") v = $98ed56a18edeab18$export$e2710022c70fc9ee(h, p1, p2);
+    else if (m[1] === "hsv") v = $98ed56a18edeab18$export$b785a357c84e4a04(h, p1, p2);
     else v = $98ed56a18edeab18$export$4c15bd42559b811d(h, p1, p2);
     return {
-        r: v[0],
-        g: v[1],
+        a: a,
         b: v[2],
-        a: a
+        g: v[1],
+        r: v[0]
     };
 }
-function $98ed56a18edeab18$export$bb628a54ab399bc9(v, deg) {
-    var h = $98ed56a18edeab18$export$b5ba70b240f8f7f(v);
-    h[0] = $98ed56a18edeab18$var$hue(h[0] + deg);
-    h = $98ed56a18edeab18$export$4c15bd42559b811d(h);
-    v.r = h[0];
-    v.g = h[1];
-    v.b = h[2];
+function $98ed56a18edeab18$export$bb628a54ab399bc9(color, degrees) {
+    const h = $98ed56a18edeab18$export$b5ba70b240f8f7f(color);
+    const rgb = $98ed56a18edeab18$export$56e42cceb30fa485($98ed56a18edeab18$var$hue(h[0] + degrees), h[1], h[2]);
+    color.r = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[0]);
+    color.g = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[1]);
+    color.b = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[2]);
 }
-function $98ed56a18edeab18$export$a197af1c58e6260c(v) {
-    if (!v) return;
-    const a = $98ed56a18edeab18$export$b5ba70b240f8f7f(v);
+function $98ed56a18edeab18$export$a197af1c58e6260c(color) {
+    if (!color) return void 0;
+    const a = $98ed56a18edeab18$export$b5ba70b240f8f7f(color);
     const h = a[0];
     const s = $98ed56a18edeab18$export$aa35ef1f24408ab9(a[1]);
     const l = $98ed56a18edeab18$export$aa35ef1f24408ab9(a[2]);
-    return v.a < 255 ? `hsla(${h}, ${s}%, ${l}%, ${$98ed56a18edeab18$export$dbf961a8d278dbef(v.a)})` : `hsl(${h}, ${s}%, ${l}%)`;
+    return color.a < 255 ? `hsla(${h}, ${s}%, ${l}%, ${$98ed56a18edeab18$export$dbf961a8d278dbef(color.a)})` : `hsl(${h}, ${s}%, ${l}%)`;
 }
-const $98ed56a18edeab18$var$map = {
-    x: 'dark',
-    Z: 'light',
-    Y: 're',
-    X: 'blu',
-    W: 'gr',
-    V: 'medium',
-    U: 'slate',
-    A: 'ee',
-    T: 'ol',
-    S: 'or',
-    B: 'ra',
-    C: 'lateg',
-    D: 'ights',
-    R: 'in',
-    Q: 'turquois',
-    E: 'hi',
-    P: 'ro',
-    O: 'al',
-    N: 'le',
-    M: 'de',
-    L: 'yello',
-    F: 'en',
-    K: 'ch',
-    G: 'arks',
-    H: 'ea',
-    I: 'ightg',
-    J: 'wh'
-};
-const $98ed56a18edeab18$var$names$1 = {
-    OiceXe: 'f0f8ff',
-    antiquewEte: 'faebd7',
-    aqua: 'ffff',
-    aquamarRe: '7fffd4',
-    azuY: 'f0ffff',
-    beige: 'f5f5dc',
-    bisque: 'ffe4c4',
-    black: '0',
-    blanKedOmond: 'ffebcd',
-    Xe: 'ff',
-    XeviTet: '8a2be2',
-    bPwn: 'a52a2a',
-    burlywood: 'deb887',
-    caMtXe: '5f9ea0',
-    KartYuse: '7fff00',
-    KocTate: 'd2691e',
-    cSO: 'ff7f50',
-    cSnflowerXe: '6495ed',
-    cSnsilk: 'fff8dc',
-    crimson: 'dc143c',
-    cyan: 'ffff',
-    xXe: '8b',
-    xcyan: '8b8b',
-    xgTMnPd: 'b8860b',
-    xWay: 'a9a9a9',
-    xgYF: '6400',
-    xgYy: 'a9a9a9',
-    xkhaki: 'bdb76b',
-    xmagFta: '8b008b',
-    xTivegYF: '556b2f',
-    xSange: 'ff8c00',
-    xScEd: '9932cc',
-    xYd: '8b0000',
-    xsOmon: 'e9967a',
-    xsHgYF: '8fbc8f',
-    xUXe: '483d8b',
-    xUWay: '2f4f4f',
-    xUgYy: '2f4f4f',
-    xQe: 'ced1',
-    xviTet: '9400d3',
-    dAppRk: 'ff1493',
-    dApskyXe: 'bfff',
-    dimWay: '696969',
-    dimgYy: '696969',
-    dodgerXe: '1e90ff',
-    fiYbrick: 'b22222',
-    flSOwEte: 'fffaf0',
-    foYstWAn: '228b22',
-    fuKsia: 'ff00ff',
-    gaRsbSo: 'dcdcdc',
-    ghostwEte: 'f8f8ff',
-    gTd: 'ffd700',
-    gTMnPd: 'daa520',
-    Way: '808080',
-    gYF: '8000',
-    gYFLw: 'adff2f',
-    gYy: '808080',
-    honeyMw: 'f0fff0',
-    hotpRk: 'ff69b4',
-    RdianYd: 'cd5c5c',
-    Rdigo: '4b0082',
-    ivSy: 'fffff0',
-    khaki: 'f0e68c',
-    lavFMr: 'e6e6fa',
-    lavFMrXsh: 'fff0f5',
-    lawngYF: '7cfc00',
-    NmoncEffon: 'fffacd',
-    ZXe: 'add8e6',
-    ZcSO: 'f08080',
-    Zcyan: 'e0ffff',
-    ZgTMnPdLw: 'fafad2',
-    ZWay: 'd3d3d3',
-    ZgYF: '90ee90',
-    ZgYy: 'd3d3d3',
-    ZpRk: 'ffb6c1',
-    ZsOmon: 'ffa07a',
-    ZsHgYF: '20b2aa',
-    ZskyXe: '87cefa',
-    ZUWay: '778899',
-    ZUgYy: '778899',
-    ZstAlXe: 'b0c4de',
-    ZLw: 'ffffe0',
-    lime: 'ff00',
-    limegYF: '32cd32',
-    lRF: 'faf0e6',
-    magFta: 'ff00ff',
-    maPon: '800000',
-    VaquamarRe: '66cdaa',
-    VXe: 'cd',
-    VScEd: 'ba55d3',
-    VpurpN: '9370db',
-    VsHgYF: '3cb371',
-    VUXe: '7b68ee',
-    VsprRggYF: 'fa9a',
-    VQe: '48d1cc',
-    VviTetYd: 'c71585',
-    midnightXe: '191970',
-    mRtcYam: 'f5fffa',
-    mistyPse: 'ffe4e1',
-    moccasR: 'ffe4b5',
-    navajowEte: 'ffdead',
-    navy: '80',
-    Tdlace: 'fdf5e6',
-    Tive: '808000',
-    TivedBb: '6b8e23',
-    Sange: 'ffa500',
-    SangeYd: 'ff4500',
-    ScEd: 'da70d6',
-    pOegTMnPd: 'eee8aa',
-    pOegYF: '98fb98',
-    pOeQe: 'afeeee',
-    pOeviTetYd: 'db7093',
-    papayawEp: 'ffefd5',
-    pHKpuff: 'ffdab9',
-    peru: 'cd853f',
-    pRk: 'ffc0cb',
-    plum: 'dda0dd',
-    powMrXe: 'b0e0e6',
-    purpN: '800080',
-    YbeccapurpN: '663399',
-    Yd: 'ff0000',
-    Psybrown: 'bc8f8f',
-    PyOXe: '4169e1',
-    saddNbPwn: '8b4513',
-    sOmon: 'fa8072',
-    sandybPwn: 'f4a460',
-    sHgYF: '2e8b57',
-    sHshell: 'fff5ee',
-    siFna: 'a0522d',
-    silver: 'c0c0c0',
-    skyXe: '87ceeb',
-    UXe: '6a5acd',
-    UWay: '708090',
-    UgYy: '708090',
-    snow: 'fffafa',
-    sprRggYF: 'ff7f',
-    stAlXe: '4682b4',
-    tan: 'd2b48c',
-    teO: '8080',
-    tEstN: 'd8bfd8',
-    tomato: 'ff6347',
-    Qe: '40e0d0',
-    viTet: 'ee82ee',
-    JHt: 'f5deb3',
-    wEte: 'ffffff',
-    wEtesmoke: 'f5f5f5',
-    Lw: 'ffff00',
-    LwgYF: '9acd32'
-};
+// src/packed.ts
+var $98ed56a18edeab18$var$names = "alicebluef0f8ff antiquewhitefaebd7 aqua00ffff aquamarine7fffd4 azuref0ffff beigef5f5dc bisqueffe4c4 black000000 blanchedalmondffebcd blue0000ff blueviolet8a2be2 browna52a2a burlywooddeb887 cadetblue5f9ea0 chartreuse7fff00 chocolated2691e coralff7f50 cornflowerblue6495ed cornsilkfff8dc crimsondc143c cyan00ffff darkblue00008b darkcyan008b8b darkgoldenrodb8860b darkgraya9a9a9 darkgreen006400 darkgreya9a9a9 darkkhakibdb76b darkmagenta8b008b darkolivegreen556b2f darkorangeff8c00 darkorchid9932cc darkred8b0000 darksalmone9967a darkseagreen8fbc8f darkslateblue483d8b darkslategray2f4f4f darkslategrey2f4f4f darkturquoise00ced1 darkviolet9400d3 deeppinkff1493 deepskyblue00bfff dimgray696969 dimgrey696969 dodgerblue1e90ff firebrickb22222 floralwhitefffaf0 forestgreen228b22 fuchsiaff00ff gainsborodcdcdc ghostwhitef8f8ff goldffd700 goldenroddaa520 gray808080 green008000 greenyellowadff2f grey808080 honeydewf0fff0 hotpinkff69b4 indianredcd5c5c indigo4b0082 ivoryfffff0 khakif0e68c lavendere6e6fa lavenderblushfff0f5 lawngreen7cfc00 lemonchiffonfffacd lightblueadd8e6 lightcoralf08080 lightcyane0ffff lightgoldenrodyellowfafad2 lightgrayd3d3d3 lightgreen90ee90 lightgreyd3d3d3 lightpinkffb6c1 lightsalmonffa07a lightseagreen20b2aa lightskyblue87cefa lightslategray778899 lightslategrey778899 lightsteelblueb0c4de lightyellowffffe0 lime00ff00 limegreen32cd32 linenfaf0e6 magentaff00ff maroon800000 mediumaquamarine66cdaa mediumblue0000cd mediumorchidba55d3 mediumpurple9370db mediumseagreen3cb371 mediumslateblue7b68ee mediumspringgreen00fa9a mediumturquoise48d1cc mediumvioletredc71585 midnightblue191970 mintcreamf5fffa mistyroseffe4e1 moccasinffe4b5 navajowhiteffdead navy000080 oldlacefdf5e6 olive808000 olivedrab6b8e23 orangeffa500 orangeredff4500 orchidda70d6 palegoldenrodeee8aa palegreen98fb98 paleturquoiseafeeee palevioletreddb7093 papayawhipffefd5 peachpuffffdab9 perucd853f pinkffc0cb plumdda0dd powderblueb0e0e6 purple800080 rebeccapurple663399 redff0000 rosybrownbc8f8f royalblue4169e1 saddlebrown8b4513 salmonfa8072 sandybrownf4a460 seagreen2e8b57 seashellfff5ee siennaa0522d silverc0c0c0 skyblue87ceeb slateblue6a5acd slategray708090 slategrey708090 snowfffafa springgreen00ff7f steelblue4682b4 tand2b48c teal008080 thistled8bfd8 tomatoff6347 turquoise40e0d0 violetee82ee wheatf5deb3 whiteffffff whitesmokef5f5f5 yellowffff00 yellowgreen9acd32";
 function $98ed56a18edeab18$var$unpack() {
     const unpacked = {};
-    const keys = Object.keys($98ed56a18edeab18$var$names$1);
-    const tkeys = Object.keys($98ed56a18edeab18$var$map);
-    let i, j, k, ok, nk;
-    for(i = 0; i < keys.length; i++){
-        ok = nk = keys[i];
-        for(j = 0; j < tkeys.length; j++){
-            k = tkeys[j];
-            nk = nk.replace(k, $98ed56a18edeab18$var$map[k]);
-        }
-        k = parseInt($98ed56a18edeab18$var$names$1[ok], 16);
-        unpacked[nk] = [
-            k >> 16 & 0xFF,
-            k >> 8 & 0xFF,
-            k & 0xFF
+    for (const entry of $98ed56a18edeab18$var$names.split(" ")){
+        const k = parseInt(entry.slice(-6), 16);
+        unpacked[entry.slice(0, -6)] = [
+            k >> 16 & 255,
+            k >> 8 & 255,
+            k & 255
         ];
     }
     return unpacked;
 }
-let $98ed56a18edeab18$var$names;
+// src/names.ts
+var $98ed56a18edeab18$var$names2;
 function $98ed56a18edeab18$export$b2f06b640faad956(str) {
-    if (!$98ed56a18edeab18$var$names) {
-        $98ed56a18edeab18$var$names = $98ed56a18edeab18$var$unpack();
-        $98ed56a18edeab18$var$names.transparent = [
+    if (!$98ed56a18edeab18$var$names2) {
+        $98ed56a18edeab18$var$names2 = $98ed56a18edeab18$var$unpack();
+        $98ed56a18edeab18$var$names2.transparent = [
             0,
             0,
             0,
             0
         ];
     }
-    const a = $98ed56a18edeab18$var$names[str.toLowerCase()];
+    const a = $98ed56a18edeab18$var$names2[str.toLowerCase()];
     return a && {
-        r: a[0],
-        g: a[1],
+        a: a.length === 4 ? a[3] : 255,
         b: a[2],
-        a: a.length === 4 ? a[3] : 255
+        g: a[1],
+        r: a[0]
     };
 }
-const $98ed56a18edeab18$var$RGB_RE = /^rgba?\(\s*([-+.\d]+)(%)?[\s,]+([-+.e\d]+)(%)?[\s,]+([-+.e\d]+)(%)?(?:[\s,/]+([-+.e\d]+)(%)?)?\s*\)$/;
+// src/srgb.ts
+function $98ed56a18edeab18$export$9bf8fd1d82361c10(linear) {
+    return linear <= 31308e-7 ? linear * 12.92 : linear ** (1 / 2.4) * 1.055 - 0.055;
+}
+function $98ed56a18edeab18$export$ae978bad8e7e602d(srgb) {
+    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+}
+function $98ed56a18edeab18$export$89e29e4ab65e70a9(from, to, t) {
+    const r = $98ed56a18edeab18$export$ae978bad8e7e602d($98ed56a18edeab18$export$dbf961a8d278dbef(from.r));
+    const g = $98ed56a18edeab18$export$ae978bad8e7e602d($98ed56a18edeab18$export$dbf961a8d278dbef(from.g));
+    const b = $98ed56a18edeab18$export$ae978bad8e7e602d($98ed56a18edeab18$export$dbf961a8d278dbef(from.b));
+    return {
+        a: from.a + t * (to.a - from.a),
+        b: $98ed56a18edeab18$export$ed9bd8dcaeba14f6($98ed56a18edeab18$export$9bf8fd1d82361c10(b + t * ($98ed56a18edeab18$export$ae978bad8e7e602d($98ed56a18edeab18$export$dbf961a8d278dbef(to.b)) - b))),
+        g: $98ed56a18edeab18$export$ed9bd8dcaeba14f6($98ed56a18edeab18$export$9bf8fd1d82361c10(g + t * ($98ed56a18edeab18$export$ae978bad8e7e602d($98ed56a18edeab18$export$dbf961a8d278dbef(to.g)) - g))),
+        r: $98ed56a18edeab18$export$ed9bd8dcaeba14f6($98ed56a18edeab18$export$9bf8fd1d82361c10(r + t * ($98ed56a18edeab18$export$ae978bad8e7e602d($98ed56a18edeab18$export$dbf961a8d278dbef(to.r)) - r)))
+    };
+}
+// src/oklch.ts
+var $98ed56a18edeab18$var$OKLCH_RE = /^oklch\(\s*([-+.e\d]+|none)(%)?[\s,]+([-+.e\d]+|none)(%)?[\s,]+([-+.e\d]+|none)(deg|rad|grad|turn)?(?:[\s,/]+([-+.e\d]+|none)(%)?)?\s*\)$/;
+var $98ed56a18edeab18$var$HUE_UNITS = {
+    deg: 1,
+    grad: 0.9,
+    rad: 180 / Math.PI,
+    turn: 360
+};
+function $98ed56a18edeab18$var$rgb2oklab(r, g, b) {
+    const R = $98ed56a18edeab18$export$ae978bad8e7e602d(r / 255);
+    const G = $98ed56a18edeab18$export$ae978bad8e7e602d(g / 255);
+    const B = $98ed56a18edeab18$export$ae978bad8e7e602d(b / 255);
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+    ];
+}
+function $98ed56a18edeab18$var$oklab2rgbn(L, a, b) {
+    const l0 = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m0 = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s0 = L - 0.0894841775 * a - 1.291485548 * b;
+    const l = l0 * l0 * l0;
+    const m = m0 * m0 * m0;
+    const s = s0 * s0 * s0;
+    return [
+        $98ed56a18edeab18$export$9bf8fd1d82361c10(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+        $98ed56a18edeab18$export$9bf8fd1d82361c10(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+        $98ed56a18edeab18$export$9bf8fd1d82361c10(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
+    ];
+}
+function $98ed56a18edeab18$export$e209f35c281ae654(color) {
+    const [L, a, b] = $98ed56a18edeab18$var$rgb2oklab(color.r, color.g, color.b);
+    const C = Math.hypot(a, b);
+    let H = 0;
+    if (C >= 1e-4) {
+        H = Math.atan2(b, a) * 180 / Math.PI;
+        if (H < 0) H += 360;
+    }
+    return [
+        L,
+        C,
+        H
+    ];
+}
+function $98ed56a18edeab18$export$90f5f15f5e31fca6(l, c, h) {
+    let L;
+    let C;
+    let H;
+    if (Array.isArray(l)) {
+        L = l[0];
+        C = l[1];
+        H = l[2];
+    } else {
+        L = l;
+        C = c;
+        H = h;
+    }
+    const rad = H * Math.PI / 180;
+    const rgb = $98ed56a18edeab18$var$oklab2rgbn(L, C * Math.cos(rad), C * Math.sin(rad));
+    rgb[0] = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[0]);
+    rgb[1] = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[1]);
+    rgb[2] = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[2]);
+    return rgb;
+}
+function $98ed56a18edeab18$var$component(v) {
+    return v === "none" ? 0 : +v;
+}
+function $98ed56a18edeab18$export$4bba96b55b4d25fb(str) {
+    const m = $98ed56a18edeab18$var$OKLCH_RE.exec(str);
+    if (!m) return void 0;
+    const rawL = $98ed56a18edeab18$var$component(m[1]);
+    const l = $98ed56a18edeab18$export$837ba5c449269406(m[2] ? rawL / 100 : rawL, 0, 1);
+    const rawC = $98ed56a18edeab18$var$component(m[3]);
+    const c = Math.max(m[4] ? rawC / 100 * 0.4 : rawC, 0);
+    const h = $98ed56a18edeab18$var$component(m[5]) * (m[6] ? $98ed56a18edeab18$var$HUE_UNITS[m[6]] : 1);
+    const a = $98ed56a18edeab18$export$988633967de92230(m[7], !!m[8]);
+    const rgb = $98ed56a18edeab18$export$90f5f15f5e31fca6(l, c, h);
+    return {
+        a: a,
+        b: rgb[2],
+        g: rgb[1],
+        r: rgb[0]
+    };
+}
+function $98ed56a18edeab18$export$23d95890d50bf27(color) {
+    if (!color) return void 0;
+    const [L, C, H] = $98ed56a18edeab18$export$e209f35c281ae654(color);
+    const l = Math.round(L * 1e4) / 1e4;
+    const c = Math.round(C * 1e4) / 1e4;
+    const h = Math.round(H * 100) / 100;
+    return color.a < 255 ? `oklch(${l} ${c} ${h} / ${$98ed56a18edeab18$export$dbf961a8d278dbef(color.a)})` : `oklch(${l} ${c} ${h})`;
+}
+// src/rgb.ts
+var $98ed56a18edeab18$var$NUMBER = String.raw`([-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?)`;
+var $98ed56a18edeab18$var$RGB_RE = new RegExp(String.raw`^rgba?\(\s*${$98ed56a18edeab18$var$NUMBER}(%)?[\s,]+${$98ed56a18edeab18$var$NUMBER}(%)?[\s,]+${$98ed56a18edeab18$var$NUMBER}(%)?(?:[\s,/]+${$98ed56a18edeab18$var$NUMBER}(%)?)?\s*\)$`);
 function $98ed56a18edeab18$export$91aedb20f296e541(str) {
     const m = $98ed56a18edeab18$var$RGB_RE.exec(str);
     let a = 255;
     let r, g, b;
-    if (!m) return;
-    if (m[7] !== r) {
+    if (!m) return void 0;
+    if (m[7] !== void 0) {
         const v = +m[7];
         a = m[8] ? $98ed56a18edeab18$export$bcc6e673dfa14d36(v) : $98ed56a18edeab18$export$837ba5c449269406(v * 255, 0, 255);
     }
     r = +m[1];
     g = +m[3];
     b = +m[5];
-    r = 255 & (m[2] ? $98ed56a18edeab18$export$bcc6e673dfa14d36(r) : $98ed56a18edeab18$export$837ba5c449269406(r, 0, 255));
-    g = 255 & (m[4] ? $98ed56a18edeab18$export$bcc6e673dfa14d36(g) : $98ed56a18edeab18$export$837ba5c449269406(g, 0, 255));
-    b = 255 & (m[6] ? $98ed56a18edeab18$export$bcc6e673dfa14d36(b) : $98ed56a18edeab18$export$837ba5c449269406(b, 0, 255));
+    r = m[2] ? $98ed56a18edeab18$export$bcc6e673dfa14d36(r) : $98ed56a18edeab18$export$2077e0241d6afd3c($98ed56a18edeab18$export$837ba5c449269406(r, 0, 255));
+    g = m[4] ? $98ed56a18edeab18$export$bcc6e673dfa14d36(g) : $98ed56a18edeab18$export$2077e0241d6afd3c($98ed56a18edeab18$export$837ba5c449269406(g, 0, 255));
+    b = m[6] ? $98ed56a18edeab18$export$bcc6e673dfa14d36(b) : $98ed56a18edeab18$export$2077e0241d6afd3c($98ed56a18edeab18$export$837ba5c449269406(b, 0, 255));
     return {
-        r: r,
-        g: g,
+        a: a,
         b: b,
-        a: a
+        g: g,
+        r: r
     };
 }
-function $98ed56a18edeab18$export$9595423f22cf925a(v) {
-    return v && (v.a < 255 ? `rgba(${v.r}, ${v.g}, ${v.b}, ${$98ed56a18edeab18$export$dbf961a8d278dbef(v.a)})` : `rgb(${v.r}, ${v.g}, ${v.b})`);
+function $98ed56a18edeab18$export$9595423f22cf925a(color) {
+    return color && (color.a < 255 ? `rgba(${color.r}, ${color.g}, ${color.b}, ${$98ed56a18edeab18$export$dbf961a8d278dbef(color.a)})` : `rgb(${color.r}, ${color.g}, ${color.b})`);
 }
-const $98ed56a18edeab18$var$to = (v)=>v <= 0.0031308 ? v * 12.92 : Math.pow(v, 1.0 / 2.4) * 1.055 - 0.055;
-const $98ed56a18edeab18$var$from = (v)=>v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-function $98ed56a18edeab18$var$interpolate(rgb1, rgb2, t) {
-    const r = $98ed56a18edeab18$var$from($98ed56a18edeab18$export$dbf961a8d278dbef(rgb1.r));
-    const g = $98ed56a18edeab18$var$from($98ed56a18edeab18$export$dbf961a8d278dbef(rgb1.g));
-    const b = $98ed56a18edeab18$var$from($98ed56a18edeab18$export$dbf961a8d278dbef(rgb1.b));
-    return {
-        r: $98ed56a18edeab18$export$ed9bd8dcaeba14f6($98ed56a18edeab18$var$to(r + t * ($98ed56a18edeab18$var$from($98ed56a18edeab18$export$dbf961a8d278dbef(rgb2.r)) - r))),
-        g: $98ed56a18edeab18$export$ed9bd8dcaeba14f6($98ed56a18edeab18$var$to(g + t * ($98ed56a18edeab18$var$from($98ed56a18edeab18$export$dbf961a8d278dbef(rgb2.g)) - g))),
-        b: $98ed56a18edeab18$export$ed9bd8dcaeba14f6($98ed56a18edeab18$var$to(b + t * ($98ed56a18edeab18$var$from($98ed56a18edeab18$export$dbf961a8d278dbef(rgb2.b)) - b))),
-        a: rgb1.a + t * (rgb2.a - rgb1.a)
-    };
-}
+// src/color.ts
+var $98ed56a18edeab18$var$COMMENT_REGEXP = /\/\*[\s\S]*?\*\//g;
 function $98ed56a18edeab18$var$modHSL(v, i, ratio) {
     if (v) {
-        let tmp = $98ed56a18edeab18$export$b5ba70b240f8f7f(v);
+        const tmp = $98ed56a18edeab18$export$b5ba70b240f8f7f(v);
         tmp[i] = Math.max(0, Math.min(tmp[i] + tmp[i] * ratio, i === 0 ? 360 : 1));
-        tmp = $98ed56a18edeab18$export$4c15bd42559b811d(tmp);
-        v.r = tmp[0];
-        v.g = tmp[1];
-        v.b = tmp[2];
+        const rgb = $98ed56a18edeab18$export$56e42cceb30fa485(tmp[0], tmp[1], tmp[2]);
+        v.r = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[0]);
+        v.g = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[1]);
+        v.b = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(rgb[2]);
     }
 }
 function $98ed56a18edeab18$var$clone(v, proto) {
     return v ? Object.assign(proto || {}, v) : v;
 }
 function $98ed56a18edeab18$var$fromObject(input) {
-    var v = {
-        r: 0,
-        g: 0,
+    let v = {
+        a: 255,
         b: 0,
-        a: 255
+        g: 0,
+        r: 0
     };
     if (Array.isArray(input)) {
         if (input.length >= 3) {
             v = {
-                r: input[0],
-                g: input[1],
+                a: 255,
                 b: input[2],
-                a: 255
+                g: input[1],
+                r: input[0]
             };
             if (input.length > 3) v.a = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(input[3]);
         }
     } else {
         v = $98ed56a18edeab18$var$clone(input, {
-            r: 0,
-            g: 0,
+            a: 1,
             b: 0,
-            a: 1
+            g: 0,
+            r: 0
         });
         v.a = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(v.a);
     }
     return v;
 }
 function $98ed56a18edeab18$var$functionParse(str) {
-    if (str.charAt(0) === 'r') return $98ed56a18edeab18$export$91aedb20f296e541(str);
-    return $98ed56a18edeab18$export$5e91288c399be4f9(str);
+    const clean = (str.indexOf("/*") === -1 ? str : str.replace($98ed56a18edeab18$var$COMMENT_REGEXP, "")).trim();
+    const first = clean.charAt(0);
+    if (first === "r") return $98ed56a18edeab18$export$91aedb20f296e541(clean);
+    if (first === "o") return $98ed56a18edeab18$export$4bba96b55b4d25fb(clean);
+    return $98ed56a18edeab18$export$5e91288c399be4f9(clean);
 }
-class $98ed56a18edeab18$export$892596cec99bc70e {
-    constructor(input){
-        if (input instanceof $98ed56a18edeab18$export$892596cec99bc70e) return input;
+var $98ed56a18edeab18$export$892596cec99bc70e = class _Color {
+    /**
+   * constructor
+   * @param input
+   */ constructor(input){
+        if (input instanceof _Color) return input;
         const type = typeof input;
         let v;
-        if (type === 'object') v = $98ed56a18edeab18$var$fromObject(input);
-        else if (type === 'string') v = $98ed56a18edeab18$export$625a38b961e8b5e9(input) || $98ed56a18edeab18$export$b2f06b640faad956(input) || $98ed56a18edeab18$var$functionParse(input);
-        this._rgb = v;
-        this._valid = !!v;
+        if (type === "object") v = $98ed56a18edeab18$var$fromObject(input);
+        else if (type === "string") v = $98ed56a18edeab18$export$625a38b961e8b5e9(input) || $98ed56a18edeab18$export$b2f06b640faad956(input) || $98ed56a18edeab18$var$functionParse(input);
+        this.h = v;
+        this.i = !!v;
     }
-    get valid() {
-        return this._valid;
+    /**
+   * `true` if this is a valid color
+   * @returns {boolean}
+   */ get valid() {
+        return this.i;
     }
-    get rgb() {
-        var v = $98ed56a18edeab18$var$clone(this._rgb);
+    /**
+   * @returns {RGBA} - the color
+   */ get rgb() {
+        const v = $98ed56a18edeab18$var$clone(this.h);
         if (v) v.a = $98ed56a18edeab18$export$dbf961a8d278dbef(v.a);
         return v;
     }
-    set rgb(obj) {
-        this._rgb = $98ed56a18edeab18$var$fromObject(obj);
+    /**
+   * @param obj - the color
+   */ set rgb(obj) {
+        this.h = $98ed56a18edeab18$var$fromObject(obj);
     }
-    rgbString() {
-        return this._valid ? $98ed56a18edeab18$export$9595423f22cf925a(this._rgb) : undefined;
+    /**
+   * rgb(a) string
+   * @return {string|undefined}
+   */ rgbString() {
+        return this.i ? $98ed56a18edeab18$export$9595423f22cf925a(this.h) : void 0;
     }
-    hexString() {
-        return this._valid ? $98ed56a18edeab18$export$1b06654353ef9f67(this._rgb) : undefined;
+    /**
+   * hex string
+   * @return {string|undefined}
+   */ hexString() {
+        return this.i ? $98ed56a18edeab18$export$1b06654353ef9f67(this.h) : void 0;
     }
-    hslString() {
-        return this._valid ? $98ed56a18edeab18$export$a197af1c58e6260c(this._rgb) : undefined;
+    /**
+   * hsl(a) string
+   * @return {string|undefined}
+   */ hslString() {
+        return this.i ? $98ed56a18edeab18$export$a197af1c58e6260c(this.h) : void 0;
     }
-    mix(color, weight) {
+    /**
+   * oklch string
+   * @return {string|undefined}
+   */ oklchString() {
+        return this.i ? $98ed56a18edeab18$export$23d95890d50bf27(this.h) : void 0;
+    }
+    /**
+   * Mix another color to this color.
+   * @param color - Color to mix in
+   * @param weight - 0..1
+   * @returns {Color}
+   */ mix(color, weight = 0.5) {
         if (color) {
-            const c1 = this.rgb;
-            const c2 = color.rgb;
-            let w2;
-            const p = weight === w2 ? 0.5 : weight;
-            const w = 2 * p - 1;
-            const a = c1.a - c2.a;
-            const w1 = ((w * a === -1 ? w : (w + a) / (1 + w * a)) + 1) / 2.0;
-            w2 = 1 - w1;
-            c1.r = 0xFF & w1 * c1.r + w2 * c2.r + 0.5;
-            c1.g = 0xFF & w1 * c1.g + w2 * c2.g + 0.5;
-            c1.b = 0xFF & w1 * c1.b + w2 * c2.b + 0.5;
-            c1.a = p * c1.a + (1 - p) * c2.a;
-            this.rgb = c1;
+            const v1 = this.h;
+            const v2 = color.h;
+            const a1 = $98ed56a18edeab18$export$dbf961a8d278dbef(v1.a);
+            const a2 = $98ed56a18edeab18$export$dbf961a8d278dbef(v2.a);
+            const w = 2 * weight - 1;
+            const a = a1 - a2;
+            const w1 = ((w * a === -1 ? w : (w + a) / (1 + w * a)) + 1) / 2;
+            const w2 = 1 - w1;
+            v1.r = 255 & w1 * v1.r + w2 * v2.r + 0.5;
+            v1.g = 255 & w1 * v1.g + w2 * v2.g + 0.5;
+            v1.b = 255 & w1 * v1.b + w2 * v2.b + 0.5;
+            v1.a = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(weight * a1 + (1 - weight) * a2);
         }
         return this;
     }
-    interpolate(color, t) {
-        if (color) this._rgb = $98ed56a18edeab18$var$interpolate(this._rgb, color._rgb, t);
+    /**
+   * Interpolate a color value between this and `color`
+   * @param color
+   * @param t - 0..1
+   * @returns {Color}
+   */ interpolate(color, t) {
+        if (color) this.h = $98ed56a18edeab18$export$89e29e4ab65e70a9(this.h, color.h, t);
         return this;
     }
-    clone() {
-        return new $98ed56a18edeab18$export$892596cec99bc70e(this.rgb);
+    /**
+   * Clone
+   * @returns {Color}
+   */ clone() {
+        return new _Color(this.rgb);
     }
-    alpha(a) {
-        this._rgb.a = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(a);
+    /**
+   * Set alpha
+   * @param a - the alpha [0..1]
+   * @returns {Color}
+   */ alpha(a) {
+        this.h.a = $98ed56a18edeab18$export$ed9bd8dcaeba14f6(a);
         return this;
     }
-    clearer(ratio) {
-        const rgb = this._rgb;
+    /**
+   * Make clearer
+   * @param ratio - ratio [0..1]
+   * @returns {Color}
+   */ clearer(ratio) {
+        const rgb = this.h;
         rgb.a *= 1 - ratio;
         return this;
     }
-    greyscale() {
-        const rgb = this._rgb;
+    /**
+   * Convert to grayscale
+   * @returns {Color}
+   */ greyscale() {
+        const rgb = this.h;
         const val = $98ed56a18edeab18$export$2077e0241d6afd3c(rgb.r * 0.3 + rgb.g * 0.59 + rgb.b * 0.11);
         rgb.r = rgb.g = rgb.b = val;
         return this;
     }
-    opaquer(ratio) {
-        const rgb = this._rgb;
+    /**
+   * Opaquer
+   * @param ratio - ratio [0..1]
+   * @returns {Color}
+   */ opaquer(ratio) {
+        const rgb = this.h;
         rgb.a *= 1 + ratio;
         return this;
     }
-    negate() {
-        const v = this._rgb;
+    /**
+   * Negates the rgb value
+   * @returns {Color}
+   */ negate() {
+        const v = this.h;
         v.r = 255 - v.r;
         v.g = 255 - v.g;
         v.b = 255 - v.b;
         return this;
     }
-    lighten(ratio) {
-        $98ed56a18edeab18$var$modHSL(this._rgb, 2, ratio);
+    /**
+   * Lighten
+   * @param ratio - ratio [0..1]
+   * @returns {Color}
+   */ lighten(ratio) {
+        $98ed56a18edeab18$var$modHSL(this.h, 2, ratio);
         return this;
     }
-    darken(ratio) {
-        $98ed56a18edeab18$var$modHSL(this._rgb, 2, -ratio);
+    /**
+   * Darken
+   * @param ratio - ratio [0..1]
+   * @returns {Color}
+   */ darken(ratio) {
+        $98ed56a18edeab18$var$modHSL(this.h, 2, -ratio);
         return this;
     }
-    saturate(ratio) {
-        $98ed56a18edeab18$var$modHSL(this._rgb, 1, ratio);
+    /**
+   * Saturate
+   * @param ratio - ratio [0..1]
+   * @returns {Color}
+   */ saturate(ratio) {
+        $98ed56a18edeab18$var$modHSL(this.h, 1, ratio);
         return this;
     }
-    desaturate(ratio) {
-        $98ed56a18edeab18$var$modHSL(this._rgb, 1, -ratio);
+    /**
+   * Desaturate
+   * @param ratio - ratio [0..1]
+   * @returns {Color}
+   */ desaturate(ratio) {
+        $98ed56a18edeab18$var$modHSL(this.h, 1, -ratio);
         return this;
     }
-    rotate(deg) {
-        $98ed56a18edeab18$export$bb628a54ab399bc9(this._rgb, deg);
+    /**
+   * Rotate
+   * @param deg - degrees to rotate
+   * @returns {Color}
+   */ rotate(deg) {
+        $98ed56a18edeab18$export$bb628a54ab399bc9(this.h, deg);
         return this;
     }
-}
+};
+// src/index.esm.ts
 function $98ed56a18edeab18$export$2e2bcd8739ae039(input) {
     return new $98ed56a18edeab18$export$892596cec99bc70e(input);
 }
 
 
-/**
- * @namespace Chart.helpers
- */ /**
- * An empty function that can be used, for example, for optional callback.
- */ function $b01a7196b5650856$export$53a70dd1ebbae346() {
-/* noop */ }
-/**
- * Returns a unique id, sequentially generated from a global variable.
- */ const $b01a7196b5650856$export$2219238a014317b0 = (()=>{
+function $b01a7196b5650856$export$91c6e00c14e7e6fd(value) {
+    if (value && typeof value === 'object') {
+        const type = value.toString();
+        return type === '[object CanvasPattern]' || type === '[object CanvasGradient]';
+    }
+    return false;
+}
+function $b01a7196b5650856$export$555508cbc6add439(value) {
+    return $b01a7196b5650856$export$91c6e00c14e7e6fd(value) ? value : new (0, $98ed56a18edeab18$export$892596cec99bc70e)(value);
+}
+function $b01a7196b5650856$export$2f6ca3d3b1f80bf5(value) {
+    return $b01a7196b5650856$export$91c6e00c14e7e6fd(value) ? value : new (0, $98ed56a18edeab18$export$892596cec99bc70e)(value).saturate(0.5).darken(0.1).hexString();
+}
+function $b01a7196b5650856$export$53a70dd1ebbae346() {}
+const $b01a7196b5650856$export$53c86fa97d611818 = (()=>{
     let id = 0;
     return ()=>id++;
 })();
-/**
- * Returns true if `value` is neither null nor undefined, else returns false.
- * @param value - The value to test.
- * @since 2.7.0
- */ function $b01a7196b5650856$export$342063e11d6c3cad(value) {
+function $b01a7196b5650856$export$9fa96a7d116ea3ce(value) {
     return value === null || value === undefined;
 }
-/**
- * Returns true if `value` is an array (including typed arrays), else returns false.
- * @param value - The value to test.
- * @function
- */ function $b01a7196b5650856$export$8b22cf2602fb60ce(value) {
+function $b01a7196b5650856$export$1fbe638ecf81657e(value) {
     if (Array.isArray && Array.isArray(value)) return true;
     const type = Object.prototype.toString.call(value);
     if (type.slice(0, 7) === '[object' && type.slice(-6) === 'Array]') return true;
     return false;
 }
-/**
- * Returns true if `value` is an object (excluding null), else returns false.
- * @param value - The value to test.
- * @since 2.7.0
- */ function $b01a7196b5650856$export$23f2a1d2818174ef(value) {
+function $b01a7196b5650856$export$3d12bd131bb975d1(value) {
     return value !== null && Object.prototype.toString.call(value) === '[object Object]';
 }
-/**
- * Returns true if `value` is a finite number, else returns false
- * @param value  - The value to test.
- */ function $b01a7196b5650856$export$39b482c5e57630a8(value) {
+function $b01a7196b5650856$export$d66dc83d8cfc8dd(value) {
     return (typeof value === 'number' || value instanceof Number) && isFinite(+value);
 }
-/**
- * Returns `value` if finite, else returns `defaultValue`.
- * @param value - The value to return if defined.
- * @param defaultValue - The value to return if `value` is not finite.
- */ function $b01a7196b5650856$export$c4ce752e73470fba(value, defaultValue) {
-    return $b01a7196b5650856$export$39b482c5e57630a8(value) ? value : defaultValue;
+function $b01a7196b5650856$export$21579262ef46735b(value, defaultValue) {
+    return $b01a7196b5650856$export$d66dc83d8cfc8dd(value) ? value : defaultValue;
 }
-/**
- * Returns `value` if defined, else returns `defaultValue`.
- * @param value - The value to return if defined.
- * @param defaultValue - The value to return if `value` is undefined.
- */ function $b01a7196b5650856$export$90a7f3efeed30595(value, defaultValue) {
+function $b01a7196b5650856$export$c18d01048907ea92(value, defaultValue) {
     return typeof value === 'undefined' ? defaultValue : value;
 }
-const $b01a7196b5650856$export$953cecd6e717a553 = (value, dimension)=>typeof value === 'string' && value.endsWith('%') ? parseFloat(value) / 100 : +value / dimension;
-const $b01a7196b5650856$export$7ccc53e8f1e7dfc5 = (value, dimension)=>typeof value === 'string' && value.endsWith('%') ? parseFloat(value) / 100 * dimension : +value;
-/**
- * Calls `fn` with the given `args` in the scope defined by `thisArg` and returns the
- * value returned by `fn`. If `fn` is not a function, this method returns undefined.
- * @param fn - The function to call.
- * @param args - The arguments with which `fn` should be called.
- * @param [thisArg] - The value of `this` provided for the call to `fn`.
- */ function $b01a7196b5650856$export$3722cfe417b6ed86(fn, args, thisArg) {
+const $b01a7196b5650856$export$fef3dfd9bad05307 = (value, dimension)=>typeof value === 'string' && value.endsWith('%') ? parseFloat(value) / 100 : +value / dimension;
+const $b01a7196b5650856$export$9d0e2d13d04f7070 = (value, dimension)=>typeof value === 'string' && value.endsWith('%') ? parseFloat(value) / 100 * dimension : +value;
+function $b01a7196b5650856$export$a93c5207d687da10(fn, args, thisArg) {
     if (fn && typeof fn.call === 'function') return fn.apply(thisArg, args);
+    return undefined;
 }
-function $b01a7196b5650856$export$d66501df72047452(loopable, fn, thisArg, reverse) {
+function $b01a7196b5650856$export$f38c853ae54ed474(loopable, fn, thisArg, reverse) {
     let i, len, keys;
-    if ($b01a7196b5650856$export$8b22cf2602fb60ce(loopable)) {
+    if ($b01a7196b5650856$export$1fbe638ecf81657e(loopable)) {
         len = loopable.length;
         if (reverse) for(i = len - 1; i >= 0; i--)fn.call(thisArg, loopable[i], i);
         else for(i = 0; i < len; i++)fn.call(thisArg, loopable[i], i);
-    } else if ($b01a7196b5650856$export$23f2a1d2818174ef(loopable)) {
+    } else if ($b01a7196b5650856$export$3d12bd131bb975d1(loopable)) {
         keys = Object.keys(loopable);
         len = keys.length;
         for(i = 0; i < len; i++)fn.call(thisArg, loopable[keys[i]], keys[i]);
     }
 }
-/**
- * Returns true if the `a0` and `a1` arrays have the same content, else returns false.
- * @param a0 - The array to compare
- * @param a1 - The array to compare
- * @private
- */ function $b01a7196b5650856$export$f38c853ae54ed474(a0, a1) {
+function $b01a7196b5650856$export$2408f22a0fab9ae5(a0, a1) {
     let i, ilen, v0, v1;
     if (!a0 || !a1 || a0.length !== a1.length) return false;
     for(i = 0, ilen = a0.length; i < ilen; ++i){
@@ -4073,17 +4097,14 @@ function $b01a7196b5650856$export$d66501df72047452(loopable, fn, thisArg, revers
     }
     return true;
 }
-/**
- * Returns a deep copy of `source` without keeping references on objects and arrays.
- * @param source - The value to clone.
- */ function $b01a7196b5650856$export$667d3bf0c5f83305(source) {
-    if ($b01a7196b5650856$export$8b22cf2602fb60ce(source)) return source.map($b01a7196b5650856$export$667d3bf0c5f83305);
-    if ($b01a7196b5650856$export$23f2a1d2818174ef(source)) {
+function $b01a7196b5650856$export$7910e0436ed8d1de(source) {
+    if ($b01a7196b5650856$export$1fbe638ecf81657e(source)) return source.map($b01a7196b5650856$export$7910e0436ed8d1de);
+    if ($b01a7196b5650856$export$3d12bd131bb975d1(source)) {
         const target = Object.create(null);
         const keys = Object.keys(source);
         const klen = keys.length;
         let k = 0;
-        for(; k < klen; ++k)target[keys[k]] = $b01a7196b5650856$export$667d3bf0c5f83305(source[keys[k]]);
+        for(; k < klen; ++k)target[keys[k]] = $b01a7196b5650856$export$7910e0436ed8d1de(source[keys[k]]);
         return target;
     }
     return source;
@@ -4095,67 +4116,50 @@ function $b01a7196b5650856$var$isValidKey(key) {
         'constructor'
     ].indexOf(key) === -1;
 }
-/**
- * The default merger when Chart.helpers.merge is called without merger option.
- * Note(SB): also used by mergeConfig and mergeScaleConfig as fallback.
- * @private
- */ function $b01a7196b5650856$export$317a3d46287192d8(key, target, source, options) {
+function $b01a7196b5650856$export$61196ced6d74a310(key, target, source, options) {
     if (!$b01a7196b5650856$var$isValidKey(key)) return;
     const tval = target[key];
     const sval = source[key];
-    if ($b01a7196b5650856$export$23f2a1d2818174ef(tval) && $b01a7196b5650856$export$23f2a1d2818174ef(sval)) // eslint-disable-next-line @typescript-eslint/no-use-before-define
-    $b01a7196b5650856$export$efca4cbe5dd06740(tval, sval, options);
-    else target[key] = $b01a7196b5650856$export$667d3bf0c5f83305(sval);
+    if ($b01a7196b5650856$export$3d12bd131bb975d1(tval) && $b01a7196b5650856$export$3d12bd131bb975d1(sval)) $b01a7196b5650856$export$24baa2b76016ce0e(tval, sval, options);
+    else target[key] = $b01a7196b5650856$export$7910e0436ed8d1de(sval);
 }
-function $b01a7196b5650856$export$efca4cbe5dd06740(target, source, options) {
-    const sources = $b01a7196b5650856$export$8b22cf2602fb60ce(source) ? source : [
+function $b01a7196b5650856$export$24baa2b76016ce0e(target, source, options) {
+    const sources = $b01a7196b5650856$export$1fbe638ecf81657e(source) ? source : [
         source
     ];
     const ilen = sources.length;
-    if (!$b01a7196b5650856$export$23f2a1d2818174ef(target)) return target;
+    if (!$b01a7196b5650856$export$3d12bd131bb975d1(target)) return target;
     options = options || {};
-    const merger = options.merger || $b01a7196b5650856$export$317a3d46287192d8;
+    const merger = options.merger || $b01a7196b5650856$export$61196ced6d74a310;
     let current;
     for(let i = 0; i < ilen; ++i){
         current = sources[i];
-        if (!$b01a7196b5650856$export$23f2a1d2818174ef(current)) continue;
+        if (!$b01a7196b5650856$export$3d12bd131bb975d1(current)) continue;
         const keys = Object.keys(current);
         for(let k = 0, klen = keys.length; k < klen; ++k)merger(keys[k], target, current, options);
     }
     return target;
 }
-function $b01a7196b5650856$export$555508cbc6add439(target, source) {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
-    return $b01a7196b5650856$export$efca4cbe5dd06740(target, source, {
-        merger: $b01a7196b5650856$export$1ee57be6f6687d2c
+function $b01a7196b5650856$export$158acd800e1ef08b(target, source) {
+    return $b01a7196b5650856$export$24baa2b76016ce0e(target, source, {
+        merger: $b01a7196b5650856$export$3a1a48c8f6ef640e
     });
 }
-/**
- * Merges source[key] in target[key] only if target[key] is undefined.
- * @private
- */ function $b01a7196b5650856$export$1ee57be6f6687d2c(key, target, source) {
+function $b01a7196b5650856$export$3a1a48c8f6ef640e(key, target, source) {
     if (!$b01a7196b5650856$var$isValidKey(key)) return;
     const tval = target[key];
     const sval = source[key];
-    if ($b01a7196b5650856$export$23f2a1d2818174ef(tval) && $b01a7196b5650856$export$23f2a1d2818174ef(sval)) $b01a7196b5650856$export$555508cbc6add439(tval, sval);
-    else if (!Object.prototype.hasOwnProperty.call(target, key)) target[key] = $b01a7196b5650856$export$667d3bf0c5f83305(sval);
+    if ($b01a7196b5650856$export$3d12bd131bb975d1(tval) && $b01a7196b5650856$export$3d12bd131bb975d1(sval)) $b01a7196b5650856$export$158acd800e1ef08b(tval, sval);
+    else if (!Object.prototype.hasOwnProperty.call(target, key)) target[key] = $b01a7196b5650856$export$7910e0436ed8d1de(sval);
 }
-/**
- * @private
- */ function $b01a7196b5650856$export$9d0e2d13d04f7070(scope, value, previous, current) {
+function $b01a7196b5650856$export$9e5f44173e64f162(scope, value, previous, current) {
     if (value !== undefined) console.warn(scope + ': "' + previous + '" is deprecated. Please use "' + current + '" instead');
 }
-// resolveObjectKey resolver cache
-const $b01a7196b5650856$var$keyResolvers = {
-    // Chart.helpers.core resolveObjectKey should resolve empty key to root object
-    '': (v)=>v,
-    // default resolvers
-    x: (o)=>o.x,
-    y: (o)=>o.y
-};
-/**
- * @private
- */ function $b01a7196b5650856$export$1a8f5705751d8277(key) {
+const $b01a7196b5650856$var$keyResolvers = Object.create(null);
+$b01a7196b5650856$var$keyResolvers[''] = (v)=>v;
+$b01a7196b5650856$var$keyResolvers.x = (o)=>o.x;
+$b01a7196b5650856$var$keyResolvers.y = (o)=>o.y;
+function $b01a7196b5650856$export$dc98b0b04f4c7758(key) {
     const parts = key.split('.');
     const keys = [];
     let tmp = '';
@@ -4170,7 +4174,7 @@ const $b01a7196b5650856$var$keyResolvers = {
     return keys;
 }
 function $b01a7196b5650856$var$_getKeyResolver(key) {
-    const keys = $b01a7196b5650856$export$1a8f5705751d8277(key);
+    const keys = $b01a7196b5650856$export$dc98b0b04f4c7758(key);
     return (obj)=>{
         for (const k of keys){
             if (k === '') break;
@@ -4179,61 +4183,57 @@ function $b01a7196b5650856$var$_getKeyResolver(key) {
         return obj;
     };
 }
-function $b01a7196b5650856$export$2d1720544b23b823(obj, key) {
+function $b01a7196b5650856$export$9f4f30ee63539e24(obj, key) {
     const resolver = $b01a7196b5650856$var$keyResolvers[key] || ($b01a7196b5650856$var$keyResolvers[key] = $b01a7196b5650856$var$_getKeyResolver(key));
     return resolver(obj);
 }
-/**
- * @private
- */ function $b01a7196b5650856$export$a8550f7dbe79f93a(str) {
+function $b01a7196b5650856$export$953cecd6e717a553(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
-const $b01a7196b5650856$export$dda1d9f60106f0e9 = (value)=>typeof value !== 'undefined';
-const $b01a7196b5650856$export$a93c5207d687da10 = (value)=>typeof value === 'function';
-// Adapted from https://stackoverflow.com/questions/31128855/comparing-ecma6-sets-for-equality#31129384
-const $b01a7196b5650856$export$ee7c8ad385a60b7b = (a, b)=>{
+const $b01a7196b5650856$export$f787f51d84a910ad = (value)=>typeof value !== 'undefined';
+const $b01a7196b5650856$export$92108d983e8ee699 = (value)=>typeof value === 'function';
+const $b01a7196b5650856$export$2ed0fc6709e59212 = (a, b)=>{
     if (a.size !== b.size) return false;
     for (const item of a){
         if (!b.has(item)) return false;
     }
     return true;
 };
-/**
- * @param e - The event
- * @private
- */ function $b01a7196b5650856$export$3b513254972cfc9c(e) {
-    return e.type === 'mouseup' || e.type === 'click' || e.type === 'contextmenu';
+function $b01a7196b5650856$export$ebd11618f299a286(e, events) {
+    if (e.type === 'mouseup') return !events || !events.includes('click');
+    return e.type === 'click' || e.type === 'contextmenu';
 }
-/**
- * @alias Chart.helpers.math
- * @namespace
- */ const $b01a7196b5650856$export$56c0d5a1e737357d = Math.PI;
+function $b01a7196b5650856$export$3a6d5c9ae78a2c08(inChartArea, replay, changed) {
+    return inChartArea && (!replay || changed);
+}
+function $b01a7196b5650856$export$d141bba7fdc215a3(object, key) {
+    return Object.prototype.hasOwnProperty.call(object, key);
+}
+function $b01a7196b5650856$export$96f57966bedc81b4(scale) {
+    return !!scale && $b01a7196b5650856$export$92108d983e8ee699(scale.getPointPositionForValue);
+}
+const $b01a7196b5650856$export$56c0d5a1e737357d = Math.PI;
 const $b01a7196b5650856$export$971d5caa766a69d7 = 2 * $b01a7196b5650856$export$56c0d5a1e737357d;
-const $b01a7196b5650856$export$2ec5befb9e6c97d4 = $b01a7196b5650856$export$971d5caa766a69d7 + $b01a7196b5650856$export$56c0d5a1e737357d;
-const $b01a7196b5650856$export$53c86fa97d611818 = Number.POSITIVE_INFINITY;
-const $b01a7196b5650856$export$39c1cc7c062529d4 = $b01a7196b5650856$export$56c0d5a1e737357d / 180;
+const $b01a7196b5650856$export$407448d2b89b1813 = $b01a7196b5650856$export$971d5caa766a69d7 + $b01a7196b5650856$export$56c0d5a1e737357d;
+const $b01a7196b5650856$export$9bb611d729802a56 = Number.POSITIVE_INFINITY;
+const $b01a7196b5650856$export$db202ddc8be9136 = $b01a7196b5650856$export$56c0d5a1e737357d / 180;
 const $b01a7196b5650856$export$7f8ddf7c7c20b3cd = $b01a7196b5650856$export$56c0d5a1e737357d / 2;
-const $b01a7196b5650856$export$7a0bdf7d4a91ea88 = $b01a7196b5650856$export$56c0d5a1e737357d / 4;
-const $b01a7196b5650856$export$c18d01048907ea92 = $b01a7196b5650856$export$56c0d5a1e737357d * 2 / 3;
-const $b01a7196b5650856$export$faec65b429be379 = Math.log10;
-const $b01a7196b5650856$export$2408f22a0fab9ae5 = Math.sign;
-function $b01a7196b5650856$export$23ebac1979863676(x, y, epsilon) {
+const $b01a7196b5650856$export$3722cfe417b6ed86 = $b01a7196b5650856$export$56c0d5a1e737357d / 4;
+const $b01a7196b5650856$export$8b22cf2602fb60ce = $b01a7196b5650856$export$56c0d5a1e737357d * 2 / 3;
+const $b01a7196b5650856$export$890c4ad488842ce7 = Math.log10;
+const $b01a7196b5650856$export$f96d196f7728bb5 = Math.sign;
+function $b01a7196b5650856$export$a8550f7dbe79f93a(x, y, epsilon) {
     return Math.abs(x - y) < epsilon;
 }
-/**
- * Implementation of the nice number algorithm used in determining where axis labels will go
- */ function $b01a7196b5650856$export$b9a6b53f9be3734(range) {
+function $b01a7196b5650856$export$cf2f7c5792f80b46(range) {
     const roundedRange = Math.round(range);
-    range = $b01a7196b5650856$export$23ebac1979863676(range, roundedRange, range / 1000) ? roundedRange : range;
-    const niceRange = Math.pow(10, Math.floor($b01a7196b5650856$export$faec65b429be379(range)));
+    range = $b01a7196b5650856$export$a8550f7dbe79f93a(range, roundedRange, range / 1000) ? roundedRange : range;
+    const niceRange = Math.pow(10, Math.floor($b01a7196b5650856$export$890c4ad488842ce7(range)));
     const fraction = range / niceRange;
     const niceFraction = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
     return niceFraction * niceRange;
 }
-/**
- * Returns an array of factors sorted from 1 to sqrt(value)
- * @private
- */ function $b01a7196b5650856$export$a07804094c3ecf2d(value) {
+function $b01a7196b5650856$export$625550452a3fa3ec(value) {
     const result = [];
     const sqrt = Math.sqrt(value);
     let i;
@@ -4245,21 +4245,17 @@ function $b01a7196b5650856$export$23ebac1979863676(x, y, epsilon) {
     result.sort((a, b)=>a - b).pop();
     return result;
 }
-/**
- * Verifies that attempting to coerce n to string or number won't throw a TypeError.
- */ function $b01a7196b5650856$var$isNonPrimitive(n) {
+function $b01a7196b5650856$var$isNonPrimitive(n) {
     return typeof n === 'symbol' || typeof n === 'object' && n !== null && !(Symbol.toPrimitive in n || 'toString' in n || 'valueOf' in n);
 }
-function $b01a7196b5650856$export$d141bba7fdc215a3(n) {
+function $b01a7196b5650856$export$28f7fcd39efa255(n) {
     return !$b01a7196b5650856$var$isNonPrimitive(n) && !isNaN(parseFloat(n)) && isFinite(n);
 }
-function $b01a7196b5650856$export$a05254e7c3aeba6e(x, epsilon) {
+function $b01a7196b5650856$export$2e2af4578d910ddf(x, epsilon) {
     const rounded = Math.round(x);
     return rounded - epsilon <= x && rounded + epsilon >= x;
 }
-/**
- * @private
- */ function $b01a7196b5650856$export$a33b77bbdbb8366c(array, target, property) {
+function $b01a7196b5650856$export$8743009a87fcb00f(array, target, property) {
     let i, ilen, value;
     for(i = 0, ilen = array.length; i < ilen; i++){
         value = array[i][property];
@@ -4269,99 +4265,334 @@ function $b01a7196b5650856$export$a05254e7c3aeba6e(x, epsilon) {
         }
     }
 }
-function $b01a7196b5650856$export$625550452a3fa3ec(degrees) {
+function $b01a7196b5650856$export$8c78c7c36408ea29(degrees) {
     return degrees * ($b01a7196b5650856$export$56c0d5a1e737357d / 180);
 }
-function $b01a7196b5650856$export$3a6d5c9ae78a2c08(radians) {
+function $b01a7196b5650856$export$1ee57be6f6687d2c(radians) {
     return radians * (180 / $b01a7196b5650856$export$56c0d5a1e737357d);
 }
-/**
- * Returns the number of decimal places
- * i.e. the number of digits after the decimal point, of the value of this Number.
- * @param x - A number.
- * @returns The number of decimal places.
- * @private
- */ function $b01a7196b5650856$export$91477dc880baac21(x) {
-    if (!$b01a7196b5650856$export$39b482c5e57630a8(x)) return;
+function $b01a7196b5650856$export$ffb5f4729a158638(x) {
+    if (!$b01a7196b5650856$export$d66dc83d8cfc8dd(x)) return undefined;
     let e = 1;
     let p = 0;
     while(Math.round(x * e) / e !== x){
         e *= 10;
         p++;
+        if (!isFinite(e)) return undefined;
     }
     return p;
 }
-// Gets the angle from vertical upright to the point about a centre.
-function $b01a7196b5650856$export$96f57966bedc81b4(centrePoint, anglePoint) {
+function $b01a7196b5650856$export$306ddfe3a8403e2(centrePoint, anglePoint) {
     const distanceFromXCenter = anglePoint.x - centrePoint.x;
     const distanceFromYCenter = anglePoint.y - centrePoint.y;
     const radialDistanceFromCenter = Math.sqrt(distanceFromXCenter * distanceFromXCenter + distanceFromYCenter * distanceFromYCenter);
     let angle = Math.atan2(distanceFromYCenter, distanceFromXCenter);
-    if (angle < -0.5 * $b01a7196b5650856$export$56c0d5a1e737357d) angle += $b01a7196b5650856$export$971d5caa766a69d7; // make sure the returned angle is in the range of (-PI/2, 3PI/2]
+    if (angle < -0.5 * $b01a7196b5650856$export$56c0d5a1e737357d) angle += $b01a7196b5650856$export$971d5caa766a69d7;
     return {
         angle: angle,
         distance: radialDistanceFromCenter
     };
 }
-function $b01a7196b5650856$export$cf2f7c5792f80b46(pt1, pt2) {
+function $b01a7196b5650856$export$c9170ad7d4cd7e57(pt1, pt2) {
     return Math.sqrt(Math.pow(pt2.x - pt1.x, 2) + Math.pow(pt2.y - pt1.y, 2));
 }
-/**
- * Shortest distance between angles, in either direction.
- * @private
- */ function $b01a7196b5650856$export$f074adc9fbd50943(a, b) {
-    return (a - b + $b01a7196b5650856$export$2ec5befb9e6c97d4) % $b01a7196b5650856$export$971d5caa766a69d7 - $b01a7196b5650856$export$56c0d5a1e737357d;
+function $b01a7196b5650856$export$2d1720544b23b823(a, b) {
+    return (a - b + $b01a7196b5650856$export$407448d2b89b1813) % $b01a7196b5650856$export$971d5caa766a69d7 - $b01a7196b5650856$export$56c0d5a1e737357d;
 }
-/**
- * Normalize angle to be between 0 and 2*PI
- * @private
- */ function $b01a7196b5650856$export$ab83b03e4111b1d0(a) {
+function $b01a7196b5650856$export$a07804094c3ecf2d(a) {
     return (a % $b01a7196b5650856$export$971d5caa766a69d7 + $b01a7196b5650856$export$971d5caa766a69d7) % $b01a7196b5650856$export$971d5caa766a69d7;
 }
-/**
- * @private
- */ function $b01a7196b5650856$export$ffb5f4729a158638(angle, start, end, sameAngleIsFullCircle) {
-    const a = $b01a7196b5650856$export$ab83b03e4111b1d0(angle);
-    const s = $b01a7196b5650856$export$ab83b03e4111b1d0(start);
-    const e = $b01a7196b5650856$export$ab83b03e4111b1d0(end);
-    const angleToStart = $b01a7196b5650856$export$ab83b03e4111b1d0(s - a);
-    const angleToEnd = $b01a7196b5650856$export$ab83b03e4111b1d0(e - a);
-    const startToAngle = $b01a7196b5650856$export$ab83b03e4111b1d0(a - s);
-    const endToAngle = $b01a7196b5650856$export$ab83b03e4111b1d0(a - e);
+function $b01a7196b5650856$export$f1e1789686576879(angle, start, end, sameAngleIsFullCircle) {
+    const a = $b01a7196b5650856$export$a07804094c3ecf2d(angle);
+    const s = $b01a7196b5650856$export$a07804094c3ecf2d(start);
+    const e = $b01a7196b5650856$export$a07804094c3ecf2d(end);
+    const angleToStart = $b01a7196b5650856$export$a07804094c3ecf2d(s - a);
+    const angleToEnd = $b01a7196b5650856$export$a07804094c3ecf2d(e - a);
+    const startToAngle = $b01a7196b5650856$export$a07804094c3ecf2d(a - s);
+    const endToAngle = $b01a7196b5650856$export$a07804094c3ecf2d(a - e);
     return a === s || a === e || sameAngleIsFullCircle && s === e || angleToStart > angleToEnd && startToAngle < endToAngle;
 }
-/**
- * Limit `value` between `min` and `max`
- * @param value
- * @param min
- * @param max
- * @private
- */ function $b01a7196b5650856$export$25ce5a424b770e84(value, min, max) {
+function $b01a7196b5650856$export$a9c23c6ac3fc3eca(value, min, max) {
     return Math.max(min, Math.min(max, value));
 }
-/**
- * @param {number} value
- * @private
- */ function $b01a7196b5650856$export$71cec2538cb2c617(value) {
-    return $b01a7196b5650856$export$25ce5a424b770e84(value, -32768, 32767);
+function $b01a7196b5650856$export$4a5767248b18ef41(value) {
+    return $b01a7196b5650856$export$a9c23c6ac3fc3eca(value, -32768, 32767);
 }
-/**
- * @param value
- * @param start
- * @param end
- * @param [epsilon]
- * @private
- */ function $b01a7196b5650856$export$21579262ef46735b(value, start, end, epsilon = 1e-6) {
+function $b01a7196b5650856$export$df995fae86a55f06(value, start, end, epsilon = 1e-6) {
     return value >= Math.min(start, end) - epsilon && value <= Math.max(start, end) + epsilon;
 }
-function $b01a7196b5650856$export$f96d196f7728bb5(table, value, cmp) {
-    cmp = cmp || ((index)=>table[index] < value);
+function $b01a7196b5650856$export$e171bab687b50e0(font) {
+    if (!font || $b01a7196b5650856$export$9fa96a7d116ea3ce(font.size) || $b01a7196b5650856$export$9fa96a7d116ea3ce(font.family)) return null;
+    return (font.style ? font.style + ' ' : '') + (font.weight ? font.weight + ' ' : '') + font.size + 'px ' + font.family;
+}
+function $b01a7196b5650856$export$3466f893ebf79586(ctx, data, gc, longest, string) {
+    let textWidth = data[string];
+    if (!textWidth) {
+        textWidth = data[string] = ctx.measureText(string).width;
+        gc.push(string);
+    }
+    if (textWidth > longest) longest = textWidth;
+    return longest;
+}
+function $b01a7196b5650856$export$d66501df72047452(ctx, font, arrayOfThings, cache) {
+    cache = cache || {};
+    let data = cache.data = cache.data || {};
+    let gc = cache.garbageCollect = cache.garbageCollect || [];
+    if (cache.font !== font) {
+        data = cache.data = {};
+        gc = cache.garbageCollect = [];
+        cache.font = font;
+    }
+    ctx.save();
+    ctx.font = font;
+    let longest = 0;
+    const ilen = arrayOfThings.length;
+    let i, j, jlen, thing, nestedThing;
+    for(i = 0; i < ilen; i++){
+        thing = arrayOfThings[i];
+        if (thing !== undefined && thing !== null && !$b01a7196b5650856$export$1fbe638ecf81657e(thing)) longest = $b01a7196b5650856$export$3466f893ebf79586(ctx, data, gc, longest, thing);
+        else if ($b01a7196b5650856$export$1fbe638ecf81657e(thing)) for(j = 0, jlen = thing.length; j < jlen; j++){
+            nestedThing = thing[j];
+            if (nestedThing !== undefined && nestedThing !== null && !$b01a7196b5650856$export$1fbe638ecf81657e(nestedThing)) longest = $b01a7196b5650856$export$3466f893ebf79586(ctx, data, gc, longest, nestedThing);
+        }
+    }
+    ctx.restore();
+    const gcLen = gc.length / 2;
+    if (gcLen > arrayOfThings.length) {
+        for(i = 0; i < gcLen; i++)delete data[gc[i]];
+        gc.splice(0, gcLen);
+    }
+    return longest;
+}
+function $b01a7196b5650856$export$db3b6bfb95261072(chart, pixel, width) {
+    const devicePixelRatio = chart.currentDevicePixelRatio;
+    const halfWidth = width !== 0 ? Math.max(width / 2, 0.5) : 0;
+    return Math.round((pixel - halfWidth) * devicePixelRatio) / devicePixelRatio + halfWidth;
+}
+function $b01a7196b5650856$export$c3950d9923825c02(canvas, ctx) {
+    if (!ctx && !canvas) return;
+    ctx = ctx || canvas.getContext('2d');
+    ctx.save();
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+}
+function $b01a7196b5650856$export$ee7c8ad385a60b7b(ctx, options, x, y) {
+    $b01a7196b5650856$export$995eb9fca571757(ctx, options, x, y, null);
+}
+function $b01a7196b5650856$export$995eb9fca571757(ctx, options, x, y, w) {
+    let type, xOffset, yOffset, size, cornerRadius, width, xOffsetW, yOffsetW;
+    const style = options.pointStyle;
+    const rotation = options.rotation;
+    const radius = options.radius;
+    let rad = (rotation || 0) * $b01a7196b5650856$export$db202ddc8be9136;
+    if (style && typeof style === 'object') {
+        type = style.toString();
+        if (type === '[object HTMLImageElement]' || type === '[object HTMLCanvasElement]') {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rad);
+            ctx.drawImage(style, -style.width / 2, -style.height / 2, style.width, style.height);
+            ctx.restore();
+            return;
+        }
+    }
+    if (isNaN(radius) || radius <= 0) return;
+    ctx.beginPath();
+    switch(style){
+        default:
+            if (w) ctx.ellipse(x, y, w / 2, radius, 0, 0, $b01a7196b5650856$export$971d5caa766a69d7);
+            else ctx.arc(x, y, radius, 0, $b01a7196b5650856$export$971d5caa766a69d7);
+            ctx.closePath();
+            break;
+        case 'triangle':
+            width = w ? w / 2 : radius;
+            ctx.moveTo(x + Math.sin(rad) * width, y - Math.cos(rad) * radius);
+            rad += $b01a7196b5650856$export$8b22cf2602fb60ce;
+            ctx.lineTo(x + Math.sin(rad) * width, y - Math.cos(rad) * radius);
+            rad += $b01a7196b5650856$export$8b22cf2602fb60ce;
+            ctx.lineTo(x + Math.sin(rad) * width, y - Math.cos(rad) * radius);
+            ctx.closePath();
+            break;
+        case 'rectRounded':
+            cornerRadius = radius * 0.516;
+            size = radius - cornerRadius;
+            xOffset = Math.cos(rad + $b01a7196b5650856$export$3722cfe417b6ed86) * size;
+            xOffsetW = Math.cos(rad + $b01a7196b5650856$export$3722cfe417b6ed86) * (w ? w / 2 - cornerRadius : size);
+            yOffset = Math.sin(rad + $b01a7196b5650856$export$3722cfe417b6ed86) * size;
+            yOffsetW = Math.sin(rad + $b01a7196b5650856$export$3722cfe417b6ed86) * (w ? w / 2 - cornerRadius : size);
+            ctx.arc(x - xOffsetW, y - yOffset, cornerRadius, rad - $b01a7196b5650856$export$56c0d5a1e737357d, rad - $b01a7196b5650856$export$7f8ddf7c7c20b3cd);
+            ctx.arc(x + yOffsetW, y - xOffset, cornerRadius, rad - $b01a7196b5650856$export$7f8ddf7c7c20b3cd, rad);
+            ctx.arc(x + xOffsetW, y + yOffset, cornerRadius, rad, rad + $b01a7196b5650856$export$7f8ddf7c7c20b3cd);
+            ctx.arc(x - yOffsetW, y + xOffset, cornerRadius, rad + $b01a7196b5650856$export$7f8ddf7c7c20b3cd, rad + $b01a7196b5650856$export$56c0d5a1e737357d);
+            ctx.closePath();
+            break;
+        case 'rect':
+        case 'rectRot':
+            if (style === 'rect') {
+                if (!rotation) {
+                    size = Math.SQRT1_2 * radius;
+                    width = w ? w / 2 : size;
+                    ctx.rect(x - width, y - size, 2 * width, 2 * size);
+                    break;
+                }
+                rad += $b01a7196b5650856$export$3722cfe417b6ed86;
+            }
+            xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
+            xOffset = Math.cos(rad) * radius;
+            yOffset = Math.sin(rad) * radius;
+            yOffsetW = Math.sin(rad) * (w ? w / 2 : radius);
+            ctx.moveTo(x - xOffsetW, y - yOffset);
+            ctx.lineTo(x + yOffsetW, y - xOffset);
+            ctx.lineTo(x + xOffsetW, y + yOffset);
+            ctx.lineTo(x - yOffsetW, y + xOffset);
+            ctx.closePath();
+            break;
+        case 'crossRot':
+        case 'cross':
+            if (style === 'crossRot') rad += $b01a7196b5650856$export$3722cfe417b6ed86;
+            xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
+            xOffset = Math.cos(rad) * radius;
+            yOffset = Math.sin(rad) * radius;
+            yOffsetW = Math.sin(rad) * (w ? w / 2 : radius);
+            ctx.moveTo(x - xOffsetW, y - yOffset);
+            ctx.lineTo(x + xOffsetW, y + yOffset);
+            ctx.moveTo(x + yOffsetW, y - xOffset);
+            ctx.lineTo(x - yOffsetW, y + xOffset);
+            break;
+        case 'star':
+            xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
+            xOffset = Math.cos(rad) * radius;
+            yOffset = Math.sin(rad) * radius;
+            yOffsetW = Math.sin(rad) * (w ? w / 2 : radius);
+            ctx.moveTo(x - xOffsetW, y - yOffset);
+            ctx.lineTo(x + xOffsetW, y + yOffset);
+            ctx.moveTo(x + yOffsetW, y - xOffset);
+            ctx.lineTo(x - yOffsetW, y + xOffset);
+            rad += $b01a7196b5650856$export$3722cfe417b6ed86;
+            xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
+            xOffset = Math.cos(rad) * radius;
+            yOffset = Math.sin(rad) * radius;
+            yOffsetW = Math.sin(rad) * (w ? w / 2 : radius);
+            ctx.moveTo(x - xOffsetW, y - yOffset);
+            ctx.lineTo(x + xOffsetW, y + yOffset);
+            ctx.moveTo(x + yOffsetW, y - xOffset);
+            ctx.lineTo(x - yOffsetW, y + xOffset);
+            break;
+        case 'line':
+            xOffset = w ? w / 2 : Math.cos(rad) * radius;
+            yOffset = Math.sin(rad) * radius;
+            ctx.moveTo(x - xOffset, y - yOffset);
+            ctx.lineTo(x + xOffset, y + yOffset);
+            break;
+        case 'dash':
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + Math.cos(rad) * (w ? w / 2 : radius), y + Math.sin(rad) * radius);
+            break;
+        case false:
+            ctx.closePath();
+            break;
+    }
+    ctx.fill();
+    if (options.borderWidth > 0) ctx.stroke();
+}
+function $b01a7196b5650856$export$e7094788287c5e9b(point, area, margin) {
+    margin = margin || 0.5;
+    return !area || point && point.x > area.left - margin && point.x < area.right + margin && point.y > area.top - margin && point.y < area.bottom + margin;
+}
+function $b01a7196b5650856$export$a9c996f45e5784d0(ctx, area) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(area.left, area.top, area.right - area.left, area.bottom - area.top);
+    ctx.clip();
+}
+function $b01a7196b5650856$export$39c1cc7c062529d4(ctx) {
+    ctx.restore();
+}
+function $b01a7196b5650856$export$34aec0b863436764(ctx, previous, target, flip, mode) {
+    if (!previous) return ctx.lineTo(target.x, target.y);
+    if (mode === 'middle') {
+        const midpoint = (previous.x + target.x) / 2.0;
+        ctx.lineTo(midpoint, previous.y);
+        ctx.lineTo(midpoint, target.y);
+    } else if (mode === 'after' !== !!flip) ctx.lineTo(previous.x, target.y);
+    else ctx.lineTo(target.x, previous.y);
+    ctx.lineTo(target.x, target.y);
+}
+function $b01a7196b5650856$export$23f2a1d2818174ef(ctx, previous, target, flip) {
+    if (!previous) return ctx.lineTo(target.x, target.y);
+    ctx.bezierCurveTo(flip ? previous.cp1x : previous.cp2x, flip ? previous.cp1y : previous.cp2y, flip ? target.cp2x : target.cp1x, flip ? target.cp2y : target.cp1y, target.x, target.y);
+}
+function $b01a7196b5650856$var$setRenderOpts(ctx, opts) {
+    if (opts.translation) ctx.translate(opts.translation[0], opts.translation[1]);
+    if (!$b01a7196b5650856$export$9fa96a7d116ea3ce(opts.rotation)) ctx.rotate(opts.rotation);
+    if (opts.color) ctx.fillStyle = opts.color;
+    if (opts.textAlign) ctx.textAlign = opts.textAlign;
+    if (opts.textBaseline) ctx.textBaseline = opts.textBaseline;
+}
+function $b01a7196b5650856$var$decorateText(ctx, x, y, line, opts) {
+    if (opts.strikethrough || opts.underline) {
+        const metrics = ctx.measureText(line);
+        const left = x - metrics.actualBoundingBoxLeft;
+        const right = x + metrics.actualBoundingBoxRight;
+        const top = y - metrics.actualBoundingBoxAscent;
+        const bottom = y + metrics.actualBoundingBoxDescent;
+        const yDecoration = opts.strikethrough ? (top + bottom) / 2 : bottom;
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.beginPath();
+        ctx.lineWidth = opts.decorationWidth || 2;
+        ctx.moveTo(left, yDecoration);
+        ctx.lineTo(right, yDecoration);
+        ctx.stroke();
+    }
+}
+function $b01a7196b5650856$var$drawBackdrop(ctx, opts) {
+    const oldColor = ctx.fillStyle;
+    ctx.fillStyle = opts.color;
+    ctx.fillRect(opts.left, opts.top, opts.width, opts.height);
+    ctx.fillStyle = oldColor;
+}
+function $b01a7196b5650856$export$a05254e7c3aeba6e(ctx, text, x, y, font, opts = {}) {
+    const lines = $b01a7196b5650856$export$1fbe638ecf81657e(text) ? text : [
+        text
+    ];
+    const stroke = opts.strokeWidth > 0 && opts.strokeColor !== '';
+    let i, line;
+    ctx.save();
+    ctx.font = font.string;
+    $b01a7196b5650856$var$setRenderOpts(ctx, opts);
+    for(i = 0; i < lines.length; ++i){
+        line = lines[i];
+        if (opts.backdrop) $b01a7196b5650856$var$drawBackdrop(ctx, opts.backdrop);
+        if (stroke) {
+            if (opts.strokeColor) ctx.strokeStyle = opts.strokeColor;
+            if (!$b01a7196b5650856$export$9fa96a7d116ea3ce(opts.strokeWidth)) ctx.lineWidth = opts.strokeWidth;
+            ctx.strokeText(line, x, y, opts.maxWidth);
+        }
+        ctx.fillText(line, x, y, opts.maxWidth);
+        $b01a7196b5650856$var$decorateText(ctx, x, y, line, opts);
+        y += Number(font.lineHeight);
+    }
+    ctx.restore();
+}
+function $b01a7196b5650856$export$efca4cbe5dd06740(ctx, rect) {
+    const { x: x, y: y, w: w, h: h, radius: radius } = rect;
+    ctx.arc(x + radius.topLeft, y + radius.topLeft, radius.topLeft, 1.5 * $b01a7196b5650856$export$56c0d5a1e737357d, $b01a7196b5650856$export$56c0d5a1e737357d, true);
+    ctx.lineTo(x, y + h - radius.bottomLeft);
+    ctx.arc(x + radius.bottomLeft, y + h - radius.bottomLeft, radius.bottomLeft, $b01a7196b5650856$export$56c0d5a1e737357d, $b01a7196b5650856$export$7f8ddf7c7c20b3cd, true);
+    ctx.lineTo(x + w - radius.bottomRight, y + h);
+    ctx.arc(x + w - radius.bottomRight, y + h - radius.bottomRight, radius.bottomRight, $b01a7196b5650856$export$7f8ddf7c7c20b3cd, 0, true);
+    ctx.lineTo(x + w, y + radius.topRight);
+    ctx.arc(x + w - radius.topRight, y + radius.topRight, radius.topRight, 0, -$b01a7196b5650856$export$7f8ddf7c7c20b3cd, true);
+    ctx.lineTo(x + radius.topLeft, y);
+}
+function $b01a7196b5650856$export$2329c99376c9d0a4(table, value, cmp) {
     let hi = table.length - 1;
     let lo = 0;
-    let mid;
     while(hi - lo > 1){
-        mid = lo + hi >> 1;
-        if (cmp(mid)) lo = mid;
+        const mid = lo + hi >> 1;
+        const below = cmp ? cmp(mid) : table[mid] < value;
+        if (below) lo = mid;
         else hi = mid;
     }
     return {
@@ -4369,31 +4600,34 @@ function $b01a7196b5650856$export$f96d196f7728bb5(table, value, cmp) {
         hi: hi
     };
 }
-/**
- * Binary search
- * @param table - the table search. must be sorted!
- * @param key - property name for the value in each entry
- * @param value - value to find
- * @param last - lookup last index
- * @private
- */ const $b01a7196b5650856$export$ef35774e6d314e91 = (table, key, value, last)=>$b01a7196b5650856$export$f96d196f7728bb5(table, value, last ? (index)=>{
-        const ti = table[index][key];
-        return ti < value || ti === value && table[index + 1][key] === value;
-    } : (index)=>table[index][key] < value);
-/**
- * Reverse binary search
- * @param table - the table search. must be sorted!
- * @param key - property name for the value in each entry
- * @param value - value to find
- * @private
- */ const $b01a7196b5650856$export$ebd11618f299a286 = (table, key, value)=>$b01a7196b5650856$export$f96d196f7728bb5(table, value, (index)=>table[index][key] >= value);
-/**
- * Return subset of `values` between `min` and `max` inclusive.
- * Values are assumed to be in sorted order.
- * @param values - sorted array of values
- * @param min - min value
- * @param max - max value
- */ function $b01a7196b5650856$export$2ed0fc6709e59212(values, min, max) {
+function $b01a7196b5650856$export$b4171a6734a65d42(table, key, value, last) {
+    let hi = table.length - 1;
+    let lo = 0;
+    while(hi - lo > 1){
+        const mid = lo + hi >> 1;
+        const v = table[mid][key];
+        if (v < value || last && v === value && table[mid + 1][key] === value) lo = mid;
+        else hi = mid;
+    }
+    return {
+        lo: lo,
+        hi: hi
+    };
+}
+function $b01a7196b5650856$export$71cec2538cb2c617(table, key, value) {
+    let hi = table.length - 1;
+    let lo = 0;
+    while(hi - lo > 1){
+        const mid = lo + hi >> 1;
+        if (table[mid][key] >= value) lo = mid;
+        else hi = mid;
+    }
+    return {
+        lo: lo,
+        hi: hi
+    };
+}
+function $b01a7196b5650856$export$3b14a55fb2447963(values, min, max) {
     let start = 0;
     let end = values.length;
     while(start < end && values[start] < min)start++;
@@ -4407,7 +4641,28 @@ const $b01a7196b5650856$var$arrayEvents = [
     'splice',
     'unshift'
 ];
-function $b01a7196b5650856$export$882b5998b3b9117c(array, listener) {
+function $b01a7196b5650856$var$applySplice(array, base, args) {
+    const length = array.length;
+    const start = args[0];
+    const normalizeStart = ()=>{
+        const relative = Math.trunc(+start) || 0;
+        args[0] = relative < 0 ? Math.max(length + relative, 0) : Math.min(relative, length);
+        return args[0];
+    };
+    const native = base === Array.prototype.splice;
+    if (native && start !== null && (typeof start === 'object' || typeof start === 'function')) args[0] = {
+        valueOf: normalizeStart
+    };
+    else normalizeStart();
+    if (!native) {
+        const remaining = length - args[0];
+        args[1] = args.length === 1 ? remaining : Math.min(Math.max(Math.trunc(+args[1]) || 0, 0), remaining);
+    }
+    const removed = base.apply(array, args);
+    if (native) args[1] = removed.length;
+    return removed;
+}
+function $b01a7196b5650856$export$9d398bebfec1c039(array, listener) {
     if (array._chartjs) {
         array._chartjs.listeners.push(listener);
         return;
@@ -4422,13 +4677,13 @@ function $b01a7196b5650856$export$882b5998b3b9117c(array, listener) {
         }
     });
     $b01a7196b5650856$var$arrayEvents.forEach((key)=>{
-        const method = '_onData' + $b01a7196b5650856$export$a8550f7dbe79f93a(key);
+        const method = '_onData' + $b01a7196b5650856$export$953cecd6e717a553(key);
         const base = array[key];
         Object.defineProperty(array, key, {
             configurable: true,
             enumerable: false,
             value (...args) {
-                const res = base.apply(this, args);
+                const res = key === 'splice' && args.length ? $b01a7196b5650856$var$applySplice(this, base, args) : base.apply(this, args);
                 array._chartjs.listeners.forEach((object)=>{
                     if (typeof object[method] === 'function') object[method](...args);
                 });
@@ -4437,7 +4692,7 @@ function $b01a7196b5650856$export$882b5998b3b9117c(array, listener) {
         });
     });
 }
-function $b01a7196b5650856$export$3b14a55fb2447963(array, listener) {
+function $b01a7196b5650856$export$7a0bdf7d4a91ea88(array, listener) {
     const stub = array._chartjs;
     if (!stub) return;
     const listeners = stub.listeners;
@@ -4449,132 +4704,574 @@ function $b01a7196b5650856$export$3b14a55fb2447963(array, listener) {
     });
     delete array._chartjs;
 }
-/**
- * @param items
- */ function $b01a7196b5650856$export$71511d61b312f219(items) {
+function $b01a7196b5650856$export$39b482c5e57630a8(items) {
     const set = new Set(items);
     if (set.size === items.length) return items;
     return Array.from(set);
 }
-function $b01a7196b5650856$export$8c78c7c36408ea29(pixelSize, fontStyle, fontFamily) {
-    return fontStyle + ' ' + pixelSize + 'px ' + fontFamily;
-}
-/**
-* Request animation polyfill
-*/ const $b01a7196b5650856$export$43caf9889c228507 = function() {
-    if (typeof window === 'undefined') return function(callback) {
-        return callback();
+function $b01a7196b5650856$export$ae1af26003f05816(scopes, prefixes = [
+    ''
+], rootScopes, fallback, getTarget = ()=>scopes[0]) {
+    const finalRootScopes = rootScopes || scopes;
+    if (typeof fallback === 'undefined') fallback = $b01a7196b5650856$var$_resolve('_fallback', scopes);
+    const cache = {
+        [Symbol.toStringTag]: 'Object',
+        _cacheable: true,
+        _scopes: scopes,
+        _rootScopes: finalRootScopes,
+        _fallback: fallback,
+        _getTarget: getTarget,
+        override: (scope)=>$b01a7196b5650856$export$ae1af26003f05816([
+                scope,
+                ...scopes
+            ], prefixes, finalRootScopes, fallback)
     };
-    return window.requestAnimationFrame;
-}();
-/**
- * Throttles calling `fn` once per animation frame
- * Latest arguments are used on the actual call
- */ function $b01a7196b5650856$export$61196ced6d74a310(fn, thisArg) {
-    let argsToUse = [];
-    let ticking = false;
-    return function(...args) {
-        // Save the args for use later
-        argsToUse = args;
-        if (!ticking) {
-            ticking = true;
-            $b01a7196b5650856$export$43caf9889c228507.call(window, ()=>{
-                ticking = false;
-                fn.apply(thisArg, argsToUse);
-            });
+    return new Proxy(cache, {
+        deleteProperty (target, prop) {
+            delete target[prop];
+            delete target._keys;
+            delete scopes[0][prop];
+            return true;
+        },
+        get (target, prop) {
+            if ($b01a7196b5650856$var$_isCached(target, prop)) return target[prop];
+            return $b01a7196b5650856$var$_cache(target, prop, $b01a7196b5650856$var$_resolveWithPrefixes(prop, prefixes, scopes, target));
+        },
+        getOwnPropertyDescriptor (target, prop) {
+            return Reflect.getOwnPropertyDescriptor(target._scopes[0], prop);
+        },
+        getPrototypeOf () {
+            return Reflect.getPrototypeOf(scopes[0]);
+        },
+        has (target, prop) {
+            return $b01a7196b5650856$var$getKeysFromAllScopes(target).includes(prop);
+        },
+        ownKeys (target) {
+            return $b01a7196b5650856$var$getKeysFromAllScopes(target);
+        },
+        set (target, prop, value) {
+            const storage = target._storage || (target._storage = getTarget());
+            target[prop] = storage[prop] = value;
+            delete target._keys;
+            return true;
+        }
+    });
+}
+function $b01a7196b5650856$export$dda1d9f60106f0e9(proxy, context, subProxy, descriptorDefaults) {
+    const cache = {
+        _cacheable: false,
+        _proxy: proxy,
+        _context: context,
+        _subProxy: subProxy,
+        _stack: new Set(),
+        _descriptors: $b01a7196b5650856$export$43caf9889c228507(proxy, descriptorDefaults),
+        setContext: (ctx)=>$b01a7196b5650856$export$dda1d9f60106f0e9(proxy, ctx, subProxy && subProxy.setContext(ctx), descriptorDefaults),
+        override: (scope)=>$b01a7196b5650856$export$dda1d9f60106f0e9(proxy.override(scope), context, subProxy && subProxy.override(scope), descriptorDefaults)
+    };
+    return new Proxy(cache, {
+        deleteProperty (target, prop) {
+            delete target[prop];
+            delete proxy[prop];
+            return true;
+        },
+        get (target, prop, receiver) {
+            if ($b01a7196b5650856$var$_isCached(target, prop)) return target[prop];
+            return $b01a7196b5650856$var$_cache(target, prop, $b01a7196b5650856$var$_resolveWithContext(target, prop, receiver));
+        },
+        getOwnPropertyDescriptor (target, prop) {
+            return target._descriptors.allKeys ? Reflect.has(proxy, prop) ? {
+                enumerable: true,
+                configurable: true
+            } : undefined : Reflect.getOwnPropertyDescriptor(proxy, prop);
+        },
+        getPrototypeOf () {
+            return Reflect.getPrototypeOf(proxy);
+        },
+        has (_target, prop) {
+            return Reflect.has(proxy, prop);
+        },
+        ownKeys () {
+            return Reflect.ownKeys(proxy);
+        },
+        set (target, prop, value) {
+            proxy[prop] = value;
+            delete target[prop];
+            return true;
+        }
+    });
+}
+function $b01a7196b5650856$export$43caf9889c228507(proxy, defaults = {
+    scriptable: true,
+    indexable: true
+}) {
+    const { _scriptable: _scriptable = defaults.scriptable, _indexable: _indexable = defaults.indexable, _allKeys: _allKeys = defaults.allKeys } = proxy;
+    return {
+        allKeys: _allKeys,
+        scriptable: _scriptable,
+        indexable: _indexable,
+        isScriptable: $b01a7196b5650856$export$92108d983e8ee699(_scriptable) ? _scriptable : ()=>_scriptable,
+        isIndexable: $b01a7196b5650856$export$92108d983e8ee699(_indexable) ? _indexable : ()=>_indexable
+    };
+}
+const $b01a7196b5650856$var$readKey = (prefix, name)=>prefix ? prefix + $b01a7196b5650856$export$953cecd6e717a553(name) : name;
+const $b01a7196b5650856$var$needsSubResolver = (prop, value)=>$b01a7196b5650856$export$3d12bd131bb975d1(value) && prop !== 'adapters' && (Object.getPrototypeOf(value) === null || value.constructor === Object);
+function $b01a7196b5650856$var$_isCached(target, prop) {
+    return Object.prototype.hasOwnProperty.call(target, prop) || prop === 'constructor';
+}
+function $b01a7196b5650856$var$_cache(target, prop, value) {
+    target[prop] = value;
+    return value;
+}
+function $b01a7196b5650856$var$_resolveWithContext(target, prop, receiver) {
+    const { _proxy: _proxy, _context: _context, _subProxy: _subProxy, _descriptors: descriptors } = target;
+    let value = _proxy[prop];
+    if ($b01a7196b5650856$export$92108d983e8ee699(value) && descriptors.isScriptable(prop)) value = $b01a7196b5650856$var$_resolveScriptable(prop, value, target, receiver);
+    if ($b01a7196b5650856$export$1fbe638ecf81657e(value) && value.length) value = $b01a7196b5650856$var$_resolveArray(prop, value, target, descriptors.isIndexable);
+    if ($b01a7196b5650856$var$needsSubResolver(prop, value)) value = $b01a7196b5650856$export$dda1d9f60106f0e9(value, _context, _subProxy && _subProxy[prop], descriptors);
+    return value;
+}
+function $b01a7196b5650856$var$_resolveScriptable(prop, getValue, target, receiver) {
+    const { _proxy: _proxy, _context: _context, _subProxy: _subProxy, _stack: _stack } = target;
+    if (_stack.has(prop)) throw new Error('Recursion detected: ' + Array.from(_stack).join('->') + '->' + prop);
+    _stack.add(prop);
+    let value = getValue(_context, _subProxy || receiver);
+    _stack.delete(prop);
+    if ($b01a7196b5650856$var$needsSubResolver(prop, value)) value = $b01a7196b5650856$var$createSubResolver(_proxy._scopes, _proxy, prop, value);
+    return value;
+}
+function $b01a7196b5650856$var$_resolveArray(prop, value, target, isIndexable) {
+    const { _proxy: _proxy, _context: _context, _descriptors: descriptors } = target;
+    if (typeof _context.index !== 'undefined' && isIndexable(prop)) return value[_context.index % value.length];
+    else if ($b01a7196b5650856$export$3d12bd131bb975d1(value[0])) {
+        const arr = value;
+        const scopes = _proxy._scopes.filter((s)=>s !== arr);
+        value = [];
+        for (const item of arr){
+            const resolver = $b01a7196b5650856$var$createSubResolver(scopes, _proxy, prop, item);
+            value.push($b01a7196b5650856$export$dda1d9f60106f0e9(resolver, _context, undefined, descriptors));
+        }
+    }
+    return value;
+}
+function $b01a7196b5650856$var$resolveFallback(fallback, prop, value) {
+    return $b01a7196b5650856$export$92108d983e8ee699(fallback) ? fallback(prop, value) : fallback;
+}
+const $b01a7196b5650856$var$getScope$1 = (key, parent)=>key === true ? parent : typeof key === 'string' ? $b01a7196b5650856$export$9f4f30ee63539e24(parent, key) : undefined;
+function $b01a7196b5650856$var$addScopes(set, parentScopes, key, parentFallback, value) {
+    for (const parent of parentScopes){
+        const scope = $b01a7196b5650856$var$getScope$1(key, parent);
+        if ($b01a7196b5650856$export$1fbe638ecf81657e(scope)) continue;
+        if (scope) {
+            set.add(scope);
+            const fallback = $b01a7196b5650856$var$resolveFallback(scope._fallback, key, value);
+            if (typeof fallback !== 'undefined' && fallback !== key && fallback !== parentFallback) return fallback;
+        } else if (scope === false && typeof parentFallback !== 'undefined' && key !== parentFallback) return null;
+    }
+    return false;
+}
+function $b01a7196b5650856$var$createSubResolver(parentScopes, resolver, prop, value) {
+    const rootScopes = resolver._rootScopes;
+    const fallback = $b01a7196b5650856$var$resolveFallback(resolver._fallback, prop, value);
+    const allScopes = [
+        ...parentScopes,
+        ...rootScopes
+    ];
+    const set = new Set();
+    set.add(value);
+    let key = $b01a7196b5650856$var$addScopesFromKey(set, allScopes, prop, fallback || prop, value);
+    if (key === null) return false;
+    if (typeof fallback !== 'undefined' && fallback !== prop) {
+        key = $b01a7196b5650856$var$addScopesFromKey(set, allScopes, fallback, key, value);
+        if (key === null) return false;
+    }
+    return $b01a7196b5650856$export$ae1af26003f05816(Array.from(set), [
+        ''
+    ], rootScopes, fallback, ()=>$b01a7196b5650856$var$subGetTarget(resolver, prop, value));
+}
+function $b01a7196b5650856$var$addScopesFromKey(set, allScopes, key, fallback, item) {
+    while(key)key = $b01a7196b5650856$var$addScopes(set, allScopes, key, fallback, item);
+    return key;
+}
+function $b01a7196b5650856$var$subGetTarget(resolver, prop, value) {
+    const parent = resolver._getTarget();
+    if (!(prop in parent)) parent[prop] = {};
+    const target = parent[prop];
+    if ($b01a7196b5650856$export$1fbe638ecf81657e(target) && $b01a7196b5650856$export$3d12bd131bb975d1(value)) return value;
+    return target || {};
+}
+function $b01a7196b5650856$var$_resolveWithPrefixes(prop, prefixes, scopes, proxy) {
+    let value;
+    for (const prefix of prefixes){
+        value = $b01a7196b5650856$var$_resolve($b01a7196b5650856$var$readKey(prefix, prop), scopes);
+        if (typeof value !== 'undefined') return $b01a7196b5650856$var$needsSubResolver(prop, value) ? $b01a7196b5650856$var$createSubResolver(scopes, proxy, prop, value) : value;
+    }
+}
+function $b01a7196b5650856$var$_resolve(key, scopes) {
+    for (const scope of scopes){
+        if (!scope) continue;
+        const value = scope[key];
+        if (typeof value !== 'undefined') return value;
+    }
+}
+function $b01a7196b5650856$var$getKeysFromAllScopes(target) {
+    let keys = target._keys;
+    if (!keys) keys = target._keys = $b01a7196b5650856$var$resolveKeysFromAllScopes(target._scopes);
+    return keys;
+}
+function $b01a7196b5650856$var$resolveKeysFromAllScopes(scopes) {
+    const set = new Set();
+    for (const scope of scopes)for (const key of Object.keys(scope).filter((k)=>!k.startsWith('_')))set.add(key);
+    return Array.from(set);
+}
+function $b01a7196b5650856$export$c4ce752e73470fba(meta, data, start, count) {
+    const { iScale: iScale } = meta;
+    const { key: key = 'r' } = this._parsing;
+    const parsed = new Array(count);
+    let i, ilen, index, item;
+    for(i = 0, ilen = count; i < ilen; ++i){
+        index = i + start;
+        item = data[index];
+        parsed[i] = {
+            r: iScale.parse($b01a7196b5650856$export$9f4f30ee63539e24(item, key), index)
+        };
+    }
+    return parsed;
+}
+const $b01a7196b5650856$var$EPSILON = Number.EPSILON || 1e-14;
+const $b01a7196b5650856$var$getPoint = (points, i)=>i < points.length && !points[i].skip && points[i];
+const $b01a7196b5650856$var$getValueAxis = (indexAxis)=>indexAxis === 'x' ? 'y' : 'x';
+function $b01a7196b5650856$export$738ab4df8bf92ae9(firstPoint, middlePoint, afterPoint, t) {
+    const previous = firstPoint.skip ? middlePoint : firstPoint;
+    const current = middlePoint;
+    const next = afterPoint.skip ? middlePoint : afterPoint;
+    const d01 = $b01a7196b5650856$export$c9170ad7d4cd7e57(current, previous);
+    const d12 = $b01a7196b5650856$export$c9170ad7d4cd7e57(next, current);
+    let s01 = d01 / (d01 + d12);
+    let s12 = d12 / (d01 + d12);
+    s01 = isNaN(s01) ? 0 : s01;
+    s12 = isNaN(s12) ? 0 : s12;
+    const fa = t * s01;
+    const fb = t * s12;
+    return {
+        previous: {
+            x: current.x - fa * (next.x - previous.x),
+            y: current.y - fa * (next.y - previous.y)
+        },
+        next: {
+            x: current.x + fb * (next.x - previous.x),
+            y: current.y + fb * (next.y - previous.y)
         }
     };
 }
-/**
- * Debounces calling `fn` for `delay` ms
- */ function $b01a7196b5650856$export$4c3d22f3d993c33f(fn, delay) {
-    let timeout;
-    return function(...args) {
-        if (delay) {
-            clearTimeout(timeout);
-            timeout = setTimeout(fn, delay, args);
-        } else fn.apply(this, args);
-        return delay;
-    };
+function $b01a7196b5650856$var$monotoneAdjust(points, deltaK, mK) {
+    const pointsLen = points.length;
+    let alphaK, betaK, tauK, squaredMagnitude, pointCurrent;
+    let pointAfter = $b01a7196b5650856$var$getPoint(points, 0);
+    for(let i = 0; i < pointsLen - 1; ++i){
+        pointCurrent = pointAfter;
+        pointAfter = $b01a7196b5650856$var$getPoint(points, i + 1);
+        if (!pointCurrent || !pointAfter) continue;
+        if ($b01a7196b5650856$export$a8550f7dbe79f93a(deltaK[i], 0, $b01a7196b5650856$var$EPSILON)) {
+            mK[i] = mK[i + 1] = 0;
+            continue;
+        }
+        alphaK = mK[i] / deltaK[i];
+        betaK = mK[i + 1] / deltaK[i];
+        squaredMagnitude = Math.pow(alphaK, 2) + Math.pow(betaK, 2);
+        if (squaredMagnitude <= 9) continue;
+        tauK = 3 / Math.sqrt(squaredMagnitude);
+        mK[i] = alphaK * tauK * deltaK[i];
+        mK[i + 1] = betaK * tauK * deltaK[i];
+    }
 }
-/**
- * Converts 'start' to 'left', 'end' to 'right' and others to 'center'
- * @private
- */ const $b01a7196b5650856$export$3c2fa207a37baaea = (align)=>align === 'start' ? 'left' : align === 'end' ? 'right' : 'center';
-/**
- * Returns `start`, `end` or `(start + end) / 2` depending on `align`. Defaults to `center`
- * @private
- */ const $b01a7196b5650856$export$ce26c07117d59d6a = (align, start, end)=>align === 'start' ? start : align === 'end' ? end : (start + end) / 2;
-/**
- * Returns `left`, `right` or `(left + right) / 2` depending on `align`. Defaults to `left`
- * @private
- */ const $b01a7196b5650856$export$890c4ad488842ce7 = (align, left, right, rtl)=>{
-    const check = rtl ? 'left' : 'right';
-    return align === check ? right : align === 'center' ? (left + right) / 2 : left;
+function $b01a7196b5650856$var$monotoneCompute(points, mK, indexAxis = 'x') {
+    const valueAxis = $b01a7196b5650856$var$getValueAxis(indexAxis);
+    const pointsLen = points.length;
+    let delta, pointBefore, pointCurrent;
+    let pointAfter = $b01a7196b5650856$var$getPoint(points, 0);
+    for(let i = 0; i < pointsLen; ++i){
+        pointBefore = pointCurrent;
+        pointCurrent = pointAfter;
+        pointAfter = $b01a7196b5650856$var$getPoint(points, i + 1);
+        if (!pointCurrent) continue;
+        const iPixel = pointCurrent[indexAxis];
+        const vPixel = pointCurrent[valueAxis];
+        if (pointBefore) {
+            delta = (iPixel - pointBefore[indexAxis]) / 3;
+            pointCurrent[`cp1${indexAxis}`] = iPixel - delta;
+            pointCurrent[`cp1${valueAxis}`] = vPixel - delta * mK[i];
+        }
+        if (pointAfter) {
+            delta = (pointAfter[indexAxis] - iPixel) / 3;
+            pointCurrent[`cp2${indexAxis}`] = iPixel + delta;
+            pointCurrent[`cp2${valueAxis}`] = vPixel + delta * mK[i];
+        }
+    }
+}
+function $b01a7196b5650856$export$d377dcb2b61d6c4e(points, indexAxis = 'x') {
+    const valueAxis = $b01a7196b5650856$var$getValueAxis(indexAxis);
+    const pointsLen = points.length;
+    const deltaK = Array(pointsLen).fill(0);
+    const mK = Array(pointsLen);
+    let i, pointBefore, pointCurrent;
+    let pointAfter = $b01a7196b5650856$var$getPoint(points, 0);
+    for(i = 0; i < pointsLen; ++i){
+        pointBefore = pointCurrent;
+        pointCurrent = pointAfter;
+        pointAfter = $b01a7196b5650856$var$getPoint(points, i + 1);
+        if (!pointCurrent) continue;
+        if (pointAfter) {
+            const slopeDelta = pointAfter[indexAxis] - pointCurrent[indexAxis];
+            deltaK[i] = slopeDelta !== 0 ? (pointAfter[valueAxis] - pointCurrent[valueAxis]) / slopeDelta : 0;
+        }
+        mK[i] = !pointBefore ? deltaK[i] : !pointAfter ? deltaK[i - 1] : $b01a7196b5650856$export$f96d196f7728bb5(deltaK[i - 1]) !== $b01a7196b5650856$export$f96d196f7728bb5(deltaK[i]) ? 0 : (deltaK[i - 1] + deltaK[i]) / 2;
+    }
+    $b01a7196b5650856$var$monotoneAdjust(points, deltaK, mK);
+    $b01a7196b5650856$var$monotoneCompute(points, mK, indexAxis);
+}
+function $b01a7196b5650856$var$capControlPoint(pt, min, max) {
+    return Math.max(Math.min(pt, max), min);
+}
+function $b01a7196b5650856$var$capBezierPoints(points, area) {
+    let i, ilen, point, inArea, inAreaPrev;
+    let inAreaNext = $b01a7196b5650856$export$e7094788287c5e9b(points[0], area);
+    for(i = 0, ilen = points.length; i < ilen; ++i){
+        inAreaPrev = inArea;
+        inArea = inAreaNext;
+        inAreaNext = i < ilen - 1 && $b01a7196b5650856$export$e7094788287c5e9b(points[i + 1], area);
+        if (!inArea) continue;
+        point = points[i];
+        if (inAreaPrev) {
+            point.cp1x = $b01a7196b5650856$var$capControlPoint(point.cp1x, area.left, area.right);
+            point.cp1y = $b01a7196b5650856$var$capControlPoint(point.cp1y, area.top, area.bottom);
+        }
+        if (inAreaNext) {
+            point.cp2x = $b01a7196b5650856$var$capControlPoint(point.cp2x, area.left, area.right);
+            point.cp2y = $b01a7196b5650856$var$capControlPoint(point.cp2y, area.top, area.bottom);
+        }
+    }
+}
+function $b01a7196b5650856$export$6559d589eb85fbb6(points, options, area, loop, indexAxis) {
+    let i, ilen, point, controlPoints;
+    if (options.spanGaps) points = points.filter((pt)=>!pt.skip);
+    if (options.cubicInterpolationMode === 'monotone') $b01a7196b5650856$export$d377dcb2b61d6c4e(points, indexAxis);
+    else {
+        let prev = loop ? points[points.length - 1] : points[0];
+        for(i = 0, ilen = points.length; i < ilen; ++i){
+            point = points[i];
+            controlPoints = $b01a7196b5650856$export$738ab4df8bf92ae9(prev, point, points[Math.min(i + 1, ilen - (loop ? 0 : 1)) % ilen], options.tension);
+            point.cp1x = controlPoints.previous.x;
+            point.cp1y = controlPoints.previous.y;
+            point.cp2x = controlPoints.next.x;
+            point.cp2y = controlPoints.next.y;
+            prev = point;
+        }
+    }
+    if (options.capBezierPoints) $b01a7196b5650856$var$capBezierPoints(points, area);
+}
+function $b01a7196b5650856$export$ef35774e6d314e91() {
+    return typeof window !== 'undefined' && typeof document !== 'undefined';
+}
+function $b01a7196b5650856$export$90a7f3efeed30595(domNode) {
+    let parent = domNode.parentNode;
+    if (parent && parent.toString() === '[object ShadowRoot]') parent = parent.host;
+    return parent;
+}
+function $b01a7196b5650856$var$parseMaxStyle(styleValue, node, parentProperty) {
+    let valueInPixels;
+    if (typeof styleValue === 'string') {
+        valueInPixels = parseInt(styleValue, 10);
+        if (styleValue.indexOf('%') !== -1) valueInPixels = valueInPixels / 100 * node.parentNode[parentProperty];
+    } else valueInPixels = styleValue;
+    return valueInPixels;
+}
+const $b01a7196b5650856$var$noStyle = {};
+const $b01a7196b5650856$var$getComputedStyle = (element)=>{
+    const view = element.ownerDocument.defaultView;
+    return view ? view.getComputedStyle(element, null) : $b01a7196b5650856$var$noStyle;
 };
-/**
- * Return start and count of visible points.
- * @private
- */ function $b01a7196b5650856$export$9e5f44173e64f162(meta, points, animationsDisabled) {
-    const pointCount = points.length;
-    let start = 0;
-    let count = pointCount;
-    if (meta._sorted) {
-        const { iScale: iScale, vScale: vScale, _parsed: _parsed } = meta;
-        const spanGaps = meta.dataset ? meta.dataset.options ? meta.dataset.options.spanGaps : null : null;
-        const axis = iScale.axis;
-        const { min: min, max: max, minDefined: minDefined, maxDefined: maxDefined } = iScale.getUserBounds();
-        if (minDefined) {
-            start = Math.min($b01a7196b5650856$export$ef35774e6d314e91(_parsed, axis, min).lo, animationsDisabled ? pointCount : $b01a7196b5650856$export$ef35774e6d314e91(points, axis, iScale.getPixelForValue(min)).lo);
-            if (spanGaps) {
-                const distanceToDefinedLo = _parsed.slice(0, start + 1).reverse().findIndex((point)=>!$b01a7196b5650856$export$342063e11d6c3cad(point[vScale.axis]));
-                start -= Math.max(0, distanceToDefinedLo);
-            }
-            start = $b01a7196b5650856$export$25ce5a424b770e84(start, 0, pointCount - 1);
-        }
-        if (maxDefined) {
-            let end = Math.max($b01a7196b5650856$export$ef35774e6d314e91(_parsed, iScale.axis, max, true).hi + 1, animationsDisabled ? 0 : $b01a7196b5650856$export$ef35774e6d314e91(points, axis, iScale.getPixelForValue(max), true).hi + 1);
-            if (spanGaps) {
-                const distanceToDefinedHi = _parsed.slice(end - 1).findIndex((point)=>!$b01a7196b5650856$export$342063e11d6c3cad(point[vScale.axis]));
-                end += Math.max(0, distanceToDefinedHi);
-            }
-            count = $b01a7196b5650856$export$25ce5a424b770e84(end, start, pointCount) - start;
-        } else count = pointCount - start;
+function $b01a7196b5650856$export$493d36ec626b6698(el, property) {
+    const style = $b01a7196b5650856$var$getComputedStyle(el);
+    return style === $b01a7196b5650856$var$noStyle ? '' : style.getPropertyValue(property);
+}
+const $b01a7196b5650856$var$positions = [
+    'top',
+    'right',
+    'bottom',
+    'left'
+];
+function $b01a7196b5650856$var$getPositionedStyle(styles, style, suffix) {
+    const result = {};
+    suffix = suffix ? '-' + suffix : '';
+    for(let i = 0; i < 4; i++){
+        const pos = $b01a7196b5650856$var$positions[i];
+        result[pos] = parseFloat(styles[style + '-' + pos + suffix]) || 0;
+    }
+    result.width = result.left + result.right;
+    result.height = result.top + result.bottom;
+    return result;
+}
+const $b01a7196b5650856$var$useOffsetPos = (x, y, target)=>(x > 0 || y > 0) && (!target || !target.shadowRoot);
+function $b01a7196b5650856$var$getCanvasPosition(e, canvas) {
+    const touches = e.touches;
+    const source = touches && touches.length ? touches[0] : e;
+    const { offsetX: offsetX, offsetY: offsetY } = source;
+    let box = false;
+    let x, y;
+    if ($b01a7196b5650856$var$useOffsetPos(offsetX, offsetY, e.target)) {
+        x = offsetX;
+        y = offsetY;
+    } else {
+        const rect = canvas.getBoundingClientRect();
+        x = source.clientX - rect.left;
+        y = source.clientY - rect.top;
+        box = true;
     }
     return {
-        start: start,
-        count: count
+        x: x,
+        y: y,
+        box: box
     };
 }
-/**
- * Checks if the scale ranges have changed.
- * @param {object} meta - dataset meta.
- * @returns {boolean}
- * @private
- */ function $b01a7196b5650856$export$efccba1c4a2ef57b(meta) {
-    const { xScale: xScale, yScale: yScale, _scaleRanges: _scaleRanges } = meta;
-    const newRanges = {
-        xmin: xScale.min,
-        xmax: xScale.max,
-        ymin: yScale.min,
-        ymax: yScale.max
+function $b01a7196b5650856$export$d24c54395ce0c509(event, chart) {
+    if ('native' in event) return event;
+    const { canvas: canvas, currentDevicePixelRatio: currentDevicePixelRatio } = chart;
+    const style = $b01a7196b5650856$var$getComputedStyle(canvas);
+    const borderBox = style.boxSizing === 'border-box';
+    const paddings = $b01a7196b5650856$var$getPositionedStyle(style, 'padding');
+    const borders = $b01a7196b5650856$var$getPositionedStyle(style, 'border', 'width');
+    const { x: x, y: y, box: box } = $b01a7196b5650856$var$getCanvasPosition(event, canvas);
+    const xOffset = paddings.left + (box && borders.left);
+    const yOffset = paddings.top + (box && borders.top);
+    let { width: width, height: height } = chart;
+    if (borderBox) {
+        width -= paddings.width + borders.width;
+        height -= paddings.height + borders.height;
+    }
+    return {
+        x: Math.round((x - xOffset) / width * canvas.width / currentDevicePixelRatio),
+        y: Math.round((y - yOffset) / height * canvas.height / currentDevicePixelRatio)
     };
-    if (!_scaleRanges) {
-        meta._scaleRanges = newRanges;
+}
+function $b01a7196b5650856$var$getContainerSize(canvas, width, height) {
+    let maxWidth, maxHeight;
+    if (width === undefined || height === undefined) {
+        const container = canvas && $b01a7196b5650856$export$90a7f3efeed30595(canvas);
+        if (!container) {
+            width = canvas.clientWidth;
+            height = canvas.clientHeight;
+        } else {
+            const rect = container.getBoundingClientRect();
+            const containerStyle = $b01a7196b5650856$var$getComputedStyle(container);
+            const containerBorder = $b01a7196b5650856$var$getPositionedStyle(containerStyle, 'border', 'width');
+            const containerPadding = $b01a7196b5650856$var$getPositionedStyle(containerStyle, 'padding');
+            width = rect.width - containerPadding.width - containerBorder.width;
+            height = rect.height - containerPadding.height - containerBorder.height;
+            maxWidth = $b01a7196b5650856$var$parseMaxStyle(containerStyle.maxWidth, container, 'clientWidth');
+            maxHeight = $b01a7196b5650856$var$parseMaxStyle(containerStyle.maxHeight, container, 'clientHeight');
+        }
+    }
+    return {
+        width: width,
+        height: height,
+        maxWidth: maxWidth || $b01a7196b5650856$export$9bb611d729802a56,
+        maxHeight: maxHeight || $b01a7196b5650856$export$9bb611d729802a56
+    };
+}
+const $b01a7196b5650856$var$round1 = (v)=>Math.round(v * 10) / 10;
+function $b01a7196b5650856$var$getContainerHeightFor(canvas, height) {
+    const container = $b01a7196b5650856$export$90a7f3efeed30595(canvas);
+    const canvasStyle = canvas.style;
+    if (!container || !canvasStyle) return undefined;
+    const previousHeight = canvasStyle.height;
+    canvasStyle.height = `${height}px`;
+    const style = $b01a7196b5650856$var$getComputedStyle(container);
+    let containerHeight = parseFloat(style.height);
+    if (style.boxSizing === 'border-box') containerHeight -= $b01a7196b5650856$var$getPositionedStyle(style, 'padding').height + $b01a7196b5650856$var$getPositionedStyle(style, 'border', 'width').height;
+    canvasStyle.height = previousHeight;
+    return isNaN(containerHeight) ? undefined : containerHeight;
+}
+function $b01a7196b5650856$export$8a5498727ef6be21(canvas, bbWidth, bbHeight, aspectRatio) {
+    const style = $b01a7196b5650856$var$getComputedStyle(canvas);
+    const margins = $b01a7196b5650856$var$getPositionedStyle(style, 'margin');
+    const maxWidth = $b01a7196b5650856$var$parseMaxStyle(style.maxWidth, canvas, 'clientWidth') || $b01a7196b5650856$export$9bb611d729802a56;
+    const maxHeight = $b01a7196b5650856$var$parseMaxStyle(style.maxHeight, canvas, 'clientHeight') || $b01a7196b5650856$export$9bb611d729802a56;
+    const containerSize = $b01a7196b5650856$var$getContainerSize(canvas, bbWidth, bbHeight);
+    let { width: width, height: height } = containerSize;
+    if (style.boxSizing === 'content-box') {
+        const borders = $b01a7196b5650856$var$getPositionedStyle(style, 'border', 'width');
+        const paddings = $b01a7196b5650856$var$getPositionedStyle(style, 'padding');
+        width -= paddings.width + borders.width;
+        height -= paddings.height + borders.height;
+    }
+    width = Math.max(0, width - margins.width);
+    height = Math.max(0, aspectRatio ? width / aspectRatio : height - margins.height);
+    width = $b01a7196b5650856$var$round1(Math.min(width, maxWidth, containerSize.maxWidth));
+    height = $b01a7196b5650856$var$round1(Math.min(height, maxHeight, containerSize.maxHeight));
+    if (width && !height) height = $b01a7196b5650856$var$round1(width / 2);
+    const maintainHeight = bbWidth !== undefined || bbHeight !== undefined;
+    if (maintainHeight && aspectRatio && containerSize.height && height > containerSize.height) {
+        const available = $b01a7196b5650856$var$getContainerHeightFor(canvas, height);
+        if (available === undefined) {
+            height = containerSize.height;
+            width = $b01a7196b5650856$var$round1(Math.floor(height * aspectRatio));
+        } else if (available < height - 0.5) {
+            height = $b01a7196b5650856$var$round1(available);
+            width = $b01a7196b5650856$var$round1(Math.floor(height * aspectRatio));
+        }
+    }
+    return {
+        width: width,
+        height: height
+    };
+}
+function $b01a7196b5650856$export$c03999cb2f36933f(chart, forceRatio, forceStyle) {
+    const pixelRatio = forceRatio || 1;
+    const deviceHeight = $b01a7196b5650856$var$round1(chart.height * pixelRatio);
+    const deviceWidth = $b01a7196b5650856$var$round1(chart.width * pixelRatio);
+    chart.height = $b01a7196b5650856$var$round1(chart.height);
+    chart.width = $b01a7196b5650856$var$round1(chart.width);
+    const canvas = chart.canvas;
+    if (canvas.style && (forceStyle || !canvas.style.height && !canvas.style.width)) {
+        canvas.style.height = `${chart.height}px`;
+        canvas.style.width = `${chart.width}px`;
+    }
+    const canvasHeight = Math.floor(deviceHeight);
+    const canvasWidth = Math.floor(deviceWidth);
+    if (chart.currentDevicePixelRatio !== pixelRatio || canvas.height !== canvasHeight || canvas.width !== canvasWidth) {
+        chart.currentDevicePixelRatio = pixelRatio;
+        canvas.height = canvasHeight;
+        canvas.width = canvasWidth;
+        chart.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
         return true;
     }
-    const changed = _scaleRanges.xmin !== xScale.min || _scaleRanges.xmax !== xScale.max || _scaleRanges.ymin !== yScale.min || _scaleRanges.ymax !== yScale.max;
-    Object.assign(_scaleRanges, newRanges);
-    return changed;
+    return false;
+}
+const $b01a7196b5650856$export$667d3bf0c5f83305 = function() {
+    let passiveSupported = false;
+    try {
+        const options = {
+            get passive () {
+                passiveSupported = true;
+                return false;
+            }
+        };
+        if ($b01a7196b5650856$export$ef35774e6d314e91()) {
+            window.addEventListener('test', null, options);
+            window.removeEventListener('test', null, options);
+        }
+    } catch (e) {}
+    return passiveSupported;
+}();
+function $b01a7196b5650856$export$b9a6b53f9be3734(element, property) {
+    const value = $b01a7196b5650856$export$493d36ec626b6698(element, property);
+    const matches = value && value.match(/^(\d+)(\.\d+)?px$/);
+    return matches ? +matches[1] : undefined;
 }
 const $b01a7196b5650856$var$atEdge = (t)=>t === 0 || t === 1;
 const $b01a7196b5650856$var$elasticIn = (t, s, p)=>-(Math.pow(2, 10 * (t -= 1)) * Math.sin((t - s) * $b01a7196b5650856$export$971d5caa766a69d7 / p));
 const $b01a7196b5650856$var$elasticOut = (t, s, p)=>Math.pow(2, -10 * t) * Math.sin((t - s) * $b01a7196b5650856$export$971d5caa766a69d7 / p) + 1;
-/**
- * Easing functions adapted from Robert Penner's easing equations.
- * @namespace Chart.helpers.easing.effects
- * @see http://www.robertpenner.com/easing/
- */ const $b01a7196b5650856$export$f1e1789686576879 = {
+const $b01a7196b5650856$export$3b513254972cfc9c = {
     linear: (t)=>t,
     easeInQuad: (t)=>t * t,
     easeOutQuad: (t)=>-t * (t - 2),
@@ -4617,7 +5314,7 @@ const $b01a7196b5650856$var$elasticOut = (t, s, p)=>Math.pow(2, -10 * t) * Math.
         if ((t /= 0.5) < 1) return 0.5 * (t * t * (((s *= 1.525) + 1) * t - s));
         return 0.5 * ((t -= 2) * t * (((s *= 1.525) + 1) * t + s) + 2);
     },
-    easeInBounce: (t)=>1 - $b01a7196b5650856$export$f1e1789686576879.easeOutBounce(1 - t),
+    easeInBounce: (t)=>1 - $b01a7196b5650856$export$3b513254972cfc9c.easeOutBounce(1 - t),
     easeOutBounce (t) {
         const m = 7.5625;
         const d = 2.75;
@@ -4626,20 +5323,137 @@ const $b01a7196b5650856$var$elasticOut = (t, s, p)=>Math.pow(2, -10 * t) * Math.
         if (t < 2.5 / d) return m * (t -= 2.25 / d) * t + 0.9375;
         return m * (t -= 2.625 / d) * t + 0.984375;
     },
-    easeInOutBounce: (t)=>t < 0.5 ? $b01a7196b5650856$export$f1e1789686576879.easeInBounce(t * 2) * 0.5 : $b01a7196b5650856$export$f1e1789686576879.easeOutBounce(t * 2 - 1) * 0.5 + 0.5
+    easeInOutBounce: (t)=>t < 0.5 ? $b01a7196b5650856$export$3b513254972cfc9c.easeInBounce(t * 2) * 0.5 : $b01a7196b5650856$export$3b513254972cfc9c.easeOutBounce(t * 2 - 1) * 0.5 + 0.5
 };
-function $b01a7196b5650856$export$738ab4df8bf92ae9(value) {
-    if (value && typeof value === 'object') {
-        const type = value.toString();
-        return type === '[object CanvasPattern]' || type === '[object CanvasGradient]';
+function $b01a7196b5650856$export$ab83b03e4111b1d0(pixelSize, fontStyle, fontFamily) {
+    return fontStyle + ' ' + pixelSize + 'px ' + fontFamily;
+}
+const $b01a7196b5650856$export$23ebac1979863676 = function() {
+    if (typeof window === 'undefined') return function(callback) {
+        return callback();
+    };
+    return window.requestAnimationFrame;
+}();
+function $b01a7196b5650856$export$317a3d46287192d8(fn, thisArg) {
+    let argsToUse = [];
+    let ticking = false;
+    return function(...args) {
+        argsToUse = args;
+        if (!ticking) {
+            ticking = true;
+            $b01a7196b5650856$export$23ebac1979863676.call(window, ()=>{
+                ticking = false;
+                fn.apply(thisArg, argsToUse);
+            });
+        }
+    };
+}
+function $b01a7196b5650856$export$4c3d22f3d993c33f(fn, delay) {
+    let timeout;
+    const debounced = function(...args) {
+        if (delay) {
+            clearTimeout(timeout);
+            timeout = setTimeout(fn, delay, ...args);
+        } else fn.apply(this, args);
+        return delay;
+    };
+    debounced.cancel = ()=>clearTimeout(timeout);
+    return debounced;
+}
+const $b01a7196b5650856$export$ce26c07117d59d6a = (align)=>align === 'start' ? 'left' : align === 'end' ? 'right' : 'center';
+const $b01a7196b5650856$export$4368d992c4eafac0 = (align, start, end)=>align === 'start' ? start : align === 'end' ? end : (start + end) / 2;
+const $b01a7196b5650856$export$3c2fa207a37baaea = (align, left, right, rtl)=>{
+    const check = rtl ? 'left' : 'right';
+    return align === check ? right : align === 'center' ? (left + right) / 2 : left;
+};
+function $b01a7196b5650856$export$efccba1c4a2ef57b(meta, points, animationsDisabled) {
+    const pointCount = points.length;
+    let start = 0;
+    let count = pointCount;
+    if (meta._sorted) {
+        const { iScale: iScale, vScale: vScale, _parsed: _parsed } = meta;
+        const spanGaps = meta.dataset ? meta.dataset.options ? meta.dataset.options.spanGaps : null : null;
+        const axis = iScale.axis;
+        const { min: min, max: max, minDefined: minDefined, maxDefined: maxDefined } = iScale.getUserBounds();
+        if (minDefined) {
+            start = Math.min($b01a7196b5650856$export$b4171a6734a65d42(_parsed, axis, min).lo, animationsDisabled ? pointCount : $b01a7196b5650856$export$b4171a6734a65d42(points, axis, iScale.getPixelForValue(min)).lo);
+            if (spanGaps) {
+                const distanceToDefinedLo = _parsed.slice(0, start + 1).reverse().findIndex((point)=>!$b01a7196b5650856$export$9fa96a7d116ea3ce(point[vScale.axis]));
+                start -= Math.max(0, distanceToDefinedLo);
+            }
+            start = $b01a7196b5650856$export$a9c23c6ac3fc3eca(start, 0, pointCount - 1);
+        }
+        if (maxDefined) {
+            let end = Math.max($b01a7196b5650856$export$b4171a6734a65d42(_parsed, iScale.axis, max, true).hi + 1, animationsDisabled ? 0 : $b01a7196b5650856$export$b4171a6734a65d42(points, axis, iScale.getPixelForValue(max), true).hi + 1);
+            if (spanGaps) {
+                const distanceToDefinedHi = _parsed.slice(end - 1).findIndex((point)=>!$b01a7196b5650856$export$9fa96a7d116ea3ce(point[vScale.axis]));
+                end += Math.max(0, distanceToDefinedHi);
+            }
+            count = $b01a7196b5650856$export$a9c23c6ac3fc3eca(end, start, pointCount) - start;
+        } else count = pointCount - start;
     }
-    return false;
+    return {
+        start: start,
+        count: count
+    };
 }
-function $b01a7196b5650856$export$db3b6bfb95261072(value) {
-    return $b01a7196b5650856$export$738ab4df8bf92ae9(value) ? value : new (0, $98ed56a18edeab18$export$892596cec99bc70e)(value);
+function $b01a7196b5650856$export$78acf4525d8a74c4(meta) {
+    const { xScale: xScale, yScale: yScale, _scaleRanges: _scaleRanges } = meta;
+    const newRanges = {
+        xmin: xScale.min,
+        xmax: xScale.max,
+        ymin: yScale.min,
+        ymax: yScale.max
+    };
+    if (!_scaleRanges) {
+        meta._scaleRanges = newRanges;
+        return true;
+    }
+    const changed = _scaleRanges.xmin !== xScale.min || _scaleRanges.xmax !== xScale.max || _scaleRanges.ymin !== yScale.min || _scaleRanges.ymax !== yScale.max;
+    Object.assign(_scaleRanges, newRanges);
+    return changed;
 }
-function $b01a7196b5650856$export$d377dcb2b61d6c4e(value) {
-    return $b01a7196b5650856$export$738ab4df8bf92ae9(value) ? value : new (0, $98ed56a18edeab18$export$892596cec99bc70e)(value).saturate(0.5).darken(0.1).hexString();
+function $b01a7196b5650856$export$25ce5a424b770e84(p1, p2, t, _mode) {
+    return {
+        x: p1.x + t * (p2.x - p1.x),
+        y: p1.y + t * (p2.y - p1.y)
+    };
+}
+function $b01a7196b5650856$export$3d8c2f653ac9d0b9(p1, p2, t, mode) {
+    return {
+        x: p1.x + t * (p2.x - p1.x),
+        y: mode === 'middle' ? t < 0.5 ? p1.y : p2.y : mode === 'after' ? t < 1 ? p1.y : p2.y : t > 0 ? p2.y : p1.y
+    };
+}
+function $b01a7196b5650856$export$35e795649ee09318(p1, p2, t, _mode) {
+    const cp1 = {
+        x: p1.cp2x,
+        y: p1.cp2y
+    };
+    const cp2 = {
+        x: p2.cp1x,
+        y: p2.cp1y
+    };
+    const a = $b01a7196b5650856$export$25ce5a424b770e84(p1, cp1, t);
+    const b = $b01a7196b5650856$export$25ce5a424b770e84(cp1, cp2, t);
+    const c = $b01a7196b5650856$export$25ce5a424b770e84(cp2, p2, t);
+    const d = $b01a7196b5650856$export$25ce5a424b770e84(a, b, t);
+    const e = $b01a7196b5650856$export$25ce5a424b770e84(b, c, t);
+    return $b01a7196b5650856$export$25ce5a424b770e84(d, e, t);
+}
+const $b01a7196b5650856$var$intlCache = new Map();
+function $b01a7196b5650856$var$getNumberFormat(locale, options) {
+    options = options || {};
+    const cacheKey = locale + JSON.stringify(options);
+    let formatter = $b01a7196b5650856$var$intlCache.get(cacheKey);
+    if (!formatter) {
+        formatter = new Intl.NumberFormat(locale, options);
+        $b01a7196b5650856$var$intlCache.set(cacheKey, formatter);
+    }
+    return formatter;
+}
+function $b01a7196b5650856$export$1a82df3d29112e01(num, locale, options) {
+    return $b01a7196b5650856$var$getNumberFormat(locale, options).format(num);
 }
 const $b01a7196b5650856$var$numbers = [
     'x',
@@ -4729,27 +5543,24 @@ function $b01a7196b5650856$var$applyLayoutsDefaults(defaults) {
         }
     });
 }
-const $b01a7196b5650856$var$intlCache = new Map();
-function $b01a7196b5650856$var$getNumberFormat(locale, options) {
-    options = options || {};
-    const cacheKey = locale + JSON.stringify(options);
-    let formatter = $b01a7196b5650856$var$intlCache.get(cacheKey);
-    if (!formatter) {
-        formatter = new Intl.NumberFormat(locale, options);
-        $b01a7196b5650856$var$intlCache.set(cacheKey, formatter);
+function $b01a7196b5650856$var$applyNumberFormat(options, format) {
+    Object.assign(options, format);
+    if (options.minimumFractionDigits > options.maximumFractionDigits) {
+        if (format.minimumFractionDigits === undefined) options.minimumFractionDigits = options.maximumFractionDigits;
+        else if (format.maximumFractionDigits === undefined) options.maximumFractionDigits = options.minimumFractionDigits;
     }
-    return formatter;
-}
-function $b01a7196b5650856$export$ae1af26003f05816(num, locale, options) {
-    return $b01a7196b5650856$var$getNumberFormat(locale, options).format(num);
+    return options;
 }
 const $b01a7196b5650856$var$formatters = {
     values (value) {
-        return $b01a7196b5650856$export$8b22cf2602fb60ce(value) ? value : '' + value;
+        return $b01a7196b5650856$export$1fbe638ecf81657e(value) ? value : '' + value;
     },
     numeric (tickValue, index, ticks) {
-        if (tickValue === 0) return '0';
         const locale = this.chart.options.locale;
+        if (tickValue === 0) return $b01a7196b5650856$export$1a82df3d29112e01(0, locale, $b01a7196b5650856$var$applyNumberFormat({
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }, this.options.ticks.format));
         let notation;
         let delta = tickValue;
         if (ticks.length > 1) {
@@ -4757,19 +5568,18 @@ const $b01a7196b5650856$var$formatters = {
             if (maxTick < 1e-4 || maxTick > 1e+15) notation = 'scientific';
             delta = $b01a7196b5650856$var$calculateDelta(tickValue, ticks);
         }
-        const logDelta = $b01a7196b5650856$export$faec65b429be379(Math.abs(delta));
+        const logDelta = $b01a7196b5650856$export$890c4ad488842ce7(Math.abs(delta));
         const numDecimal = isNaN(logDelta) ? 1 : Math.max(Math.min(-1 * Math.floor(logDelta), 20), 0);
         const options = {
             notation: notation,
             minimumFractionDigits: numDecimal,
             maximumFractionDigits: numDecimal
         };
-        Object.assign(options, this.options.ticks.format);
-        return $b01a7196b5650856$export$ae1af26003f05816(tickValue, locale, options);
+        return $b01a7196b5650856$export$1a82df3d29112e01(tickValue, locale, $b01a7196b5650856$var$applyNumberFormat(options, this.options.ticks.format));
     },
     logarithmic (tickValue, index, ticks) {
         if (tickValue === 0) return '0';
-        const remain = ticks[index].significand || tickValue / Math.pow(10, Math.floor($b01a7196b5650856$export$faec65b429be379(tickValue)));
+        const remain = ticks[index].significand || tickValue / Math.pow(10, Math.floor($b01a7196b5650856$export$890c4ad488842ce7(tickValue)));
         if ([
             1,
             2,
@@ -4786,7 +5596,7 @@ function $b01a7196b5650856$var$calculateDelta(tickValue, ticks) {
     if (Math.abs(delta) >= 1 && tickValue !== Math.floor(tickValue)) delta = tickValue - Math.floor(tickValue);
     return delta;
 }
-var $b01a7196b5650856$export$9f4f30ee63539e24 = {
+var $b01a7196b5650856$export$7060da4b5db56fb9 = {
     formatters: $b01a7196b5650856$var$formatters
 };
 function $b01a7196b5650856$var$applyScaleDefaults(defaults) {
@@ -4833,7 +5643,7 @@ function $b01a7196b5650856$var$applyScaleDefaults(defaults) {
             autoSkip: true,
             autoSkipPadding: 3,
             labelOffset: 0,
-            callback: $b01a7196b5650856$export$9f4f30ee63539e24.formatters.values,
+            callback: $b01a7196b5650856$export$7060da4b5db56fb9.formatters.values,
             minor: {},
             major: {},
             align: 'center',
@@ -4860,20 +5670,39 @@ function $b01a7196b5650856$var$applyScaleDefaults(defaults) {
         _indexable: (name)=>name !== 'backdropPadding'
     });
 }
-const $b01a7196b5650856$export$6559d589eb85fbb6 = Object.create(null);
-const $b01a7196b5650856$export$2e2af4578d910ddf = Object.create(null);
-function $b01a7196b5650856$var$getScope$1(node, key) {
-    if (!key) return node;
-    const keys = key.split('.');
-    for(let i = 0, n = keys.length; i < n; ++i){
-        const k = keys[i];
-        node = node[k] || (node[k] = Object.create(null));
+const $b01a7196b5650856$export$ad4aebacdcaf47f8 = Object.create(null);
+const $b01a7196b5650856$export$4ae495d48253603d = Object.create(null);
+const $b01a7196b5650856$var$UNSAFE_KEYS = [
+    '__proto__',
+    'prototype',
+    'constructor'
+];
+function $b01a7196b5650856$var$assertOwnOrNew(node, key, path) {
+    if ($b01a7196b5650856$var$UNSAFE_KEYS.includes(key) || node && !$b01a7196b5650856$export$d141bba7fdc215a3(node, key) && key in Object(node)) throw new Error(`Invalid defaults scope: ${path}`);
+}
+function $b01a7196b5650856$var$assertPath(node, keys, path) {
+    for (const key of keys){
+        $b01a7196b5650856$var$assertOwnOrNew(node, key, path);
+        node = node && node[key];
     }
+}
+const $b01a7196b5650856$var$splitScope = (scope)=>scope ? scope.split('.') : [];
+function $b01a7196b5650856$var$getScope(node, key) {
+    const keys = $b01a7196b5650856$var$splitScope(key);
+    $b01a7196b5650856$var$assertPath(node, keys, key);
+    for (const k of keys)node = node[k] || (node[k] = Object.create(null));
     return node;
 }
+function $b01a7196b5650856$var$skipInherited(key, target, source, options) {
+    if ($b01a7196b5650856$export$d141bba7fdc215a3(target, key) || !(key in target)) $b01a7196b5650856$export$61196ced6d74a310(key, target, source, options);
+}
 function $b01a7196b5650856$var$set(root, scope, values) {
-    if (typeof scope === 'string') return $b01a7196b5650856$export$efca4cbe5dd06740($b01a7196b5650856$var$getScope$1(root, scope), values);
-    return $b01a7196b5650856$export$efca4cbe5dd06740($b01a7196b5650856$var$getScope$1(root, ''), scope);
+    if (typeof scope === 'string') return $b01a7196b5650856$export$24baa2b76016ce0e($b01a7196b5650856$var$getScope(root, scope), values, {
+        merger: $b01a7196b5650856$var$skipInherited
+    });
+    return $b01a7196b5650856$export$24baa2b76016ce0e($b01a7196b5650856$var$getScope(root, ''), scope, {
+        merger: $b01a7196b5650856$var$skipInherited
+    });
 }
 class $b01a7196b5650856$var$Defaults {
     constructor(_descriptors, _appliers){
@@ -4899,9 +5728,9 @@ class $b01a7196b5650856$var$Defaults {
             weight: null
         };
         this.hover = {};
-        this.hoverBackgroundColor = (ctx, options)=>$b01a7196b5650856$export$d377dcb2b61d6c4e(options.backgroundColor);
-        this.hoverBorderColor = (ctx, options)=>$b01a7196b5650856$export$d377dcb2b61d6c4e(options.borderColor);
-        this.hoverColor = (ctx, options)=>$b01a7196b5650856$export$d377dcb2b61d6c4e(options.color);
+        this.hoverBackgroundColor = (_ctx, options)=>$b01a7196b5650856$export$2f6ca3d3b1f80bf5(options.backgroundColor);
+        this.hoverBorderColor = (_ctx, options)=>$b01a7196b5650856$export$2f6ca3d3b1f80bf5(options.borderColor);
+        this.hoverColor = (_ctx, options)=>$b01a7196b5650856$export$2f6ca3d3b1f80bf5(options.color);
         this.indexAxis = 'x';
         this.interaction = {
             mode: 'nearest',
@@ -4925,18 +5754,36 @@ class $b01a7196b5650856$var$Defaults {
         return $b01a7196b5650856$var$set(this, scope, values);
     }
     get(scope) {
-        return $b01a7196b5650856$var$getScope$1(this, scope);
+        return $b01a7196b5650856$var$getScope(this, scope);
     }
     describe(scope, values) {
-        return $b01a7196b5650856$var$set($b01a7196b5650856$export$2e2af4578d910ddf, scope, values);
+        return $b01a7196b5650856$var$set($b01a7196b5650856$export$4ae495d48253603d, scope, values);
     }
     override(scope, values) {
-        return $b01a7196b5650856$var$set($b01a7196b5650856$export$6559d589eb85fbb6, scope, values);
+        return $b01a7196b5650856$var$set($b01a7196b5650856$export$ad4aebacdcaf47f8, scope, values);
     }
     route(scope, name, targetScope, targetName) {
-        const scopeObject = $b01a7196b5650856$var$getScope$1(this, scope);
-        const targetScopeObject = $b01a7196b5650856$var$getScope$1(this, targetScope);
         const privateName = '_' + name;
+        const paths = [
+            $b01a7196b5650856$var$splitScope(scope).concat(name),
+            $b01a7196b5650856$var$splitScope(scope).concat(privateName),
+            $b01a7196b5650856$var$splitScope(targetScope).concat(targetName)
+        ];
+        paths.forEach((keys)=>$b01a7196b5650856$var$assertPath(this, keys, keys.join('.')));
+        const scopeObject = $b01a7196b5650856$var$getScope(this, scope);
+        const targetScopeObject = $b01a7196b5650856$var$getScope(this, targetScope);
+        const get = function() {
+            const local = this[privateName];
+            const target = targetScopeObject[targetName];
+            if ($b01a7196b5650856$export$3d12bd131bb975d1(local)) return Object.assign({}, target, local);
+            return $b01a7196b5650856$export$c18d01048907ea92(local, target);
+        };
+        get.route = Object.freeze({
+            scope: scope,
+            name: name,
+            targetScope: targetScope,
+            targetName: targetName
+        });
         Object.defineProperties(scopeObject, {
             [privateName]: {
                 value: scopeObject[name],
@@ -4944,12 +5791,7 @@ class $b01a7196b5650856$var$Defaults {
             },
             [name]: {
                 enumerable: true,
-                get () {
-                    const local = this[privateName];
-                    const target = targetScopeObject[targetName];
-                    if ($b01a7196b5650856$export$23f2a1d2818174ef(local)) return Object.assign({}, target, local);
-                    return $b01a7196b5650856$export$90a7f3efeed30595(local, target);
-                },
+                get: get,
                 set (value) {
                     this[privateName] = value;
                 }
@@ -4960,7 +5802,7 @@ class $b01a7196b5650856$var$Defaults {
         appliers.forEach((apply)=>apply(this));
     }
 }
-var $b01a7196b5650856$export$4368d992c4eafac0 = /* #__PURE__ */ new $b01a7196b5650856$var$Defaults({
+const $b01a7196b5650856$export$f074adc9fbd50943 = /* #__PURE__ */ new $b01a7196b5650856$var$Defaults({
     _scriptable: (name)=>!name.startsWith('on'),
     _indexable: (name)=>name !== 'events',
     hover: {
@@ -4975,347 +5817,9 @@ var $b01a7196b5650856$export$4368d992c4eafac0 = /* #__PURE__ */ new $b01a7196b56
     $b01a7196b5650856$var$applyLayoutsDefaults,
     $b01a7196b5650856$var$applyScaleDefaults
 ]);
-/**
- * Converts the given font object into a CSS font string.
- * @param font - A font object.
- * @return The CSS font string. See https://developer.mozilla.org/en-US/docs/Web/CSS/font
- * @private
- */ function $b01a7196b5650856$export$e171bab687b50e0(font) {
-    if (!font || $b01a7196b5650856$export$342063e11d6c3cad(font.size) || $b01a7196b5650856$export$342063e11d6c3cad(font.family)) return null;
-    return (font.style ? font.style + ' ' : '') + (font.weight ? font.weight + ' ' : '') + font.size + 'px ' + font.family;
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$e7c866399fa523f5(ctx, data, gc, longest, string) {
-    let textWidth = data[string];
-    if (!textWidth) {
-        textWidth = data[string] = ctx.measureText(string).width;
-        gc.push(string);
-    }
-    if (textWidth > longest) longest = textWidth;
-    return longest;
-}
-/**
- * @private
- */ // eslint-disable-next-line complexity
-function $b01a7196b5650856$export$c03999cb2f36933f(ctx, font, arrayOfThings, cache) {
-    cache = cache || {};
-    let data = cache.data = cache.data || {};
-    let gc = cache.garbageCollect = cache.garbageCollect || [];
-    if (cache.font !== font) {
-        data = cache.data = {};
-        gc = cache.garbageCollect = [];
-        cache.font = font;
-    }
-    ctx.save();
-    ctx.font = font;
-    let longest = 0;
-    const ilen = arrayOfThings.length;
-    let i, j, jlen, thing, nestedThing;
-    for(i = 0; i < ilen; i++){
-        thing = arrayOfThings[i];
-        // Undefined strings and arrays should not be measured
-        if (thing !== undefined && thing !== null && !$b01a7196b5650856$export$8b22cf2602fb60ce(thing)) longest = $b01a7196b5650856$export$e7c866399fa523f5(ctx, data, gc, longest, thing);
-        else if ($b01a7196b5650856$export$8b22cf2602fb60ce(thing)) // if it is an array lets measure each element
-        // to do maybe simplify this function a bit so we can do this more recursively?
-        for(j = 0, jlen = thing.length; j < jlen; j++){
-            nestedThing = thing[j];
-            // Undefined strings and arrays should not be measured
-            if (nestedThing !== undefined && nestedThing !== null && !$b01a7196b5650856$export$8b22cf2602fb60ce(nestedThing)) longest = $b01a7196b5650856$export$e7c866399fa523f5(ctx, data, gc, longest, nestedThing);
-        }
-    }
-    ctx.restore();
-    const gcLen = gc.length / 2;
-    if (gcLen > arrayOfThings.length) {
-        for(i = 0; i < gcLen; i++)delete data[gc[i]];
-        gc.splice(0, gcLen);
-    }
-    return longest;
-}
-/**
- * Returns the aligned pixel value to avoid anti-aliasing blur
- * @param chart - The chart instance.
- * @param pixel - A pixel value.
- * @param width - The width of the element.
- * @returns The aligned pixel value.
- * @private
- */ function $b01a7196b5650856$export$78acf4525d8a74c4(chart, pixel, width) {
-    const devicePixelRatio = chart.currentDevicePixelRatio;
-    const halfWidth = width !== 0 ? Math.max(width / 2, 0.5) : 0;
-    return Math.round((pixel - halfWidth) * devicePixelRatio) / devicePixelRatio + halfWidth;
-}
-/**
- * Clears the entire canvas.
- */ function $b01a7196b5650856$export$c9170ad7d4cd7e57(canvas, ctx) {
-    if (!ctx && !canvas) return;
-    ctx = ctx || canvas.getContext('2d');
-    ctx.save();
-    // canvas.width and canvas.height do not consider the canvas transform,
-    // while clearRect does
-    ctx.resetTransform();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.restore();
-}
-function $b01a7196b5650856$export$d66dc83d8cfc8dd(ctx, options, x, y) {
-    // eslint-disable-next-line @typescript-eslint/no-use-before-define
-    $b01a7196b5650856$export$158acd800e1ef08b(ctx, options, x, y, null);
-}
-// eslint-disable-next-line complexity
-function $b01a7196b5650856$export$158acd800e1ef08b(ctx, options, x, y, w) {
-    let type, xOffset, yOffset, size, cornerRadius, width, xOffsetW, yOffsetW;
-    const style = options.pointStyle;
-    const rotation = options.rotation;
-    const radius = options.radius;
-    let rad = (rotation || 0) * $b01a7196b5650856$export$39c1cc7c062529d4;
-    if (style && typeof style === 'object') {
-        type = style.toString();
-        if (type === '[object HTMLImageElement]' || type === '[object HTMLCanvasElement]') {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(rad);
-            ctx.drawImage(style, -style.width / 2, -style.height / 2, style.width, style.height);
-            ctx.restore();
-            return;
-        }
-    }
-    if (isNaN(radius) || radius <= 0) return;
-    ctx.beginPath();
-    switch(style){
-        // Default includes circle
-        default:
-            if (w) ctx.ellipse(x, y, w / 2, radius, 0, 0, $b01a7196b5650856$export$971d5caa766a69d7);
-            else ctx.arc(x, y, radius, 0, $b01a7196b5650856$export$971d5caa766a69d7);
-            ctx.closePath();
-            break;
-        case 'triangle':
-            width = w ? w / 2 : radius;
-            ctx.moveTo(x + Math.sin(rad) * width, y - Math.cos(rad) * radius);
-            rad += $b01a7196b5650856$export$c18d01048907ea92;
-            ctx.lineTo(x + Math.sin(rad) * width, y - Math.cos(rad) * radius);
-            rad += $b01a7196b5650856$export$c18d01048907ea92;
-            ctx.lineTo(x + Math.sin(rad) * width, y - Math.cos(rad) * radius);
-            ctx.closePath();
-            break;
-        case 'rectRounded':
-            // NOTE: the rounded rect implementation changed to use `arc` instead of
-            // `quadraticCurveTo` since it generates better results when rect is
-            // almost a circle. 0.516 (instead of 0.5) produces results with visually
-            // closer proportion to the previous impl and it is inscribed in the
-            // circle with `radius`. For more details, see the following PRs:
-            // https://github.com/chartjs/Chart.js/issues/5597
-            // https://github.com/chartjs/Chart.js/issues/5858
-            cornerRadius = radius * 0.516;
-            size = radius - cornerRadius;
-            xOffset = Math.cos(rad + $b01a7196b5650856$export$7a0bdf7d4a91ea88) * size;
-            xOffsetW = Math.cos(rad + $b01a7196b5650856$export$7a0bdf7d4a91ea88) * (w ? w / 2 - cornerRadius : size);
-            yOffset = Math.sin(rad + $b01a7196b5650856$export$7a0bdf7d4a91ea88) * size;
-            yOffsetW = Math.sin(rad + $b01a7196b5650856$export$7a0bdf7d4a91ea88) * (w ? w / 2 - cornerRadius : size);
-            ctx.arc(x - xOffsetW, y - yOffset, cornerRadius, rad - $b01a7196b5650856$export$56c0d5a1e737357d, rad - $b01a7196b5650856$export$7f8ddf7c7c20b3cd);
-            ctx.arc(x + yOffsetW, y - xOffset, cornerRadius, rad - $b01a7196b5650856$export$7f8ddf7c7c20b3cd, rad);
-            ctx.arc(x + xOffsetW, y + yOffset, cornerRadius, rad, rad + $b01a7196b5650856$export$7f8ddf7c7c20b3cd);
-            ctx.arc(x - yOffsetW, y + xOffset, cornerRadius, rad + $b01a7196b5650856$export$7f8ddf7c7c20b3cd, rad + $b01a7196b5650856$export$56c0d5a1e737357d);
-            ctx.closePath();
-            break;
-        case 'rect':
-            if (!rotation) {
-                size = Math.SQRT1_2 * radius;
-                width = w ? w / 2 : size;
-                ctx.rect(x - width, y - size, 2 * width, 2 * size);
-                break;
-            }
-            rad += $b01a7196b5650856$export$7a0bdf7d4a91ea88;
-        /* falls through */ case 'rectRot':
-            xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
-            xOffset = Math.cos(rad) * radius;
-            yOffset = Math.sin(rad) * radius;
-            yOffsetW = Math.sin(rad) * (w ? w / 2 : radius);
-            ctx.moveTo(x - xOffsetW, y - yOffset);
-            ctx.lineTo(x + yOffsetW, y - xOffset);
-            ctx.lineTo(x + xOffsetW, y + yOffset);
-            ctx.lineTo(x - yOffsetW, y + xOffset);
-            ctx.closePath();
-            break;
-        case 'crossRot':
-            rad += $b01a7196b5650856$export$7a0bdf7d4a91ea88;
-        /* falls through */ case 'cross':
-            xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
-            xOffset = Math.cos(rad) * radius;
-            yOffset = Math.sin(rad) * radius;
-            yOffsetW = Math.sin(rad) * (w ? w / 2 : radius);
-            ctx.moveTo(x - xOffsetW, y - yOffset);
-            ctx.lineTo(x + xOffsetW, y + yOffset);
-            ctx.moveTo(x + yOffsetW, y - xOffset);
-            ctx.lineTo(x - yOffsetW, y + xOffset);
-            break;
-        case 'star':
-            xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
-            xOffset = Math.cos(rad) * radius;
-            yOffset = Math.sin(rad) * radius;
-            yOffsetW = Math.sin(rad) * (w ? w / 2 : radius);
-            ctx.moveTo(x - xOffsetW, y - yOffset);
-            ctx.lineTo(x + xOffsetW, y + yOffset);
-            ctx.moveTo(x + yOffsetW, y - xOffset);
-            ctx.lineTo(x - yOffsetW, y + xOffset);
-            rad += $b01a7196b5650856$export$7a0bdf7d4a91ea88;
-            xOffsetW = Math.cos(rad) * (w ? w / 2 : radius);
-            xOffset = Math.cos(rad) * radius;
-            yOffset = Math.sin(rad) * radius;
-            yOffsetW = Math.sin(rad) * (w ? w / 2 : radius);
-            ctx.moveTo(x - xOffsetW, y - yOffset);
-            ctx.lineTo(x + xOffsetW, y + yOffset);
-            ctx.moveTo(x + yOffsetW, y - xOffset);
-            ctx.lineTo(x - yOffsetW, y + xOffset);
-            break;
-        case 'line':
-            xOffset = w ? w / 2 : Math.cos(rad) * radius;
-            yOffset = Math.sin(rad) * radius;
-            ctx.moveTo(x - xOffset, y - yOffset);
-            ctx.lineTo(x + xOffset, y + yOffset);
-            break;
-        case 'dash':
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + Math.cos(rad) * (w ? w / 2 : radius), y + Math.sin(rad) * radius);
-            break;
-        case false:
-            ctx.closePath();
-            break;
-    }
-    ctx.fill();
-    if (options.borderWidth > 0) ctx.stroke();
-}
-/**
- * Returns true if the point is inside the rectangle
- * @param point - The point to test
- * @param area - The rectangle
- * @param margin - allowed margin
- * @private
- */ function $b01a7196b5650856$export$e7094788287c5e9b(point, area, margin) {
-    margin = margin || 0.5; // margin - default is to match rounded decimals
-    return !area || point && point.x > area.left - margin && point.x < area.right + margin && point.y > area.top - margin && point.y < area.bottom + margin;
-}
-function $b01a7196b5650856$export$8743009a87fcb00f(ctx, area) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(area.left, area.top, area.right - area.left, area.bottom - area.top);
-    ctx.clip();
-}
-function $b01a7196b5650856$export$3d8c2f653ac9d0b9(ctx) {
-    ctx.restore();
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$493d36ec626b6698(ctx, previous, target, flip, mode) {
-    if (!previous) return ctx.lineTo(target.x, target.y);
-    if (mode === 'middle') {
-        const midpoint = (previous.x + target.x) / 2.0;
-        ctx.lineTo(midpoint, previous.y);
-        ctx.lineTo(midpoint, target.y);
-    } else if (mode === 'after' !== !!flip) ctx.lineTo(previous.x, target.y);
-    else ctx.lineTo(target.x, previous.y);
-    ctx.lineTo(target.x, target.y);
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$1fbe638ecf81657e(ctx, previous, target, flip) {
-    if (!previous) return ctx.lineTo(target.x, target.y);
-    ctx.bezierCurveTo(flip ? previous.cp1x : previous.cp2x, flip ? previous.cp1y : previous.cp2y, flip ? target.cp2x : target.cp1x, flip ? target.cp2y : target.cp1y, target.x, target.y);
-}
-function $b01a7196b5650856$var$setRenderOpts(ctx, opts) {
-    if (opts.translation) ctx.translate(opts.translation[0], opts.translation[1]);
-    if (!$b01a7196b5650856$export$342063e11d6c3cad(opts.rotation)) ctx.rotate(opts.rotation);
-    if (opts.color) ctx.fillStyle = opts.color;
-    if (opts.textAlign) ctx.textAlign = opts.textAlign;
-    if (opts.textBaseline) ctx.textBaseline = opts.textBaseline;
-}
-function $b01a7196b5650856$var$decorateText(ctx, x, y, line, opts) {
-    if (opts.strikethrough || opts.underline) {
-        /**
-     * Now that IE11 support has been dropped, we can use more
-     * of the TextMetrics object. The actual bounding boxes
-     * are unflagged in Chrome, Firefox, Edge, and Safari so they
-     * can be safely used.
-     * See https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics#Browser_compatibility
-     */ const metrics = ctx.measureText(line);
-        const left = x - metrics.actualBoundingBoxLeft;
-        const right = x + metrics.actualBoundingBoxRight;
-        const top = y - metrics.actualBoundingBoxAscent;
-        const bottom = y + metrics.actualBoundingBoxDescent;
-        const yDecoration = opts.strikethrough ? (top + bottom) / 2 : bottom;
-        ctx.strokeStyle = ctx.fillStyle;
-        ctx.beginPath();
-        ctx.lineWidth = opts.decorationWidth || 2;
-        ctx.moveTo(left, yDecoration);
-        ctx.lineTo(right, yDecoration);
-        ctx.stroke();
-    }
-}
-function $b01a7196b5650856$var$drawBackdrop(ctx, opts) {
-    const oldColor = ctx.fillStyle;
-    ctx.fillStyle = opts.color;
-    ctx.fillRect(opts.left, opts.top, opts.width, opts.height);
-    ctx.fillStyle = oldColor;
-}
-/**
- * Render text onto the canvas
- */ function $b01a7196b5650856$export$dc98b0b04f4c7758(ctx, text, x, y, font, opts = {}) {
-    const lines = $b01a7196b5650856$export$8b22cf2602fb60ce(text) ? text : [
-        text
-    ];
-    const stroke = opts.strokeWidth > 0 && opts.strokeColor !== '';
-    let i, line;
-    ctx.save();
-    ctx.font = font.string;
-    $b01a7196b5650856$var$setRenderOpts(ctx, opts);
-    for(i = 0; i < lines.length; ++i){
-        line = lines[i];
-        if (opts.backdrop) $b01a7196b5650856$var$drawBackdrop(ctx, opts.backdrop);
-        if (stroke) {
-            if (opts.strokeColor) ctx.strokeStyle = opts.strokeColor;
-            if (!$b01a7196b5650856$export$342063e11d6c3cad(opts.strokeWidth)) ctx.lineWidth = opts.strokeWidth;
-            ctx.strokeText(line, x, y, opts.maxWidth);
-        }
-        ctx.fillText(line, x, y, opts.maxWidth);
-        $b01a7196b5650856$var$decorateText(ctx, x, y, line, opts);
-        y += Number(font.lineHeight);
-    }
-    ctx.restore();
-}
-/**
- * Add a path of a rectangle with rounded corners to the current sub-path
- * @param ctx - Context
- * @param rect - Bounding rect
- */ function $b01a7196b5650856$export$92108d983e8ee699(ctx, rect) {
-    const { x: x, y: y, w: w, h: h, radius: radius } = rect;
-    // top left arc
-    ctx.arc(x + radius.topLeft, y + radius.topLeft, radius.topLeft, 1.5 * $b01a7196b5650856$export$56c0d5a1e737357d, $b01a7196b5650856$export$56c0d5a1e737357d, true);
-    // line from top left to bottom left
-    ctx.lineTo(x, y + h - radius.bottomLeft);
-    // bottom left arc
-    ctx.arc(x + radius.bottomLeft, y + h - radius.bottomLeft, radius.bottomLeft, $b01a7196b5650856$export$56c0d5a1e737357d, $b01a7196b5650856$export$7f8ddf7c7c20b3cd, true);
-    // line from bottom left to bottom right
-    ctx.lineTo(x + w - radius.bottomRight, y + h);
-    // bottom right arc
-    ctx.arc(x + w - radius.bottomRight, y + h - radius.bottomRight, radius.bottomRight, $b01a7196b5650856$export$7f8ddf7c7c20b3cd, 0, true);
-    // line from bottom right to top right
-    ctx.lineTo(x + w, y + radius.topRight);
-    // top right arc
-    ctx.arc(x + w - radius.topRight, y + radius.topRight, radius.topRight, 0, -$b01a7196b5650856$export$7f8ddf7c7c20b3cd, true);
-    // line from top right to top left
-    ctx.lineTo(x + radius.topLeft, y);
-}
 const $b01a7196b5650856$var$LINE_HEIGHT = /^(normal|(\d+(?:\.\d+)?)(px|em|%)?)$/;
 const $b01a7196b5650856$var$FONT_STYLE = /^(normal|italic|initial|inherit|unset|(oblique( -?[0-9]?[0-9]deg)?))$/;
-/**
- * @alias Chart.helpers.options
- * @namespace
- */ /**
- * Converts the given line height `value` in pixels for a specific font `size`.
- * @param value - The lineHeight to parse (eg. 1.6, '14px', '75%', '1.6em').
- * @param size - The font size (in pixels) used to resolve relative `value`.
- * @returns The effective line height in pixels (size * 1.2 if value is invalid).
- * @see https://developer.mozilla.org/en-US/docs/Web/CSS/line-height
- * @since 2.7.0
- */ function $b01a7196b5650856$export$d29e374196577086(value, size) {
+function $b01a7196b5650856$export$527e9aa3390079e9(value, size) {
     const matches = ('' + value).match($b01a7196b5650856$var$LINE_HEIGHT);
     if (!matches || matches[1] === 'normal') return size * 1.2;
     value = +matches[2];
@@ -5329,94 +5833,58 @@ const $b01a7196b5650856$var$FONT_STYLE = /^(normal|italic|initial|inherit|unset|
     return size * value;
 }
 const $b01a7196b5650856$var$numberOrZero = (v)=>+v || 0;
-function $b01a7196b5650856$export$1a82df3d29112e01(value, props) {
+function $b01a7196b5650856$export$e7c866399fa523f5(value, props) {
     const ret = {};
-    const objProps = $b01a7196b5650856$export$23f2a1d2818174ef(props);
+    const objProps = $b01a7196b5650856$export$3d12bd131bb975d1(props);
     const keys = objProps ? Object.keys(props) : props;
-    const read = $b01a7196b5650856$export$23f2a1d2818174ef(value) ? objProps ? (prop)=>$b01a7196b5650856$export$90a7f3efeed30595(value[prop], value[props[prop]]) : (prop)=>value[prop] : ()=>value;
+    const read = $b01a7196b5650856$export$3d12bd131bb975d1(value) ? objProps ? (prop)=>$b01a7196b5650856$export$c18d01048907ea92(value[prop], value[props[prop]]) : (prop)=>value[prop] : ()=>value;
     for (const prop of keys)ret[prop] = $b01a7196b5650856$var$numberOrZero(read(prop));
     return ret;
 }
-/**
- * Converts the given value into a TRBL object.
- * @param value - If a number, set the value to all TRBL component,
- *  else, if an object, use defined properties and sets undefined ones to 0.
- *  x / y are shorthands for same value for left/right and top/bottom.
- * @returns The padding values (top, right, bottom, left)
- * @since 3.0.0
- */ function $b01a7196b5650856$export$9fa96a7d116ea3ce(value) {
-    return $b01a7196b5650856$export$1a82df3d29112e01(value, {
+function $b01a7196b5650856$export$d29e374196577086(value) {
+    return $b01a7196b5650856$export$e7c866399fa523f5(value, {
         top: 'y',
         right: 'x',
         bottom: 'y',
         left: 'x'
     });
 }
-/**
- * Converts the given value into a TRBL corners object (similar with css border-radius).
- * @param value - If a number, set the value to all TRBL corner components,
- *  else, if an object, use defined properties and sets undefined ones to 0.
- * @returns The TRBL corner values (topLeft, topRight, bottomLeft, bottomRight)
- * @since 3.0.0
- */ function $b01a7196b5650856$export$28f7fcd39efa255(value) {
-    return $b01a7196b5650856$export$1a82df3d29112e01(value, [
+function $b01a7196b5650856$export$2ec5befb9e6c97d4(value) {
+    return $b01a7196b5650856$export$e7c866399fa523f5(value, [
         'topLeft',
         'topRight',
         'bottomLeft',
         'bottomRight'
     ]);
 }
-/**
- * Converts the given value into a padding object with pre-computed width/height.
- * @param value - If a number, set the value to all TRBL component,
- *  else, if an object, use defined properties and sets undefined ones to 0.
- *  x / y are shorthands for same value for left/right and top/bottom.
- * @returns The padding values (top, right, bottom, left, width, height)
- * @since 2.7.0
- */ function $b01a7196b5650856$export$a9c23c6ac3fc3eca(value) {
-    const obj = $b01a7196b5650856$export$9fa96a7d116ea3ce(value);
+function $b01a7196b5650856$export$a17c37559e1db147(value) {
+    const obj = $b01a7196b5650856$export$d29e374196577086(value);
     obj.width = obj.left + obj.right;
     obj.height = obj.top + obj.bottom;
     return obj;
 }
-/**
- * Parses font options and returns the font object.
- * @param options - A object that contains font options to be parsed.
- * @param fallback - A object that contains fallback font options.
- * @return The font object.
- * @private
- */ function $b01a7196b5650856$export$34aec0b863436764(options, fallback) {
+function $b01a7196b5650856$export$1a8f5705751d8277(options, fallback) {
     options = options || {};
-    fallback = fallback || $b01a7196b5650856$export$4368d992c4eafac0.font;
-    let size = $b01a7196b5650856$export$90a7f3efeed30595(options.size, fallback.size);
+    fallback = fallback || $b01a7196b5650856$export$f074adc9fbd50943.font;
+    let size = $b01a7196b5650856$export$c18d01048907ea92(options.size, fallback.size);
     if (typeof size === 'string') size = parseInt(size, 10);
-    let style = $b01a7196b5650856$export$90a7f3efeed30595(options.style, fallback.style);
+    let style = $b01a7196b5650856$export$c18d01048907ea92(options.style, fallback.style);
     if (style && !('' + style).match($b01a7196b5650856$var$FONT_STYLE)) {
         console.warn('Invalid font style specified: "' + style + '"');
         style = undefined;
     }
     const font = {
-        family: $b01a7196b5650856$export$90a7f3efeed30595(options.family, fallback.family),
-        lineHeight: $b01a7196b5650856$export$d29e374196577086($b01a7196b5650856$export$90a7f3efeed30595(options.lineHeight, fallback.lineHeight), size),
+        family: $b01a7196b5650856$export$c18d01048907ea92(options.family, fallback.family),
+        lineHeight: $b01a7196b5650856$export$527e9aa3390079e9($b01a7196b5650856$export$c18d01048907ea92(options.lineHeight, fallback.lineHeight), size),
         size: size,
         style: style,
-        weight: $b01a7196b5650856$export$90a7f3efeed30595(options.weight, fallback.weight),
+        weight: $b01a7196b5650856$export$c18d01048907ea92(options.weight, fallback.weight),
         string: ''
     };
     font.string = $b01a7196b5650856$export$e171bab687b50e0(font);
     return font;
 }
-/**
- * Evaluates the given `inputs` sequentially and returns the first defined value.
- * @param inputs - An array of values, falling back to the last value.
- * @param context - If defined and the current value is a function, the value
- * is called with `context` as first argument and the result becomes the new input.
- * @param index - If defined and the current value is an array, the value
- * at `index` become the new input.
- * @param info - object to return information about resolution in
- * @param info.cacheable - Will be set to `false` if option is not cacheable.
- * @since 2.7.0
- */ function $b01a7196b5650856$export$407448d2b89b1813(inputs, context, index, info) {
+function $b01a7196b5650856$export$91477dc880baac21(inputs, context, index, info) {
     let cacheable = true;
     let i, ilen, value;
     for(i = 0, ilen = inputs.length; i < ilen; ++i){
@@ -5426,7 +5894,7 @@ function $b01a7196b5650856$export$1a82df3d29112e01(value, props) {
             value = value(context);
             cacheable = false;
         }
-        if (index !== undefined && $b01a7196b5650856$export$8b22cf2602fb60ce(value)) {
+        if (index !== undefined && $b01a7196b5650856$export$1fbe638ecf81657e(value)) {
             value = value[index % value.length];
             cacheable = false;
         }
@@ -5436,702 +5904,17 @@ function $b01a7196b5650856$export$1a82df3d29112e01(value, props) {
         }
     }
 }
-/**
- * @param minmax
- * @param grace
- * @param beginAtZero
- * @private
- */ function $b01a7196b5650856$export$db202ddc8be9136(minmax, grace, beginAtZero) {
+function $b01a7196b5650856$export$71511d61b312f219(minmax, grace, beginAtZero) {
     const { min: min, max: max } = minmax;
-    const change = $b01a7196b5650856$export$7ccc53e8f1e7dfc5(grace, (max - min) / 2);
+    const change = $b01a7196b5650856$export$9d0e2d13d04f7070(grace, (max - min) / 2);
     const keepZero = (value, add)=>beginAtZero && value === 0 ? 0 : value + add;
     return {
         min: keepZero(min, -Math.abs(change)),
         max: keepZero(max, change)
     };
 }
-function $b01a7196b5650856$export$35e795649ee09318(parentContext, context) {
+function $b01a7196b5650856$export$2219238a014317b0(parentContext, context) {
     return Object.assign(Object.create(parentContext), context);
-}
-/**
- * Creates a Proxy for resolving raw values for options.
- * @param scopes - The option scopes to look for values, in resolution order
- * @param prefixes - The prefixes for values, in resolution order.
- * @param rootScopes - The root option scopes
- * @param fallback - Parent scopes fallback
- * @param getTarget - callback for getting the target for changed values
- * @returns Proxy
- * @private
- */ function $b01a7196b5650856$export$a9c996f45e5784d0(scopes, prefixes = [
-    ''
-], rootScopes, fallback, getTarget = ()=>scopes[0]) {
-    const finalRootScopes = rootScopes || scopes;
-    if (typeof fallback === 'undefined') fallback = $b01a7196b5650856$var$_resolve('_fallback', scopes);
-    const cache = {
-        [Symbol.toStringTag]: 'Object',
-        _cacheable: true,
-        _scopes: scopes,
-        _rootScopes: finalRootScopes,
-        _fallback: fallback,
-        _getTarget: getTarget,
-        override: (scope)=>$b01a7196b5650856$export$a9c996f45e5784d0([
-                scope,
-                ...scopes
-            ], prefixes, finalRootScopes, fallback)
-    };
-    return new Proxy(cache, {
-        /**
-     * A trap for the delete operator.
-     */ deleteProperty (target, prop) {
-            delete target[prop]; // remove from cache
-            delete target._keys; // remove cached keys
-            delete scopes[0][prop]; // remove from top level scope
-            return true;
-        },
-        /**
-     * A trap for getting property values.
-     */ get (target, prop) {
-            return $b01a7196b5650856$var$_cached(target, prop, ()=>$b01a7196b5650856$var$_resolveWithPrefixes(prop, prefixes, scopes, target));
-        },
-        /**
-     * A trap for Object.getOwnPropertyDescriptor.
-     * Also used by Object.hasOwnProperty.
-     */ getOwnPropertyDescriptor (target, prop) {
-            return Reflect.getOwnPropertyDescriptor(target._scopes[0], prop);
-        },
-        /**
-     * A trap for Object.getPrototypeOf.
-     */ getPrototypeOf () {
-            return Reflect.getPrototypeOf(scopes[0]);
-        },
-        /**
-     * A trap for the in operator.
-     */ has (target, prop) {
-            return $b01a7196b5650856$var$getKeysFromAllScopes(target).includes(prop);
-        },
-        /**
-     * A trap for Object.getOwnPropertyNames and Object.getOwnPropertySymbols.
-     */ ownKeys (target) {
-            return $b01a7196b5650856$var$getKeysFromAllScopes(target);
-        },
-        /**
-     * A trap for setting property values.
-     */ set (target, prop, value) {
-            const storage = target._storage || (target._storage = getTarget());
-            target[prop] = storage[prop] = value; // set to top level scope + cache
-            delete target._keys; // remove cached keys
-            return true;
-        }
-    });
-}
-/**
- * Returns an Proxy for resolving option values with context.
- * @param proxy - The Proxy returned by `_createResolver`
- * @param context - Context object for scriptable/indexable options
- * @param subProxy - The proxy provided for scriptable options
- * @param descriptorDefaults - Defaults for descriptors
- * @private
- */ function $b01a7196b5650856$export$c3950d9923825c02(proxy, context, subProxy, descriptorDefaults) {
-    const cache = {
-        _cacheable: false,
-        _proxy: proxy,
-        _context: context,
-        _subProxy: subProxy,
-        _stack: new Set(),
-        _descriptors: $b01a7196b5650856$export$7910e0436ed8d1de(proxy, descriptorDefaults),
-        setContext: (ctx)=>$b01a7196b5650856$export$c3950d9923825c02(proxy, ctx, subProxy, descriptorDefaults),
-        override: (scope)=>$b01a7196b5650856$export$c3950d9923825c02(proxy.override(scope), context, subProxy, descriptorDefaults)
-    };
-    return new Proxy(cache, {
-        /**
-     * A trap for the delete operator.
-     */ deleteProperty (target, prop) {
-            delete target[prop]; // remove from cache
-            delete proxy[prop]; // remove from proxy
-            return true;
-        },
-        /**
-     * A trap for getting property values.
-     */ get (target, prop, receiver) {
-            return $b01a7196b5650856$var$_cached(target, prop, ()=>$b01a7196b5650856$var$_resolveWithContext(target, prop, receiver));
-        },
-        /**
-     * A trap for Object.getOwnPropertyDescriptor.
-     * Also used by Object.hasOwnProperty.
-     */ getOwnPropertyDescriptor (target, prop) {
-            return target._descriptors.allKeys ? Reflect.has(proxy, prop) ? {
-                enumerable: true,
-                configurable: true
-            } : undefined : Reflect.getOwnPropertyDescriptor(proxy, prop);
-        },
-        /**
-     * A trap for Object.getPrototypeOf.
-     */ getPrototypeOf () {
-            return Reflect.getPrototypeOf(proxy);
-        },
-        /**
-     * A trap for the in operator.
-     */ has (target, prop) {
-            return Reflect.has(proxy, prop);
-        },
-        /**
-     * A trap for Object.getOwnPropertyNames and Object.getOwnPropertySymbols.
-     */ ownKeys () {
-            return Reflect.ownKeys(proxy);
-        },
-        /**
-     * A trap for setting property values.
-     */ set (target, prop, value) {
-            proxy[prop] = value; // set to proxy
-            delete target[prop]; // remove from cache
-            return true;
-        }
-    });
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$7910e0436ed8d1de(proxy, defaults = {
-    scriptable: true,
-    indexable: true
-}) {
-    const { _scriptable: _scriptable = defaults.scriptable, _indexable: _indexable = defaults.indexable, _allKeys: _allKeys = defaults.allKeys } = proxy;
-    return {
-        allKeys: _allKeys,
-        scriptable: _scriptable,
-        indexable: _indexable,
-        isScriptable: $b01a7196b5650856$export$a93c5207d687da10(_scriptable) ? _scriptable : ()=>_scriptable,
-        isIndexable: $b01a7196b5650856$export$a93c5207d687da10(_indexable) ? _indexable : ()=>_indexable
-    };
-}
-const $b01a7196b5650856$var$readKey = (prefix, name)=>prefix ? prefix + $b01a7196b5650856$export$a8550f7dbe79f93a(name) : name;
-const $b01a7196b5650856$var$needsSubResolver = (prop, value)=>$b01a7196b5650856$export$23f2a1d2818174ef(value) && prop !== 'adapters' && (Object.getPrototypeOf(value) === null || value.constructor === Object);
-function $b01a7196b5650856$var$_cached(target, prop, resolve) {
-    if (Object.prototype.hasOwnProperty.call(target, prop) || prop === 'constructor') return target[prop];
-    const value = resolve();
-    // cache the resolved value
-    target[prop] = value;
-    return value;
-}
-function $b01a7196b5650856$var$_resolveWithContext(target, prop, receiver) {
-    const { _proxy: _proxy, _context: _context, _subProxy: _subProxy, _descriptors: descriptors } = target;
-    let value = _proxy[prop]; // resolve from proxy
-    // resolve with context
-    if ($b01a7196b5650856$export$a93c5207d687da10(value) && descriptors.isScriptable(prop)) value = $b01a7196b5650856$var$_resolveScriptable(prop, value, target, receiver);
-    if ($b01a7196b5650856$export$8b22cf2602fb60ce(value) && value.length) value = $b01a7196b5650856$var$_resolveArray(prop, value, target, descriptors.isIndexable);
-    if ($b01a7196b5650856$var$needsSubResolver(prop, value)) // if the resolved value is an object, create a sub resolver for it
-    value = $b01a7196b5650856$export$c3950d9923825c02(value, _context, _subProxy && _subProxy[prop], descriptors);
-    return value;
-}
-function $b01a7196b5650856$var$_resolveScriptable(prop, getValue, target, receiver) {
-    const { _proxy: _proxy, _context: _context, _subProxy: _subProxy, _stack: _stack } = target;
-    if (_stack.has(prop)) throw new Error('Recursion detected: ' + Array.from(_stack).join('->') + '->' + prop);
-    _stack.add(prop);
-    let value = getValue(_context, _subProxy || receiver);
-    _stack.delete(prop);
-    if ($b01a7196b5650856$var$needsSubResolver(prop, value)) // When scriptable option returns an object, create a resolver on that.
-    value = $b01a7196b5650856$var$createSubResolver(_proxy._scopes, _proxy, prop, value);
-    return value;
-}
-function $b01a7196b5650856$var$_resolveArray(prop, value, target, isIndexable) {
-    const { _proxy: _proxy, _context: _context, _subProxy: _subProxy, _descriptors: descriptors } = target;
-    if (typeof _context.index !== 'undefined' && isIndexable(prop)) return value[_context.index % value.length];
-    else if ($b01a7196b5650856$export$23f2a1d2818174ef(value[0])) {
-        // Array of objects, return array or resolvers
-        const arr = value;
-        const scopes = _proxy._scopes.filter((s)=>s !== arr);
-        value = [];
-        for (const item of arr){
-            const resolver = $b01a7196b5650856$var$createSubResolver(scopes, _proxy, prop, item);
-            value.push($b01a7196b5650856$export$c3950d9923825c02(resolver, _context, _subProxy && _subProxy[prop], descriptors));
-        }
-    }
-    return value;
-}
-function $b01a7196b5650856$var$resolveFallback(fallback, prop, value) {
-    return $b01a7196b5650856$export$a93c5207d687da10(fallback) ? fallback(prop, value) : fallback;
-}
-const $b01a7196b5650856$var$getScope = (key, parent)=>key === true ? parent : typeof key === 'string' ? $b01a7196b5650856$export$2d1720544b23b823(parent, key) : undefined;
-function $b01a7196b5650856$var$addScopes(set, parentScopes, key, parentFallback, value) {
-    for (const parent of parentScopes){
-        const scope = $b01a7196b5650856$var$getScope(key, parent);
-        if (scope) {
-            set.add(scope);
-            const fallback = $b01a7196b5650856$var$resolveFallback(scope._fallback, key, value);
-            if (typeof fallback !== 'undefined' && fallback !== key && fallback !== parentFallback) // When we reach the descriptor that defines a new _fallback, return that.
-            // The fallback will resume to that new scope.
-            return fallback;
-        } else if (scope === false && typeof parentFallback !== 'undefined' && key !== parentFallback) // Fallback to `false` results to `false`, when falling back to different key.
-        // For example `interaction` from `hover` or `plugins.tooltip` and `animation` from `animations`
-        return null;
-    }
-    return false;
-}
-function $b01a7196b5650856$var$createSubResolver(parentScopes, resolver, prop, value) {
-    const rootScopes = resolver._rootScopes;
-    const fallback = $b01a7196b5650856$var$resolveFallback(resolver._fallback, prop, value);
-    const allScopes = [
-        ...parentScopes,
-        ...rootScopes
-    ];
-    const set = new Set();
-    set.add(value);
-    let key = $b01a7196b5650856$var$addScopesFromKey(set, allScopes, prop, fallback || prop, value);
-    if (key === null) return false;
-    if (typeof fallback !== 'undefined' && fallback !== prop) {
-        key = $b01a7196b5650856$var$addScopesFromKey(set, allScopes, fallback, key, value);
-        if (key === null) return false;
-    }
-    return $b01a7196b5650856$export$a9c996f45e5784d0(Array.from(set), [
-        ''
-    ], rootScopes, fallback, ()=>$b01a7196b5650856$var$subGetTarget(resolver, prop, value));
-}
-function $b01a7196b5650856$var$addScopesFromKey(set, allScopes, key, fallback, item) {
-    while(key)key = $b01a7196b5650856$var$addScopes(set, allScopes, key, fallback, item);
-    return key;
-}
-function $b01a7196b5650856$var$subGetTarget(resolver, prop, value) {
-    const parent = resolver._getTarget();
-    if (!(prop in parent)) parent[prop] = {};
-    const target = parent[prop];
-    if ($b01a7196b5650856$export$8b22cf2602fb60ce(target) && $b01a7196b5650856$export$23f2a1d2818174ef(value)) // For array of objects, the object is used to store updated values
-    return value;
-    return target || {};
-}
-function $b01a7196b5650856$var$_resolveWithPrefixes(prop, prefixes, scopes, proxy) {
-    let value;
-    for (const prefix of prefixes){
-        value = $b01a7196b5650856$var$_resolve($b01a7196b5650856$var$readKey(prefix, prop), scopes);
-        if (typeof value !== 'undefined') return $b01a7196b5650856$var$needsSubResolver(prop, value) ? $b01a7196b5650856$var$createSubResolver(scopes, proxy, prop, value) : value;
-    }
-}
-function $b01a7196b5650856$var$_resolve(key, scopes) {
-    for (const scope of scopes){
-        if (!scope) continue;
-        const value = scope[key];
-        if (typeof value !== 'undefined') return value;
-    }
-}
-function $b01a7196b5650856$var$getKeysFromAllScopes(target) {
-    let keys = target._keys;
-    if (!keys) keys = target._keys = $b01a7196b5650856$var$resolveKeysFromAllScopes(target._scopes);
-    return keys;
-}
-function $b01a7196b5650856$var$resolveKeysFromAllScopes(scopes) {
-    const set = new Set();
-    for (const scope of scopes)for (const key of Object.keys(scope).filter((k)=>!k.startsWith('_')))set.add(key);
-    return Array.from(set);
-}
-function $b01a7196b5650856$export$4a5767248b18ef41(meta, data, start, count) {
-    const { iScale: iScale } = meta;
-    const { key: key = 'r' } = this._parsing;
-    const parsed = new Array(count);
-    let i, ilen, index, item;
-    for(i = 0, ilen = count; i < ilen; ++i){
-        index = i + start;
-        item = data[index];
-        parsed[i] = {
-            r: iScale.parse($b01a7196b5650856$export$2d1720544b23b823(item, key), index)
-        };
-    }
-    return parsed;
-}
-const $b01a7196b5650856$var$EPSILON = Number.EPSILON || 1e-14;
-const $b01a7196b5650856$var$getPoint = (points, i)=>i < points.length && !points[i].skip && points[i];
-const $b01a7196b5650856$var$getValueAxis = (indexAxis)=>indexAxis === 'x' ? 'y' : 'x';
-function $b01a7196b5650856$export$527e9aa3390079e9(firstPoint, middlePoint, afterPoint, t) {
-    // Props to Rob Spencer at scaled innovation for his post on splining between points
-    // http://scaledinnovation.com/analytics/splines/aboutSplines.html
-    // This function must also respect "skipped" points
-    const previous = firstPoint.skip ? middlePoint : firstPoint;
-    const current = middlePoint;
-    const next = afterPoint.skip ? middlePoint : afterPoint;
-    const d01 = $b01a7196b5650856$export$cf2f7c5792f80b46(current, previous);
-    const d12 = $b01a7196b5650856$export$cf2f7c5792f80b46(next, current);
-    let s01 = d01 / (d01 + d12);
-    let s12 = d12 / (d01 + d12);
-    // If all points are the same, s01 & s02 will be inf
-    s01 = isNaN(s01) ? 0 : s01;
-    s12 = isNaN(s12) ? 0 : s12;
-    const fa = t * s01; // scaling factor for triangle Ta
-    const fb = t * s12;
-    return {
-        previous: {
-            x: current.x - fa * (next.x - previous.x),
-            y: current.y - fa * (next.y - previous.y)
-        },
-        next: {
-            x: current.x + fb * (next.x - previous.x),
-            y: current.y + fb * (next.y - previous.y)
-        }
-    };
-}
-/**
- * Adjust tangents to ensure monotonic properties
- */ function $b01a7196b5650856$var$monotoneAdjust(points, deltaK, mK) {
-    const pointsLen = points.length;
-    let alphaK, betaK, tauK, squaredMagnitude, pointCurrent;
-    let pointAfter = $b01a7196b5650856$var$getPoint(points, 0);
-    for(let i = 0; i < pointsLen - 1; ++i){
-        pointCurrent = pointAfter;
-        pointAfter = $b01a7196b5650856$var$getPoint(points, i + 1);
-        if (!pointCurrent || !pointAfter) continue;
-        if ($b01a7196b5650856$export$23ebac1979863676(deltaK[i], 0, $b01a7196b5650856$var$EPSILON)) {
-            mK[i] = mK[i + 1] = 0;
-            continue;
-        }
-        alphaK = mK[i] / deltaK[i];
-        betaK = mK[i + 1] / deltaK[i];
-        squaredMagnitude = Math.pow(alphaK, 2) + Math.pow(betaK, 2);
-        if (squaredMagnitude <= 9) continue;
-        tauK = 3 / Math.sqrt(squaredMagnitude);
-        mK[i] = alphaK * tauK * deltaK[i];
-        mK[i + 1] = betaK * tauK * deltaK[i];
-    }
-}
-function $b01a7196b5650856$var$monotoneCompute(points, mK, indexAxis = 'x') {
-    const valueAxis = $b01a7196b5650856$var$getValueAxis(indexAxis);
-    const pointsLen = points.length;
-    let delta, pointBefore, pointCurrent;
-    let pointAfter = $b01a7196b5650856$var$getPoint(points, 0);
-    for(let i = 0; i < pointsLen; ++i){
-        pointBefore = pointCurrent;
-        pointCurrent = pointAfter;
-        pointAfter = $b01a7196b5650856$var$getPoint(points, i + 1);
-        if (!pointCurrent) continue;
-        const iPixel = pointCurrent[indexAxis];
-        const vPixel = pointCurrent[valueAxis];
-        if (pointBefore) {
-            delta = (iPixel - pointBefore[indexAxis]) / 3;
-            pointCurrent[`cp1${indexAxis}`] = iPixel - delta;
-            pointCurrent[`cp1${valueAxis}`] = vPixel - delta * mK[i];
-        }
-        if (pointAfter) {
-            delta = (pointAfter[indexAxis] - iPixel) / 3;
-            pointCurrent[`cp2${indexAxis}`] = iPixel + delta;
-            pointCurrent[`cp2${valueAxis}`] = vPixel + delta * mK[i];
-        }
-    }
-}
-/**
- * This function calculates Bézier control points in a similar way than |splineCurve|,
- * but preserves monotonicity of the provided data and ensures no local extremums are added
- * between the dataset discrete points due to the interpolation.
- * See : https://en.wikipedia.org/wiki/Monotone_cubic_interpolation
- */ function $b01a7196b5650856$export$a17c37559e1db147(points, indexAxis = 'x') {
-    const valueAxis = $b01a7196b5650856$var$getValueAxis(indexAxis);
-    const pointsLen = points.length;
-    const deltaK = Array(pointsLen).fill(0);
-    const mK = Array(pointsLen);
-    // Calculate slopes (deltaK) and initialize tangents (mK)
-    let i, pointBefore, pointCurrent;
-    let pointAfter = $b01a7196b5650856$var$getPoint(points, 0);
-    for(i = 0; i < pointsLen; ++i){
-        pointBefore = pointCurrent;
-        pointCurrent = pointAfter;
-        pointAfter = $b01a7196b5650856$var$getPoint(points, i + 1);
-        if (!pointCurrent) continue;
-        if (pointAfter) {
-            const slopeDelta = pointAfter[indexAxis] - pointCurrent[indexAxis];
-            // In the case of two points that appear at the same x pixel, slopeDeltaX is 0
-            deltaK[i] = slopeDelta !== 0 ? (pointAfter[valueAxis] - pointCurrent[valueAxis]) / slopeDelta : 0;
-        }
-        mK[i] = !pointBefore ? deltaK[i] : !pointAfter ? deltaK[i - 1] : $b01a7196b5650856$export$2408f22a0fab9ae5(deltaK[i - 1]) !== $b01a7196b5650856$export$2408f22a0fab9ae5(deltaK[i]) ? 0 : (deltaK[i - 1] + deltaK[i]) / 2;
-    }
-    $b01a7196b5650856$var$monotoneAdjust(points, deltaK, mK);
-    $b01a7196b5650856$var$monotoneCompute(points, mK, indexAxis);
-}
-function $b01a7196b5650856$var$capControlPoint(pt, min, max) {
-    return Math.max(Math.min(pt, max), min);
-}
-function $b01a7196b5650856$var$capBezierPoints(points, area) {
-    let i, ilen, point, inArea, inAreaPrev;
-    let inAreaNext = $b01a7196b5650856$export$e7094788287c5e9b(points[0], area);
-    for(i = 0, ilen = points.length; i < ilen; ++i){
-        inAreaPrev = inArea;
-        inArea = inAreaNext;
-        inAreaNext = i < ilen - 1 && $b01a7196b5650856$export$e7094788287c5e9b(points[i + 1], area);
-        if (!inArea) continue;
-        point = points[i];
-        if (inAreaPrev) {
-            point.cp1x = $b01a7196b5650856$var$capControlPoint(point.cp1x, area.left, area.right);
-            point.cp1y = $b01a7196b5650856$var$capControlPoint(point.cp1y, area.top, area.bottom);
-        }
-        if (inAreaNext) {
-            point.cp2x = $b01a7196b5650856$var$capControlPoint(point.cp2x, area.left, area.right);
-            point.cp2y = $b01a7196b5650856$var$capControlPoint(point.cp2y, area.top, area.bottom);
-        }
-    }
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$306ddfe3a8403e2(points, options, area, loop, indexAxis) {
-    let i, ilen, point, controlPoints;
-    // Only consider points that are drawn in case the spanGaps option is used
-    if (options.spanGaps) points = points.filter((pt)=>!pt.skip);
-    if (options.cubicInterpolationMode === 'monotone') $b01a7196b5650856$export$a17c37559e1db147(points, indexAxis);
-    else {
-        let prev = loop ? points[points.length - 1] : points[0];
-        for(i = 0, ilen = points.length; i < ilen; ++i){
-            point = points[i];
-            controlPoints = $b01a7196b5650856$export$527e9aa3390079e9(prev, point, points[Math.min(i + 1, ilen - (loop ? 0 : 1)) % ilen], options.tension);
-            point.cp1x = controlPoints.previous.x;
-            point.cp1y = controlPoints.previous.y;
-            point.cp2x = controlPoints.next.x;
-            point.cp2y = controlPoints.next.y;
-            prev = point;
-        }
-    }
-    if (options.capBezierPoints) $b01a7196b5650856$var$capBezierPoints(points, area);
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$3a1a48c8f6ef640e() {
-    return typeof window !== 'undefined' && typeof document !== 'undefined';
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$9bb611d729802a56(domNode) {
-    let parent = domNode.parentNode;
-    if (parent && parent.toString() === '[object ShadowRoot]') parent = parent.host;
-    return parent;
-}
-/**
- * convert max-width/max-height values that may be percentages into a number
- * @private
- */ function $b01a7196b5650856$var$parseMaxStyle(styleValue, node, parentProperty) {
-    let valueInPixels;
-    if (typeof styleValue === 'string') {
-        valueInPixels = parseInt(styleValue, 10);
-        if (styleValue.indexOf('%') !== -1) // percentage * size in dimension
-        valueInPixels = valueInPixels / 100 * node.parentNode[parentProperty];
-    } else valueInPixels = styleValue;
-    return valueInPixels;
-}
-const $b01a7196b5650856$var$getComputedStyle = (element)=>element.ownerDocument.defaultView.getComputedStyle(element, null);
-function $b01a7196b5650856$export$fef3dfd9bad05307(el, property) {
-    return $b01a7196b5650856$var$getComputedStyle(el).getPropertyValue(property);
-}
-const $b01a7196b5650856$var$positions = [
-    'top',
-    'right',
-    'bottom',
-    'left'
-];
-function $b01a7196b5650856$var$getPositionedStyle(styles, style, suffix) {
-    const result = {};
-    suffix = suffix ? '-' + suffix : '';
-    for(let i = 0; i < 4; i++){
-        const pos = $b01a7196b5650856$var$positions[i];
-        result[pos] = parseFloat(styles[style + '-' + pos + suffix]) || 0;
-    }
-    result.width = result.left + result.right;
-    result.height = result.top + result.bottom;
-    return result;
-}
-const $b01a7196b5650856$var$useOffsetPos = (x, y, target)=>(x > 0 || y > 0) && (!target || !target.shadowRoot);
-/**
- * @param e
- * @param canvas
- * @returns Canvas position
- */ function $b01a7196b5650856$var$getCanvasPosition(e, canvas) {
-    const touches = e.touches;
-    const source = touches && touches.length ? touches[0] : e;
-    const { offsetX: offsetX, offsetY: offsetY } = source;
-    let box = false;
-    let x, y;
-    if ($b01a7196b5650856$var$useOffsetPos(offsetX, offsetY, e.target)) {
-        x = offsetX;
-        y = offsetY;
-    } else {
-        const rect = canvas.getBoundingClientRect();
-        x = source.clientX - rect.left;
-        y = source.clientY - rect.top;
-        box = true;
-    }
-    return {
-        x: x,
-        y: y,
-        box: box
-    };
-}
-/**
- * Gets an event's x, y coordinates, relative to the chart area
- * @param event
- * @param chart
- * @returns x and y coordinates of the event
- */ function $b01a7196b5650856$export$df995fae86a55f06(event, chart) {
-    if ('native' in event) return event;
-    const { canvas: canvas, currentDevicePixelRatio: currentDevicePixelRatio } = chart;
-    const style = $b01a7196b5650856$var$getComputedStyle(canvas);
-    const borderBox = style.boxSizing === 'border-box';
-    const paddings = $b01a7196b5650856$var$getPositionedStyle(style, 'padding');
-    const borders = $b01a7196b5650856$var$getPositionedStyle(style, 'border', 'width');
-    const { x: x, y: y, box: box } = $b01a7196b5650856$var$getCanvasPosition(event, canvas);
-    const xOffset = paddings.left + (box && borders.left);
-    const yOffset = paddings.top + (box && borders.top);
-    let { width: width, height: height } = chart;
-    if (borderBox) {
-        width -= paddings.width + borders.width;
-        height -= paddings.height + borders.height;
-    }
-    return {
-        x: Math.round((x - xOffset) / width * canvas.width / currentDevicePixelRatio),
-        y: Math.round((y - yOffset) / height * canvas.height / currentDevicePixelRatio)
-    };
-}
-function $b01a7196b5650856$var$getContainerSize(canvas, width, height) {
-    let maxWidth, maxHeight;
-    if (width === undefined || height === undefined) {
-        const container = canvas && $b01a7196b5650856$export$9bb611d729802a56(canvas);
-        if (!container) {
-            width = canvas.clientWidth;
-            height = canvas.clientHeight;
-        } else {
-            const rect = container.getBoundingClientRect(); // this is the border box of the container
-            const containerStyle = $b01a7196b5650856$var$getComputedStyle(container);
-            const containerBorder = $b01a7196b5650856$var$getPositionedStyle(containerStyle, 'border', 'width');
-            const containerPadding = $b01a7196b5650856$var$getPositionedStyle(containerStyle, 'padding');
-            width = rect.width - containerPadding.width - containerBorder.width;
-            height = rect.height - containerPadding.height - containerBorder.height;
-            maxWidth = $b01a7196b5650856$var$parseMaxStyle(containerStyle.maxWidth, container, 'clientWidth');
-            maxHeight = $b01a7196b5650856$var$parseMaxStyle(containerStyle.maxHeight, container, 'clientHeight');
-        }
-    }
-    return {
-        width: width,
-        height: height,
-        maxWidth: maxWidth || $b01a7196b5650856$export$53c86fa97d611818,
-        maxHeight: maxHeight || $b01a7196b5650856$export$53c86fa97d611818
-    };
-}
-const $b01a7196b5650856$var$round1 = (v)=>Math.round(v * 10) / 10;
-// eslint-disable-next-line complexity
-function $b01a7196b5650856$export$2329c99376c9d0a4(canvas, bbWidth, bbHeight, aspectRatio) {
-    const style = $b01a7196b5650856$var$getComputedStyle(canvas);
-    const margins = $b01a7196b5650856$var$getPositionedStyle(style, 'margin');
-    const maxWidth = $b01a7196b5650856$var$parseMaxStyle(style.maxWidth, canvas, 'clientWidth') || $b01a7196b5650856$export$53c86fa97d611818;
-    const maxHeight = $b01a7196b5650856$var$parseMaxStyle(style.maxHeight, canvas, 'clientHeight') || $b01a7196b5650856$export$53c86fa97d611818;
-    const containerSize = $b01a7196b5650856$var$getContainerSize(canvas, bbWidth, bbHeight);
-    let { width: width, height: height } = containerSize;
-    if (style.boxSizing === 'content-box') {
-        const borders = $b01a7196b5650856$var$getPositionedStyle(style, 'border', 'width');
-        const paddings = $b01a7196b5650856$var$getPositionedStyle(style, 'padding');
-        width -= paddings.width + borders.width;
-        height -= paddings.height + borders.height;
-    }
-    width = Math.max(0, width - margins.width);
-    height = Math.max(0, aspectRatio ? width / aspectRatio : height - margins.height);
-    width = $b01a7196b5650856$var$round1(Math.min(width, maxWidth, containerSize.maxWidth));
-    height = $b01a7196b5650856$var$round1(Math.min(height, maxHeight, containerSize.maxHeight));
-    if (width && !height) // https://github.com/chartjs/Chart.js/issues/4659
-    // If the canvas has width, but no height, default to aspectRatio of 2 (canvas default)
-    height = $b01a7196b5650856$var$round1(width / 2);
-    const maintainHeight = bbWidth !== undefined || bbHeight !== undefined;
-    if (maintainHeight && aspectRatio && containerSize.height && height > containerSize.height) {
-        height = containerSize.height;
-        width = $b01a7196b5650856$var$round1(Math.floor(height * aspectRatio));
-    }
-    return {
-        width: width,
-        height: height
-    };
-}
-/**
- * @param chart
- * @param forceRatio
- * @param forceStyle
- * @returns True if the canvas context size or transformation has changed.
- */ function $b01a7196b5650856$export$f787f51d84a910ad(chart, forceRatio, forceStyle) {
-    const pixelRatio = forceRatio || 1;
-    const deviceHeight = $b01a7196b5650856$var$round1(chart.height * pixelRatio);
-    const deviceWidth = $b01a7196b5650856$var$round1(chart.width * pixelRatio);
-    chart.height = $b01a7196b5650856$var$round1(chart.height);
-    chart.width = $b01a7196b5650856$var$round1(chart.width);
-    const canvas = chart.canvas;
-    // If no style has been set on the canvas, the render size is used as display size,
-    // making the chart visually bigger, so let's enforce it to the "correct" values.
-    // See https://github.com/chartjs/Chart.js/issues/3575
-    if (canvas.style && (forceStyle || !canvas.style.height && !canvas.style.width)) {
-        canvas.style.height = `${chart.height}px`;
-        canvas.style.width = `${chart.width}px`;
-    }
-    if (chart.currentDevicePixelRatio !== pixelRatio || canvas.height !== deviceHeight || canvas.width !== deviceWidth) {
-        chart.currentDevicePixelRatio = pixelRatio;
-        canvas.height = deviceHeight;
-        canvas.width = deviceWidth;
-        chart.ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-        return true;
-    }
-    return false;
-}
-/**
- * Detects support for options object argument in addEventListener.
- * https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#Safely_detecting_option_support
- * @private
- */ const $b01a7196b5650856$export$3466f893ebf79586 = function() {
-    let passiveSupported = false;
-    try {
-        const options = {
-            get passive () {
-                passiveSupported = true;
-                return false;
-            }
-        };
-        if ($b01a7196b5650856$export$3a1a48c8f6ef640e()) {
-            window.addEventListener('test', null, options);
-            window.removeEventListener('test', null, options);
-        }
-    } catch (e) {
-    // continue regardless of error
-    }
-    return passiveSupported;
-}();
-/**
- * The "used" size is the final value of a dimension property after all calculations have
- * been performed. This method uses the computed style of `element` but returns undefined
- * if the computed style is not expressed in pixels. That can happen in some cases where
- * `element` has a size relative to its parent and this last one is not yet displayed,
- * for example because of `display: none` on a parent node.
- * @see https://developer.mozilla.org/en-US/docs/Web/CSS/used_value
- * @returns Size in pixels or undefined if unknown.
- */ function $b01a7196b5650856$export$b4171a6734a65d42(element, property) {
-    const value = $b01a7196b5650856$export$fef3dfd9bad05307(element, property);
-    const matches = value && value.match(/^(\d+)(\.\d+)?px$/);
-    return matches ? +matches[1] : undefined;
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$6554612db691658e(p1, p2, t, mode) {
-    return {
-        x: p1.x + t * (p2.x - p1.x),
-        y: p1.y + t * (p2.y - p1.y)
-    };
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$8a5498727ef6be21(p1, p2, t, mode) {
-    return {
-        x: p1.x + t * (p2.x - p1.x),
-        y: mode === 'middle' ? t < 0.5 ? p1.y : p2.y : mode === 'after' ? t < 1 ? p1.y : p2.y : t > 0 ? p2.y : p1.y
-    };
-}
-/**
- * @private
- */ function $b01a7196b5650856$export$d24c54395ce0c509(p1, p2, t, mode) {
-    const cp1 = {
-        x: p1.cp2x,
-        y: p1.cp2y
-    };
-    const cp2 = {
-        x: p2.cp1x,
-        y: p2.cp1y
-    };
-    const a = $b01a7196b5650856$export$6554612db691658e(p1, cp1, t);
-    const b = $b01a7196b5650856$export$6554612db691658e(cp1, cp2, t);
-    const c = $b01a7196b5650856$export$6554612db691658e(cp2, p2, t);
-    const d = $b01a7196b5650856$export$6554612db691658e(a, b, t);
-    const e = $b01a7196b5650856$export$6554612db691658e(b, c, t);
-    return $b01a7196b5650856$export$6554612db691658e(d, e, t);
 }
 const $b01a7196b5650856$var$getRightToLeftAdapter = function(rectX, width) {
     return {
@@ -6158,7 +5941,7 @@ const $b01a7196b5650856$var$getLeftToRightAdapter = function() {
         x (x) {
             return x;
         },
-        setWidth (w) {},
+        setWidth (_w) {},
         textAlign (align) {
             return align;
         },
@@ -6170,38 +5953,40 @@ const $b01a7196b5650856$var$getLeftToRightAdapter = function() {
         }
     };
 };
-function $b01a7196b5650856$export$91c6e00c14e7e6fd(rtl, rectX, width) {
+function $b01a7196b5650856$export$6554612db691658e(rtl, rectX, width) {
     return rtl ? $b01a7196b5650856$var$getRightToLeftAdapter(rectX, width) : $b01a7196b5650856$var$getLeftToRightAdapter();
 }
-function $b01a7196b5650856$export$9d398bebfec1c039(ctx, direction) {
-    let style, original;
+function $b01a7196b5650856$export$a33b77bbdbb8366c(ctx, direction) {
     if (direction === 'ltr' || direction === 'rtl') {
-        style = ctx.canvas.style;
-        original = [
-            style.getPropertyValue('direction'),
-            style.getPropertyPriority('direction')
-        ];
-        style.setProperty('direction', direction, 'important');
-        ctx.prevTextDirection = original;
+        ctx.prevTextDirection = ctx.direction;
+        ctx.direction = direction;
     }
 }
-function $b01a7196b5650856$export$24baa2b76016ce0e(ctx, original) {
+function $b01a7196b5650856$export$faec65b429be379(ctx, _original) {
+    const original = ctx.prevTextDirection;
     if (original !== undefined) {
         delete ctx.prevTextDirection;
-        ctx.canvas.style.setProperty('direction', original[0], original[1]);
+        ctx.direction = original;
     }
 }
+const $b01a7196b5650856$var$angleFns = {
+    between: $b01a7196b5650856$export$f1e1789686576879,
+    compare: $b01a7196b5650856$export$2d1720544b23b823,
+    normalize: $b01a7196b5650856$export$a07804094c3ecf2d
+};
+const $b01a7196b5650856$var$valueFns = {
+    between: $b01a7196b5650856$export$df995fae86a55f06,
+    compare: (a, b)=>a - b,
+    normalize: (x)=>x
+};
 function $b01a7196b5650856$var$propertyFn(property) {
-    if (property === 'angle') return {
-        between: $b01a7196b5650856$export$ffb5f4729a158638,
-        compare: $b01a7196b5650856$export$f074adc9fbd50943,
-        normalize: $b01a7196b5650856$export$ab83b03e4111b1d0
-    };
-    return {
-        between: $b01a7196b5650856$export$21579262ef46735b,
-        compare: (a, b)=>a - b,
-        normalize: (x)=>x
-    };
+    return property === 'angle' ? $b01a7196b5650856$var$angleFns : $b01a7196b5650856$var$valueFns;
+}
+function $b01a7196b5650856$var$shouldStart({ between: between, compare: compare }, inside, startBound, prevValue, value) {
+    return inside || between(startBound, prevValue, value) && compare(startBound, prevValue) !== 0;
+}
+function $b01a7196b5650856$var$shouldStop({ between: between, compare: compare }, inside, endBound, prevValue, value) {
+    return !inside || compare(endBound, value) === 0 || between(endBound, prevValue, value);
 }
 function $b01a7196b5650856$var$normalizeSegment({ start: start, end: end, count: count, loop: loop, style: style }) {
     return {
@@ -6236,30 +6021,27 @@ function $b01a7196b5650856$var$getSegment(segment, points, bounds) {
         style: segment.style
     };
 }
-function $b01a7196b5650856$export$3d12bd131bb975d1(segment, points, bounds) {
+function $b01a7196b5650856$export$342063e11d6c3cad(segment, points, bounds) {
     if (!bounds) return [
         segment
     ];
     const { property: property, start: startBound, end: endBound } = bounds;
     const count = points.length;
-    const { compare: compare, between: between, normalize: normalize } = $b01a7196b5650856$var$propertyFn(property);
+    const fns = $b01a7196b5650856$var$propertyFn(property);
+    const { compare: compare, between: between, normalize: normalize } = fns;
     const { start: start, end: end, loop: loop, style: style } = $b01a7196b5650856$var$getSegment(segment, points, bounds);
     const result = [];
     let inside = false;
     let subStart = null;
     let value, point, prevValue;
-    const startIsBefore = ()=>between(startBound, prevValue, value) && compare(startBound, prevValue) !== 0;
-    const endIsBefore = ()=>compare(endBound, value) === 0 || between(endBound, prevValue, value);
-    const shouldStart = ()=>inside || startIsBefore();
-    const shouldStop = ()=>!inside || endIsBefore();
     for(let i = start, prev = start; i <= end; ++i){
         point = points[i % count];
         if (point.skip) continue;
         value = normalize(point[property]);
         if (value === prevValue) continue;
         inside = between(value, startBound, endBound);
-        if (subStart === null && shouldStart()) subStart = compare(value, startBound) === 0 ? i : prev;
-        if (subStart !== null && shouldStop()) {
+        if (subStart === null && $b01a7196b5650856$var$shouldStart(fns, inside, startBound, prevValue, value)) subStart = compare(value, startBound) === 0 ? i : prev;
+        if (subStart !== null && $b01a7196b5650856$var$shouldStop(fns, inside, endBound, prevValue, value)) {
             result.push($b01a7196b5650856$var$normalizeSegment({
                 start: subStart,
                 end: i,
@@ -6281,11 +6063,11 @@ function $b01a7196b5650856$export$3d12bd131bb975d1(segment, points, bounds) {
     }));
     return result;
 }
-function $b01a7196b5650856$export$2f6ca3d3b1f80bf5(line, bounds) {
+function $b01a7196b5650856$export$882b5998b3b9117c(line, bounds) {
     const result = [];
     const segments = line.segments;
     for(let i = 0; i < segments.length; i++){
-        const sub = $b01a7196b5650856$export$3d12bd131bb975d1(segments[i], line.points, bounds);
+        const sub = $b01a7196b5650856$export$342063e11d6c3cad(segments[i], line.points, bounds);
         if (sub.length) result.push(...sub);
     }
     return result;
@@ -6335,7 +6117,7 @@ function $b01a7196b5650856$var$solidSegments(points, start, max, loop) {
     });
     return result;
 }
-function $b01a7196b5650856$export$7a38258bbe170828(line, segmentOptions) {
+function $b01a7196b5650856$export$7ccc53e8f1e7dfc5(line, segmentOptions) {
     const points = line.points;
     const spanGaps = line.options.spanGaps;
     const count = points.length;
@@ -6389,7 +6171,7 @@ function $b01a7196b5650856$var$doSplitByStyles(line, segments, points, segmentOp
         let style;
         for(i = start + 1; i <= segment.end; i++){
             const pt = points[i % count];
-            style = $b01a7196b5650856$var$readStyle(segmentOptions.setContext($b01a7196b5650856$export$35e795649ee09318(chartContext, {
+            style = $b01a7196b5650856$var$readStyle(segmentOptions.setContext($b01a7196b5650856$export$2219238a014317b0(chartContext, {
                 type: 'segment',
                 p0: prev,
                 p1: pt,
@@ -6419,8 +6201,8 @@ function $b01a7196b5650856$var$readStyle(options) {
 function $b01a7196b5650856$var$styleChanged(style, prevStyle) {
     if (!prevStyle) return false;
     const cache = [];
-    const replacer = function(key, value) {
-        if (!$b01a7196b5650856$export$738ab4df8bf92ae9(value)) return value;
+    const replacer = function(_key, value) {
+        if (!$b01a7196b5650856$export$91c6e00c14e7e6fd(value)) return value;
         if (!cache.includes(value)) cache.push(value);
         return cache.indexOf(value);
     };
@@ -6439,7 +6221,7 @@ function $b01a7196b5650856$var$getDatasetArea(meta, chartArea) {
     };
     return chartArea;
 }
-function $b01a7196b5650856$export$995eb9fca571757(chart, meta) {
+function $b01a7196b5650856$export$7a38258bbe170828(chart, meta) {
     const clip = meta._clip;
     if (clip.disabled) return false;
     const area = $b01a7196b5650856$var$getDatasetArea(meta, chart.chartArea);
@@ -6473,7 +6255,7 @@ class $96f6c9dd9eb68c73$var$Animator {
     _refresh() {
         if (this._request) return;
         this._running = true;
-        this._request = (0, $b01a7196b5650856$export$43caf9889c228507).call(window, ()=>{
+        this._request = (0, $b01a7196b5650856$export$23ebac1979863676).call(window, ()=>{
             this._update();
             this._request = null;
             if (this._running) this._refresh();
@@ -6573,8 +6355,8 @@ const $96f6c9dd9eb68c73$var$interpolators = {
         return factor > 0.5 ? to : from;
     },
     color (from, to, factor) {
-        const c0 = (0, $b01a7196b5650856$export$db3b6bfb95261072)(from || $96f6c9dd9eb68c73$var$transparent);
-        const c1 = c0.valid && (0, $b01a7196b5650856$export$db3b6bfb95261072)(to || $96f6c9dd9eb68c73$var$transparent);
+        const c0 = (0, $b01a7196b5650856$export$555508cbc6add439)(from || $96f6c9dd9eb68c73$var$transparent);
+        const c1 = c0.valid && (0, $b01a7196b5650856$export$555508cbc6add439)(to || $96f6c9dd9eb68c73$var$transparent);
         return c1 && c1.valid ? c1.mix(c0, factor).hexString() : to;
     },
     number (from, to, factor) {
@@ -6584,20 +6366,20 @@ const $96f6c9dd9eb68c73$var$interpolators = {
 class $96f6c9dd9eb68c73$export$c35d437ae5945fcd {
     constructor(cfg, target, prop, to){
         const currentValue = target[prop];
-        to = (0, $b01a7196b5650856$export$407448d2b89b1813)([
+        to = (0, $b01a7196b5650856$export$91477dc880baac21)([
             cfg.to,
             to,
             currentValue,
             cfg.from
         ]);
-        const from = (0, $b01a7196b5650856$export$407448d2b89b1813)([
+        const from = (0, $b01a7196b5650856$export$91477dc880baac21)([
             cfg.from,
             currentValue,
             to
         ]);
         this._active = true;
         this._fn = cfg.fn || $96f6c9dd9eb68c73$var$interpolators[cfg.type || typeof from];
-        this._easing = (0, $b01a7196b5650856$export$f1e1789686576879)[cfg.easing] || (0, $b01a7196b5650856$export$f1e1789686576879).linear;
+        this._easing = (0, $b01a7196b5650856$export$3b513254972cfc9c)[cfg.easing] || (0, $b01a7196b5650856$export$3b513254972cfc9c).linear;
         this._start = Math.floor(Date.now() + (cfg.delay || 0));
         this._duration = this._total = Math.floor(cfg.duration);
         this._loop = !!cfg.loop;
@@ -6620,13 +6402,13 @@ class $96f6c9dd9eb68c73$export$c35d437ae5945fcd {
             this._duration = Math.floor(Math.max(remain, cfg.duration));
             this._total += elapsed;
             this._loop = !!cfg.loop;
-            this._to = (0, $b01a7196b5650856$export$407448d2b89b1813)([
+            this._to = (0, $b01a7196b5650856$export$91477dc880baac21)([
                 cfg.to,
                 to,
                 currentValue,
                 cfg.from
             ]);
-            this._from = (0, $b01a7196b5650856$export$407448d2b89b1813)([
+            this._from = (0, $b01a7196b5650856$export$91477dc880baac21)([
                 cfg.from,
                 currentValue,
                 to
@@ -6685,15 +6467,15 @@ class $96f6c9dd9eb68c73$export$8ab227dac26677d {
         this.configure(config);
     }
     configure(config) {
-        if (!(0, $b01a7196b5650856$export$23f2a1d2818174ef)(config)) return;
-        const animationOptions = Object.keys((0, $b01a7196b5650856$export$4368d992c4eafac0).animation);
+        if (!(0, $b01a7196b5650856$export$3d12bd131bb975d1)(config)) return;
+        const animationOptions = Object.keys((0, $b01a7196b5650856$export$f074adc9fbd50943).animation);
         const animatedProps = this._properties;
         Object.getOwnPropertyNames(config).forEach((key)=>{
             const cfg = config[key];
-            if (!(0, $b01a7196b5650856$export$23f2a1d2818174ef)(cfg)) return;
+            if (!(0, $b01a7196b5650856$export$3d12bd131bb975d1)(cfg)) return;
             const resolved = {};
             for (const option of animationOptions)resolved[option] = cfg[option];
-            ((0, $b01a7196b5650856$export$8b22cf2602fb60ce)(cfg.properties) && cfg.properties || [
+            ((0, $b01a7196b5650856$export$1fbe638ecf81657e)(cfg.properties) && cfg.properties || [
                 key
             ]).forEach((prop)=>{
                 if (prop === key || !animatedProps.has(prop)) animatedProps.set(prop, resolved);
@@ -6754,6 +6536,30 @@ class $96f6c9dd9eb68c73$export$8ab227dac26677d {
         }
     }
 }
+function $96f6c9dd9eb68c73$var$readsContext(descriptors, prop, value) {
+    return descriptors.isScriptable(prop) && (0, $b01a7196b5650856$export$92108d983e8ee699)(value) || descriptors.isIndexable(prop) && (0, $b01a7196b5650856$export$1fbe638ecf81657e)(value);
+}
+function $96f6c9dd9eb68c73$var$_animationsNeedContext(resolver) {
+    const descriptors = (0, $b01a7196b5650856$export$43caf9889c228507)(resolver);
+    const config = resolver.animations;
+    if ($96f6c9dd9eb68c73$var$readsContext(descriptors, 'animations', config)) return true;
+    if (!(0, $b01a7196b5650856$export$3d12bd131bb975d1)(config)) return false;
+    const configDescriptors = (0, $b01a7196b5650856$export$43caf9889c228507)(config, descriptors);
+    const options = [
+        ...Object.keys((0, $b01a7196b5650856$export$f074adc9fbd50943).animation),
+        'properties'
+    ];
+    for (const key of Object.getOwnPropertyNames(config)){
+        const cfg = config[key];
+        if ($96f6c9dd9eb68c73$var$readsContext(configDescriptors, key, cfg)) return true;
+        if (!(0, $b01a7196b5650856$export$3d12bd131bb975d1)(cfg)) continue;
+        const cfgDescriptors = (0, $b01a7196b5650856$export$43caf9889c228507)(cfg, configDescriptors);
+        for (const option of options){
+            if ($96f6c9dd9eb68c73$var$readsContext(cfgDescriptors, option, cfg[option])) return true;
+        }
+    }
+    return false;
+}
 function $96f6c9dd9eb68c73$var$awaitAll(animations, properties) {
     const running = [];
     const keys = Object.keys(properties);
@@ -6799,7 +6605,7 @@ function $96f6c9dd9eb68c73$var$defaultClip(xScale, yScale, allowedOverflow) {
 }
 function $96f6c9dd9eb68c73$var$toClip(value) {
     let t, r, b, l;
-    if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(value)) {
+    if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(value)) {
         t = value.top;
         r = value.right;
         b = value.bottom;
@@ -6834,7 +6640,7 @@ function $96f6c9dd9eb68c73$var$applyStack(stack, value, dsIndex, options = {}) {
             break;
         }
         otherValue = stack.values[datasetIndex];
-        if ((0, $b01a7196b5650856$export$39b482c5e57630a8)(otherValue) && (singleMode || value === 0 || (0, $b01a7196b5650856$export$2408f22a0fab9ae5)(value) === (0, $b01a7196b5650856$export$2408f22a0fab9ae5)(otherValue))) value += otherValue;
+        if ((0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(otherValue) && (singleMode || value === 0 || (0, $b01a7196b5650856$export$f96d196f7728bb5)(value) === (0, $b01a7196b5650856$export$f96d196f7728bb5)(otherValue))) value += otherValue;
     }
     if (!found && !options.all) return 0;
     return value;
@@ -6906,7 +6712,7 @@ function $96f6c9dd9eb68c73$var$getFirstScaleId(chart, axis) {
     return Object.keys(scales).filter((key)=>scales[key].axis === axis).shift();
 }
 function $96f6c9dd9eb68c73$var$createDatasetContext(parent, index) {
-    return (0, $b01a7196b5650856$export$35e795649ee09318)(parent, {
+    return (0, $b01a7196b5650856$export$2219238a014317b0)(parent, {
         active: false,
         dataset: undefined,
         datasetIndex: index,
@@ -6916,7 +6722,7 @@ function $96f6c9dd9eb68c73$var$createDatasetContext(parent, index) {
     });
 }
 function $96f6c9dd9eb68c73$var$createDataContext(parent, index, element) {
-    return (0, $b01a7196b5650856$export$35e795649ee09318)(parent, {
+    return (0, $b01a7196b5650856$export$2219238a014317b0)(parent, {
         active: false,
         dataIndex: index,
         parsed: undefined,
@@ -6932,12 +6738,18 @@ function $96f6c9dd9eb68c73$var$clearStacks(meta, items) {
     const axis = meta.vScale && meta.vScale.axis;
     if (!axis) return;
     items = items || meta._parsed;
-    for (const parsed of items){
-        const stacks = parsed._stacks;
-        if (!stacks || stacks[axis] === undefined || stacks[axis][datasetIndex] === undefined) return;
-        delete stacks[axis][datasetIndex];
-        if (stacks[axis]._visualValues !== undefined && stacks[axis]._visualValues[datasetIndex] !== undefined) delete stacks[axis]._visualValues[datasetIndex];
+    for(let i = 0, ilen = items.length; i < ilen; ++i){
+        const parsed = items[i];
+        if (parsed) $96f6c9dd9eb68c73$var$clearItemStack(parsed._stacks, axis, datasetIndex);
     }
+}
+function $96f6c9dd9eb68c73$var$clearItemStack(stacks, axis, datasetIndex) {
+    if (!stacks || stacks[axis] === undefined || stacks[axis][datasetIndex] === undefined) return;
+    delete stacks[axis][datasetIndex];
+    if (stacks[axis]._visualValues !== undefined && stacks[axis]._visualValues[datasetIndex] !== undefined) delete stacks[axis]._visualValues[datasetIndex];
+}
+function $96f6c9dd9eb68c73$var$isNotInOrder(cur, prev, iAxis) {
+    return cur[iAxis] === null || prev && cur[iAxis] < prev[iAxis];
 }
 const $96f6c9dd9eb68c73$var$isDirectUpdateMode = (mode)=>mode === 'reset' || mode === 'none';
 const $96f6c9dd9eb68c73$var$cloneIfNotShared = (cached, shared)=>shared ? cached : Object.assign({}, cached);
@@ -6988,9 +6800,9 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
         const meta = this._cachedMeta;
         const dataset = this.getDataset();
         const chooseId = (axis, x, y, r)=>axis === 'x' ? x : axis === 'r' ? r : y;
-        const xid = meta.xAxisID = (0, $b01a7196b5650856$export$90a7f3efeed30595)(dataset.xAxisID, $96f6c9dd9eb68c73$var$getFirstScaleId(chart, 'x'));
-        const yid = meta.yAxisID = (0, $b01a7196b5650856$export$90a7f3efeed30595)(dataset.yAxisID, $96f6c9dd9eb68c73$var$getFirstScaleId(chart, 'y'));
-        const rid = meta.rAxisID = (0, $b01a7196b5650856$export$90a7f3efeed30595)(dataset.rAxisID, $96f6c9dd9eb68c73$var$getFirstScaleId(chart, 'r'));
+        const xid = meta.xAxisID = (0, $b01a7196b5650856$export$c18d01048907ea92)(dataset.xAxisID, $96f6c9dd9eb68c73$var$getFirstScaleId(chart, 'x'));
+        const yid = meta.yAxisID = (0, $b01a7196b5650856$export$c18d01048907ea92)(dataset.yAxisID, $96f6c9dd9eb68c73$var$getFirstScaleId(chart, 'y'));
+        const rid = meta.rAxisID = (0, $b01a7196b5650856$export$c18d01048907ea92)(dataset.rAxisID, $96f6c9dd9eb68c73$var$getFirstScaleId(chart, 'r'));
         const indexAxis = meta.indexAxis;
         const iid = meta.iAxisID = chooseId(indexAxis, xid, yid, rid);
         const vid = meta.vAxisID = chooseId(indexAxis, yid, xid, rid);
@@ -7018,24 +6830,24 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
     }
     _destroy() {
         const meta = this._cachedMeta;
-        if (this._data) (0, $b01a7196b5650856$export$3b14a55fb2447963)(this._data, this);
+        if (this._data) (0, $b01a7196b5650856$export$7a0bdf7d4a91ea88)(this._data, this);
         if (meta._stacked) $96f6c9dd9eb68c73$var$clearStacks(meta);
     }
     _dataCheck() {
         const dataset = this.getDataset();
         const data = dataset.data || (dataset.data = []);
         const _data = this._data;
-        if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(data)) {
+        if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(data)) {
             const meta = this._cachedMeta;
             this._data = $96f6c9dd9eb68c73$var$convertObjectDataToArray(data, meta);
         } else if (_data !== data) {
             if (_data) {
-                (0, $b01a7196b5650856$export$3b14a55fb2447963)(_data, this);
+                (0, $b01a7196b5650856$export$7a0bdf7d4a91ea88)(_data, this);
                 const meta = this._cachedMeta;
                 $96f6c9dd9eb68c73$var$clearStacks(meta);
                 meta._parsed = [];
             }
-            if (data && Object.isExtensible(data)) (0, $b01a7196b5650856$export$882b5998b3b9117c)(data, this);
+            if (data && Object.isExtensible(data)) (0, $b01a7196b5650856$export$9d398bebfec1c039)(data, this);
             this._syncList = [];
             this._data = data;
         }
@@ -7083,14 +6895,15 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
             meta._sorted = true;
             parsed = data;
         } else {
-            if ((0, $b01a7196b5650856$export$8b22cf2602fb60ce)(data[start])) parsed = this.parseArrayData(meta, data, start, count);
-            else if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(data[start])) parsed = this.parseObjectData(meta, data, start, count);
+            if ((0, $b01a7196b5650856$export$1fbe638ecf81657e)(data[start])) parsed = this.parseArrayData(meta, data, start, count);
+            else if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(data[start])) parsed = this.parseObjectData(meta, data, start, count);
             else parsed = this.parsePrimitiveData(meta, data, start, count);
-            const isNotInOrderComparedToPrev = ()=>cur[iAxis] === null || prev && cur[iAxis] < prev[iAxis];
+            const _parsed = meta._parsed;
+            if (_parsed.length < start + count) _parsed.length = start + count;
             for(i = 0; i < count; ++i){
-                meta._parsed[i + start] = cur = parsed[i];
+                _parsed[i + start] = cur = parsed[i];
                 if (sorted) {
-                    if (isNotInOrderComparedToPrev()) sorted = false;
+                    if ($96f6c9dd9eb68c73$var$isNotInOrder(cur, prev, iAxis)) sorted = false;
                     prev = cur;
                 }
             }
@@ -7138,8 +6951,8 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
             index = i + start;
             item = data[index];
             parsed[i] = {
-                x: xScale.parse((0, $b01a7196b5650856$export$2d1720544b23b823)(item, xAxisKey), index),
-                y: yScale.parse((0, $b01a7196b5650856$export$2d1720544b23b823)(item, yAxisKey), index)
+                x: xScale.parse((0, $b01a7196b5650856$export$9f4f30ee63539e24)(item, xAxisKey), index),
+                y: yScale.parse((0, $b01a7196b5650856$export$9f4f30ee63539e24)(item, yAxisKey), index)
             };
         }
         return parsed;
@@ -7189,7 +7002,7 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
         function _skip() {
             parsed = _parsed[i];
             const otherValue = parsed[otherScale.axis];
-            return !(0, $b01a7196b5650856$export$39b482c5e57630a8)(parsed[scale.axis]) || otherMin > otherValue || otherMax < otherValue;
+            return !(0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(parsed[scale.axis]) || otherMin > otherValue || otherMax < otherValue;
         }
         for(i = 0; i < ilen; ++i){
             if (_skip()) continue;
@@ -7209,7 +7022,7 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
         let i, ilen, value;
         for(i = 0, ilen = parsed.length; i < ilen; ++i){
             value = parsed[i][scale.axis];
-            if ((0, $b01a7196b5650856$export$39b482c5e57630a8)(value)) values.push(value);
+            if ((0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(value)) values.push(value);
         }
         return values;
     }
@@ -7229,7 +7042,7 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
     _update(mode) {
         const meta = this._cachedMeta;
         this.update(mode || 'default');
-        meta._clip = $96f6c9dd9eb68c73$var$toClip((0, $b01a7196b5650856$export$90a7f3efeed30595)(this.options.clip, $96f6c9dd9eb68c73$var$defaultClip(meta.xScale, meta.yScale, this.getMaxOverflow())));
+        meta._clip = $96f6c9dd9eb68c73$var$toClip((0, $b01a7196b5650856$export$c18d01048907ea92)(this.options.clip, $96f6c9dd9eb68c73$var$defaultClip(meta.xScale, meta.yScale, this.getMaxOverflow())));
     }
     update(mode) {}
     draw() {
@@ -7251,6 +7064,10 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
             else element.draw(ctx, area);
         }
         for(i = 0; i < active.length; ++i)active[i].draw(ctx, area);
+    }
+    _isDataVisible(index) {
+        const element = this._cachedMeta.data[index];
+        return !(element && element.hidden);
     }
     getStyle(index, active) {
         const mode = active ? 'active' : 'default';
@@ -7285,7 +7102,7 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
         const cache = this._cachedDataOpts;
         const cacheKey = elementType + '-' + mode;
         const cached = cache[cacheKey];
-        const sharing = this.enableOptionSharing && (0, $b01a7196b5650856$export$dda1d9f60106f0e9)(index);
+        const sharing = this.enableOptionSharing && (0, $b01a7196b5650856$export$f787f51d84a910ad)(index);
         if (cached) return $96f6c9dd9eb68c73$var$cloneIfNotShared(cached, sharing);
         const config = this.chart.config;
         const scopeKeys = config.datasetElementScopeKeys(this._type, elementType);
@@ -7299,7 +7116,7 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
             ''
         ];
         const scopes = config.getOptionScopes(this.getDataset(), scopeKeys);
-        const names = Object.keys((0, $b01a7196b5650856$export$4368d992c4eafac0).elements[elementType]);
+        const names = Object.keys((0, $b01a7196b5650856$export$f074adc9fbd50943).elements[elementType]);
         const context = ()=>this.getContext(index, active, mode);
         const values = config.resolveNamedOptions(scopes, names, context, prefixes);
         if (values.$shared) {
@@ -7315,14 +7132,20 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
         const cached = cache[cacheKey];
         if (cached) return cached;
         let options;
+        let cacheable = true;
         if (chart.options.animation !== false) {
             const config = this.chart.config;
             const scopeKeys = config.datasetAnimationScopeKeys(this._type, transition);
             const scopes = config.getOptionScopes(this.getDataset(), scopeKeys);
-            options = config.createResolver(scopes, this.getContext(index, active, transition));
+            options = config.createResolver(scopes);
+            if (cached === false || $96f6c9dd9eb68c73$var$_animationsNeedContext(options)) {
+                cacheable = false;
+                cache[cacheKey] = false;
+                options = config.createResolver(scopes, this.getContext(index, active, transition));
+            }
         }
         const animations = new $96f6c9dd9eb68c73$export$8ab227dac26677d(chart, options && options.animations);
-        if (options && options._cacheable) cache[cacheKey] = Object.freeze(animations);
+        if (cacheable) cache[cacheKey] = Object.freeze(animations);
         return animations;
     }
     getSharedOptions(options) {
@@ -7357,6 +7180,12 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
             options: !active && this.getSharedOptions(options) || options
         });
     }
+    _clearHoverStyle(element, index) {
+        element.active = false;
+        if (index >= this._cachedMeta.data.length) return;
+        const sharedOptions = this.getSharedOptions(this.getStyle(index, false));
+        if (sharedOptions) element.options = sharedOptions;
+    }
     removeHoverStyle(element, datasetIndex, index) {
         this._setStyle(element, index, 'active', false);
     }
@@ -7374,14 +7203,31 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
     _resyncElements(resetNewElements) {
         const data = this._data;
         const elements = this._cachedMeta.data;
+        const newElements = this._newElements = [];
         for (const [method, arg1, arg2] of this._syncList)this[method](arg1, arg2);
         this._syncList = [];
+        this._newElements = undefined;
         const numMeta = elements.length;
         const numData = data.length;
         const count = Math.min(numData, numMeta);
         if (count) this.parse(0, count);
         if (numData > numMeta) this._insertElements(numMeta, numData - numMeta, resetNewElements);
         else if (numData < numMeta) this._removeElements(numData, numMeta - numData);
+        this._resetElements(newElements);
+    }
+    _resetElements(elements) {
+        if (!elements.length) return;
+        const data = this._cachedMeta.data;
+        const items = new Set(elements);
+        let start = -1;
+        for(let i = 0; i <= data.length; i++){
+            const isNew = i < data.length && items.has(data[i]);
+            if (isNew && start < 0) start = i;
+            else if (!isNew && start >= 0) {
+                this.updateElements(data, start, i - start, 'reset');
+                start = -1;
+            }
+        }
     }
     _insertElements(start, count, resetNewElements = true) {
         const meta = this._cachedMeta;
@@ -7395,6 +7241,10 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
         move(data);
         for(i = start; i < end; ++i)data[i] = new this.dataElementType();
         if (this._parsing) move(meta._parsed);
+        if (this._newElements) {
+            this._newElements.push(...data.slice(start, end));
+            return;
+        }
         this.parse(start, count);
         if (resetNewElements) this.updateElements(data, start, count, 'reset');
     }
@@ -7429,7 +7279,7 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
     _onDataPop() {
         this._sync([
             '_removeElements',
-            this._cachedMeta.data.length - 1,
+            this.getDataset().data.length,
             1
         ]);
     }
@@ -7447,7 +7297,7 @@ class $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
             count
         ]);
         const newCount = arguments.length - 2;
-        if (newCount) this._sync([
+        if (newCount > 0) this._sync([
             '_insertElements',
             start,
             newCount
@@ -7466,9 +7316,32 @@ function $96f6c9dd9eb68c73$var$getAllScaleValues(scale, type) {
         const visibleMetas = scale.getMatchingVisibleMetas(type);
         let values = [];
         for(let i = 0, ilen = visibleMetas.length; i < ilen; i++)values = values.concat(visibleMetas[i].controller.getAllParsedValues(scale));
-        scale._cache.$bar = (0, $b01a7196b5650856$export$71511d61b312f219)(values.sort((a, b)=>a - b));
+        scale._cache.$bar = (0, $b01a7196b5650856$export$39b482c5e57630a8)(values.sort((a, b)=>a - b));
     }
     return scale._cache.$bar;
+}
+function $96f6c9dd9eb68c73$var$getGroupedMetas(chart, iScale, type, hasBar) {
+    const axisID = iScale.axis + 'AxisID';
+    const metasets = chart._getSortedDatasetMetas().filter((meta)=>meta[axisID] === iScale.id && meta.type === type && meta.controller.options.grouped);
+    if (iScale.options.stacked === false) return metasets.filter((meta)=>meta.visible);
+    if (metasets.every((meta)=>meta.visible)) return metasets;
+    const visibleStacks = new Set(metasets.filter((meta)=>meta.visible && hasBar(meta)).map((meta)=>meta.stack));
+    return metasets.filter((meta)=>meta.visible || meta.stack !== undefined && visibleStacks.has(meta.stack));
+}
+function $96f6c9dd9eb68c73$var$findParsed(meta, axis, value, dataIndex) {
+    const parsed = meta._parsed;
+    if (!meta._sorted) return parsed.find((item)=>item[axis] === value);
+    const guess = parsed[dataIndex];
+    const isFirst = dataIndex === 0 || parsed[dataIndex - 1] && parsed[dataIndex - 1][axis] !== value;
+    if (guess && guess[axis] === value && isFirst) return guess;
+    const { lo: lo, hi: hi } = (0, $b01a7196b5650856$export$b4171a6734a65d42)(parsed, axis, value);
+    for (const item of [
+        parsed[lo],
+        parsed[hi]
+    ]){
+        if (item && item[axis] === value) return item;
+    }
+    return undefined;
 }
 function $96f6c9dd9eb68c73$var$computeMinSampleSize(meta) {
     const scale = meta.iScale;
@@ -7477,7 +7350,7 @@ function $96f6c9dd9eb68c73$var$computeMinSampleSize(meta) {
     let i, ilen, curr, prev;
     const updateMinAndPrev = ()=>{
         if (curr === 32767 || curr === -32768) return;
-        if ((0, $b01a7196b5650856$export$dda1d9f60106f0e9)(prev)) min = Math.min(min, Math.abs(curr - prev) || min);
+        if ((0, $b01a7196b5650856$export$f787f51d84a910ad)(prev)) min = Math.min(min, Math.abs(curr - prev) || min);
         prev = curr;
     };
     for(i = 0, ilen = values.length; i < ilen; ++i){
@@ -7494,7 +7367,7 @@ function $96f6c9dd9eb68c73$var$computeMinSampleSize(meta) {
 function $96f6c9dd9eb68c73$var$computeFitCategoryTraits(index, ruler, options, stackCount) {
     const thickness = options.barThickness;
     let size, ratio;
-    if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(thickness)) {
+    if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(thickness)) {
         size = ruler.min * options.categoryPercentage;
         ratio = options.barPercentage;
     } else {
@@ -7545,7 +7418,7 @@ function $96f6c9dd9eb68c73$var$parseFloatBar(entry, item, vScale, i) {
     };
 }
 function $96f6c9dd9eb68c73$var$parseValue(entry, item, vScale, i) {
-    if ((0, $b01a7196b5650856$export$8b22cf2602fb60ce)(entry)) $96f6c9dd9eb68c73$var$parseFloatBar(entry, item, vScale, i);
+    if ((0, $b01a7196b5650856$export$1fbe638ecf81657e)(entry)) $96f6c9dd9eb68c73$var$parseFloatBar(entry, item, vScale, i);
     else item[vScale.axis] = vScale.parse(entry, i);
     return item;
 }
@@ -7568,7 +7441,7 @@ function $96f6c9dd9eb68c73$var$isFloatBar(custom) {
     return custom && custom.barStart !== undefined && custom.barEnd !== undefined;
 }
 function $96f6c9dd9eb68c73$var$barSign(size, vScale, actualBase) {
-    if (size !== 0) return (0, $b01a7196b5650856$export$2408f22a0fab9ae5)(size);
+    if (size !== 0) return (0, $b01a7196b5650856$export$f96d196f7728bb5)(size);
     return (vScale.isHorizontal() ? 1 : -1) * (vScale.min >= actualBase ? 1 : -1);
 }
 function $96f6c9dd9eb68c73$var$borderProps(properties) {
@@ -7694,8 +7567,8 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
         for(i = start, ilen = start + count; i < ilen; ++i){
             obj = data[i];
             item = {};
-            item[iScale.axis] = iScale.parse((0, $b01a7196b5650856$export$2d1720544b23b823)(obj, iAxisKey), i);
-            parsed.push($96f6c9dd9eb68c73$var$parseValue((0, $b01a7196b5650856$export$2d1720544b23b823)(obj, vAxisKey), item, vScale, i));
+            item[iScale.axis] = iScale.parse((0, $b01a7196b5650856$export$9f4f30ee63539e24)(obj, iAxisKey), i);
+            parsed.push($96f6c9dd9eb68c73$var$parseValue((0, $b01a7196b5650856$export$9f4f30ee63539e24)(obj, vAxisKey), item, vScale, i));
         }
         return parsed;
     }
@@ -7721,6 +7594,9 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
             value: value
         };
     }
+    _isDataVisible(index) {
+        return this.chart.getDataVisibility(index) && super._isDataVisible(index);
+    }
     initialize() {
         this.enableOptionSharing = true;
         super.initialize();
@@ -7740,7 +7616,7 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
         const { sharedOptions: sharedOptions, includeOptions: includeOptions } = this._getSharedOptions(start, mode);
         for(let i = start; i < start + count; i++){
             const parsed = this.getParsed(i);
-            const vpixels = reset || (0, $b01a7196b5650856$export$342063e11d6c3cad)(parsed[vScale.axis]) ? {
+            const vpixels = reset || (0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(parsed[vScale.axis]) ? {
                 base: base,
                 head: base
             } : this._calculateBarValuePixels(i);
@@ -7764,16 +7640,16 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
     }
     _getStacks(last, dataIndex) {
         const { iScale: iScale } = this._cachedMeta;
-        const metasets = iScale.getMatchingVisibleMetas(this._type).filter((meta)=>meta.controller.options.grouped);
         const stacked = iScale.options.stacked;
         const stacks = [];
         const currentParsed = this._cachedMeta.controller.getParsed(dataIndex);
         const iScaleValue = currentParsed && currentParsed[iScale.axis];
         const skipNull = (meta)=>{
-            const parsed = meta._parsed.find((item)=>item[iScale.axis] === iScaleValue);
+            const parsed = $96f6c9dd9eb68c73$var$findParsed(meta, iScale.axis, iScaleValue, dataIndex);
             const val = parsed && parsed[meta.vScale.axis];
-            if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(val) || isNaN(val)) return true;
+            if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(val) || isNaN(val)) return true;
         };
+        const metasets = $96f6c9dd9eb68c73$var$getGroupedMetas(this.chart, iScale, this._type, (meta)=>dataIndex === undefined || !skipNull(meta));
         for (const meta of metasets){
             if (dataIndex !== undefined && skipNull(meta)) continue;
             if (stacked === false || stacks.indexOf(meta.stack) === -1 || stacked === undefined && meta.stack === undefined) stacks.push(meta.stack);
@@ -7796,7 +7672,11 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
     _getAxis() {
         const axis = {};
         const firstScaleAxisId = this.getFirstScaleIdForIndexAxis();
-        for (const dataset of this.chart.data.datasets)axis[(0, $b01a7196b5650856$export$90a7f3efeed30595)(this.chart.options.indexAxis === 'x' ? dataset.xAxisID : dataset.yAxisID, firstScaleAxisId)] = true;
+        const chartType = this.chart.config.type;
+        for (const dataset of this.chart.data.datasets){
+            if ((dataset.type || chartType) !== this._type) continue;
+            axis[(0, $b01a7196b5650856$export$c18d01048907ea92)(this.chart.options.indexAxis === 'x' ? dataset.xAxisID : dataset.yAxisID, firstScaleAxisId)] = true;
+        }
         return Object.keys(axis);
     }
     _getStackIndex(datasetIndex, name, dataIndex) {
@@ -7824,8 +7704,20 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
             ratio: barThickness ? 1 : opts.categoryPercentage * opts.barPercentage
         };
     }
+    _resolveBase(index) {
+        const cache = this._cachedDataOpts;
+        if (cache.$base) return cache.$base.base;
+        const config = this.chart.config;
+        const scopes = config.getOptionScopes(this.getDataset(), config.datasetScopeKeys(this._type));
+        const values = config.resolveNamedOptions(scopes, [
+            'base'
+        ], ()=>this.getContext(index));
+        if (values.$shared) cache.$base = values;
+        return values.base;
+    }
     _calculateBarValuePixels(index) {
-        const { _cachedMeta: { vScale: vScale, _stacked: _stacked, index: datasetIndex }, options: { base: baseValue, minBarLength: minBarLength } } = this;
+        const { _cachedMeta: { vScale: vScale, _stacked: _stacked, index: datasetIndex }, options: { minBarLength: minBarLength } } = this;
+        const baseValue = this._resolveBase(index);
         const actualBase = baseValue || 0;
         const parsed = this.getParsed(index);
         const custom = parsed._custom;
@@ -7841,10 +7733,10 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
         if (floating) {
             value = custom.barStart;
             length = custom.barEnd - custom.barStart;
-            if (value !== 0 && (0, $b01a7196b5650856$export$2408f22a0fab9ae5)(value) !== (0, $b01a7196b5650856$export$2408f22a0fab9ae5)(custom.barEnd)) start = 0;
+            if (value !== 0 && (0, $b01a7196b5650856$export$f96d196f7728bb5)(value) !== (0, $b01a7196b5650856$export$f96d196f7728bb5)(custom.barEnd)) start = 0;
             start += value;
         }
-        const startValue = !(0, $b01a7196b5650856$export$342063e11d6c3cad)(baseValue) && !floating ? baseValue : start;
+        const startValue = !(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(baseValue) && !floating ? baseValue : start;
         let base = vScale.getPixelForValue(startValue);
         if (this.chart.getDataVisibility(index)) head = vScale.getPixelForValue(start + length);
         else head = base;
@@ -7861,29 +7753,28 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
             if (_stacked && !floating) parsed._stacks[vScale.axis]._visualValues[datasetIndex] = vScale.getValueForPixel(head) - vScale.getValueForPixel(base);
         }
         if (base === vScale.getPixelForValue(actualBase)) {
-            const halfGrid = (0, $b01a7196b5650856$export$2408f22a0fab9ae5)(size) * vScale.getLineWidthForValue(actualBase) / 2;
+            const halfGrid = (0, $b01a7196b5650856$export$f96d196f7728bb5)(size) * vScale.getLineWidthForValue(actualBase) / 2;
             base += halfGrid;
             size -= halfGrid;
         }
         return {
             size: size,
             base: base,
-            head: head,
-            center: head + size / 2
+            head: head
         };
     }
     _calculateBarIndexPixels(index, ruler) {
         const scale = ruler.scale;
         const options = this.options;
         const skipNull = options.skipNull;
-        const maxBarThickness = (0, $b01a7196b5650856$export$90a7f3efeed30595)(options.maxBarThickness, Infinity);
+        const maxBarThickness = (0, $b01a7196b5650856$export$c18d01048907ea92)(options.maxBarThickness, Infinity);
         let center, size;
         const axisCount = this._getAxisCount();
         if (ruler.grouped) {
             const stackCount = skipNull ? this._getStackCount(index) : ruler.stackCount;
             const range = options.barThickness === 'flex' ? $96f6c9dd9eb68c73$var$computeFlexCategoryTraits(index, ruler, options, stackCount * axisCount) : $96f6c9dd9eb68c73$var$computeFitCategoryTraits(index, ruler, options, stackCount * axisCount);
             const axisID = this.chart.options.indexAxis === 'x' ? this.getDataset().xAxisID : this.getDataset().yAxisID;
-            const axisNumber = this._getAxis().indexOf((0, $b01a7196b5650856$export$90a7f3efeed30595)(axisID, this.getFirstScaleIdForIndexAxis()));
+            const axisNumber = this._getAxis().indexOf((0, $b01a7196b5650856$export$c18d01048907ea92)(axisID, this.getFirstScaleIdForIndexAxis()));
             const stackIndex = this._getStackIndex(this.index, this._cachedMeta.stack, skipNull ? index : undefined) + axisNumber;
             center = range.start + range.chunk * stackIndex + range.chunk / 2;
             size = Math.min(maxBarThickness, range.chunk * range.ratio);
@@ -7906,6 +7797,11 @@ class $96f6c9dd9eb68c73$export$e97d5dc64e999004 extends $96f6c9dd9eb68c73$export
         let i = 0;
         for(; i < ilen; ++i)if (this.getParsed(i)[vScale.axis] !== null && !rects[i].hidden) rects[i].draw(this._ctx);
     }
+}
+function $96f6c9dd9eb68c73$var$categoryLabel$1({ iScale: iScale, vScale: vScale }, parsed) {
+    const scale = iScale.type === 'category' ? iScale : vScale.type === 'category' ? vScale : null;
+    const value = scale ? parsed[scale.axis] : null;
+    return (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(value) ? scale.getLabelForValue(value) : '';
 }
 class $96f6c9dd9eb68c73$export$19b5c4773f17abe extends $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
     static id = 'bubble';
@@ -7947,7 +7843,7 @@ class $96f6c9dd9eb68c73$export$19b5c4773f17abe extends $96f6c9dd9eb68c73$export$
         const parsed = super.parseArrayData(meta, data, start, count);
         for(let i = 0; i < parsed.length; i++){
             const item = data[start + i];
-            parsed[i]._custom = (0, $b01a7196b5650856$export$90a7f3efeed30595)(item[2], this.resolveDataElementOptions(i + start).radius);
+            parsed[i]._custom = (0, $b01a7196b5650856$export$c18d01048907ea92)(item[2], this.resolveDataElementOptions(i + start).radius);
         }
         return parsed;
     }
@@ -7955,7 +7851,7 @@ class $96f6c9dd9eb68c73$export$19b5c4773f17abe extends $96f6c9dd9eb68c73$export$
         const parsed = super.parseObjectData(meta, data, start, count);
         for(let i = 0; i < parsed.length; i++){
             const item = data[start + i];
-            parsed[i]._custom = (0, $b01a7196b5650856$export$90a7f3efeed30595)(item && item.r && +item.r, this.resolveDataElementOptions(i + start).radius);
+            parsed[i]._custom = (0, $b01a7196b5650856$export$c18d01048907ea92)(item && item.r && +item.r, this.resolveDataElementOptions(i + start).radius);
         }
         return parsed;
     }
@@ -7974,7 +7870,7 @@ class $96f6c9dd9eb68c73$export$19b5c4773f17abe extends $96f6c9dd9eb68c73$export$
         const y = yScale.getLabelForValue(parsed.y);
         const r = parsed._custom;
         return {
-            label: labels[index] || '',
+            label: labels[index] || $96f6c9dd9eb68c73$var$categoryLabel$1(meta, parsed),
             value: '(' + x + ', ' + y + (r ? ', ' + r : '') + ')'
         };
     }
@@ -8010,7 +7906,7 @@ class $96f6c9dd9eb68c73$export$19b5c4773f17abe extends $96f6c9dd9eb68c73$export$
         });
         const radius = values.radius;
         if (mode !== 'active') values.radius = 0;
-        values.radius += (0, $b01a7196b5650856$export$90a7f3efeed30595)(parsed && parsed._custom, radius);
+        values.radius += (0, $b01a7196b5650856$export$c18d01048907ea92)(parsed && parsed._custom, radius);
         return values;
     }
 }
@@ -8026,8 +7922,8 @@ function $96f6c9dd9eb68c73$var$getRatioAndOffset(rotation, circumference, cutout
         const startY = Math.sin(startAngle);
         const endX = Math.cos(endAngle);
         const endY = Math.sin(endAngle);
-        const calcMax = (angle, a, b)=>(0, $b01a7196b5650856$export$ffb5f4729a158638)(angle, startAngle, endAngle, true) ? 1 : Math.max(a, a * cutout, b, b * cutout);
-        const calcMin = (angle, a, b)=>(0, $b01a7196b5650856$export$ffb5f4729a158638)(angle, startAngle, endAngle, true) ? -1 : Math.min(a, a * cutout, b, b * cutout);
+        const calcMax = (angle, a, b)=>(0, $b01a7196b5650856$export$f1e1789686576879)(angle, startAngle, endAngle, true) ? 1 : Math.max(a, a * cutout, b, b * cutout);
+        const calcMin = (angle, a, b)=>(0, $b01a7196b5650856$export$f1e1789686576879)(angle, startAngle, endAngle, true) ? -1 : Math.min(a, a * cutout, b, b * cutout);
         const maxX = calcMax(0, startX, endX);
         const maxY = calcMax((0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd), startY, endY);
         const minX = calcMin((0, $b01a7196b5650856$export$56c0d5a1e737357d), startX, endX);
@@ -8075,11 +7971,12 @@ class $96f6c9dd9eb68c73$export$e04603e7d8b77172 extends $96f6c9dd9eb68c73$export
         circumference: 360,
         radius: '100%',
         spacing: 0,
+        spacingMode: 'angular',
         indexAxis: 'r'
     };
     static descriptors = {
-        _scriptable: (name)=>name !== 'spacing',
-        _indexable: (name)=>name !== 'spacing' && !name.startsWith('borderDash') && !name.startsWith('hoverBorderDash')
+        _scriptable: (name)=>name !== 'spacing' && name !== 'spacingMode',
+        _indexable: (name)=>name !== 'spacing' && name !== 'spacingMode' && !name.startsWith('borderDash')
     };
     static overrides = {
         aspectRatio: 1,
@@ -8133,19 +8030,19 @@ class $96f6c9dd9eb68c73$export$e04603e7d8b77172 extends $96f6c9dd9eb68c73$export
         if (this._parsing === false) meta._parsed = data;
         else {
             let getter = (i)=>+data[i];
-            if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(data[start])) {
+            if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(data[start])) {
                 const { key: key = 'value' } = this._parsing;
-                getter = (i)=>+(0, $b01a7196b5650856$export$2d1720544b23b823)(data[i], key);
+                getter = (i)=>+(0, $b01a7196b5650856$export$9f4f30ee63539e24)(data[i], key);
             }
             let i, ilen;
             for(i = start, ilen = start + count; i < ilen; ++i)meta._parsed[i] = getter(i);
         }
     }
     _getRotation() {
-        return (0, $b01a7196b5650856$export$625550452a3fa3ec)(this.options.rotation - 90);
+        return (0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.options.rotation - 90);
     }
     _getCircumference() {
-        return (0, $b01a7196b5650856$export$625550452a3fa3ec)(this.options.circumference);
+        return (0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.options.circumference);
     }
     _getRotationExtents() {
         let min = (0, $b01a7196b5650856$export$971d5caa766a69d7);
@@ -8169,14 +8066,14 @@ class $96f6c9dd9eb68c73$export$e04603e7d8b77172 extends $96f6c9dd9eb68c73$export
         const arcs = meta.data;
         const spacing = this.getMaxBorderWidth() + this.getMaxOffset(arcs) + this.options.spacing;
         const maxSize = Math.max((Math.min(chartArea.width, chartArea.height) - spacing) / 2, 0);
-        const cutout = Math.min((0, $b01a7196b5650856$export$953cecd6e717a553)(this.options.cutout, maxSize), 1);
+        const cutout = Math.min((0, $b01a7196b5650856$export$fef3dfd9bad05307)(this.options.cutout, maxSize), 1);
         const chartWeight = this._getRingWeight(this.index);
         const { circumference: circumference, rotation: rotation } = this._getRotationExtents();
         const { ratioX: ratioX, ratioY: ratioY, offsetX: offsetX, offsetY: offsetY } = $96f6c9dd9eb68c73$var$getRatioAndOffset(rotation, circumference, cutout);
         const maxWidth = (chartArea.width - spacing) / ratioX;
         const maxHeight = (chartArea.height - spacing) / ratioY;
         const maxRadius = Math.max(Math.min(maxWidth, maxHeight) / 2, 0);
-        const outerRadius = (0, $b01a7196b5650856$export$7ccc53e8f1e7dfc5)(this.options.radius, maxRadius);
+        const outerRadius = (0, $b01a7196b5650856$export$9d0e2d13d04f7070)(this.options.radius, maxRadius);
         const innerRadius = Math.max(outerRadius * cutout, 0);
         const radiusLength = (outerRadius - innerRadius) / this._getVisibleDatasetWeightTotal();
         this.offsetX = offsetX * outerRadius;
@@ -8245,11 +8142,14 @@ class $96f6c9dd9eb68c73$export$e04603e7d8b77172 extends $96f6c9dd9eb68c73$export
         const meta = this._cachedMeta;
         const chart = this.chart;
         const labels = chart.data.labels || [];
-        const value = (0, $b01a7196b5650856$export$ae1af26003f05816)(meta._parsed[index], chart.options.locale);
+        const value = (0, $b01a7196b5650856$export$1a82df3d29112e01)(meta._parsed[index], chart.options.locale);
         return {
             label: labels[index] || '',
             value: value
         };
+    }
+    _isDataVisible(index) {
+        return this.chart.getDataVisibility(index) && super._isDataVisible(index);
     }
     getMaxBorderWidth(arcs) {
         let max = 0;
@@ -8284,7 +8184,7 @@ class $96f6c9dd9eb68c73$export$e04603e7d8b77172 extends $96f6c9dd9eb68c73$export
         return ringWeightOffset;
     }
     _getRingWeight(datasetIndex) {
-        return Math.max((0, $b01a7196b5650856$export$90a7f3efeed30595)(this.chart.data.datasets[datasetIndex].weight, 1), 0);
+        return Math.max((0, $b01a7196b5650856$export$c18d01048907ea92)(this.chart.data.datasets[datasetIndex].weight, 1), 0);
     }
     _getVisibleDatasetWeightTotal() {
         return this._getRingWeightOffset(this.chart.data.datasets.length) || 1;
@@ -8317,10 +8217,10 @@ class $96f6c9dd9eb68c73$export$3c9b5d28c11cbfd0 extends $96f6c9dd9eb68c73$export
         const meta = this._cachedMeta;
         const { dataset: line, data: points = [], _dataset: _dataset } = meta;
         const animationsDisabled = this.chart._animationsDisabled;
-        let { start: start, count: count } = (0, $b01a7196b5650856$export$9e5f44173e64f162)(meta, points, animationsDisabled);
+        let { start: start, count: count } = (0, $b01a7196b5650856$export$efccba1c4a2ef57b)(meta, points, animationsDisabled);
         this._drawStart = start;
         this._drawCount = count;
-        if ((0, $b01a7196b5650856$export$efccba1c4a2ef57b)(meta)) {
+        if ((0, $b01a7196b5650856$export$78acf4525d8a74c4)(meta)) {
             start = 0;
             count = points.length;
         }
@@ -8344,7 +8244,7 @@ class $96f6c9dd9eb68c73$export$3c9b5d28c11cbfd0 extends $96f6c9dd9eb68c73$export
         const iAxis = iScale.axis;
         const vAxis = vScale.axis;
         const { spanGaps: spanGaps, segment: segment } = this.options;
-        const maxGapLength = (0, $b01a7196b5650856$export$d141bba7fdc215a3)(spanGaps) ? spanGaps : Number.POSITIVE_INFINITY;
+        const maxGapLength = (0, $b01a7196b5650856$export$28f7fcd39efa255)(spanGaps) ? spanGaps : Number.POSITIVE_INFINITY;
         const directUpdate = this.chart._animationsDisabled || reset || mode === 'none';
         const end = start + count;
         const pointsCount = points.length;
@@ -8357,7 +8257,7 @@ class $96f6c9dd9eb68c73$export$3c9b5d28c11cbfd0 extends $96f6c9dd9eb68c73$export
                 continue;
             }
             const parsed = this.getParsed(i);
-            const nullData = (0, $b01a7196b5650856$export$342063e11d6c3cad)(parsed[vAxis]);
+            const nullData = (0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(parsed[vAxis]);
             const iPixel = properties[iAxis] = iScale.getPixelForValue(parsed[iAxis], i);
             const vPixel = properties[vAxis] = reset || nullData ? vScale.getBasePixel() : vScale.getPixelForValue(_stacked ? this.applyStack(vScale, parsed, _stacked) : parsed[vAxis], i);
             properties.skip = isNaN(iPixel) || isNaN(vPixel) || nullData;
@@ -8409,7 +8309,9 @@ class $96f6c9dd9eb68c73$export$2a270b3a0d973c85 extends $96f6c9dd9eb68c73$export
             }
         },
         indexAxis: 'r',
-        startAngle: 0
+        startAngle: 0,
+        spacing: 0,
+        spacingMode: 'proportional'
     };
     static overrides = {
         aspectRatio: 1,
@@ -8438,7 +8340,7 @@ class $96f6c9dd9eb68c73$export$2a270b3a0d973c85 extends $96f6c9dd9eb68c73$export
                         return [];
                     }
                 },
-                onClick (e, legendItem, legend) {
+                onClick (_e, legendItem, legend) {
                     legend.chart.toggleDataVisibility(legendItem.index);
                     legend.chart.update();
                 }
@@ -8470,14 +8372,17 @@ class $96f6c9dd9eb68c73$export$2a270b3a0d973c85 extends $96f6c9dd9eb68c73$export
         const meta = this._cachedMeta;
         const chart = this.chart;
         const labels = chart.data.labels || [];
-        const value = (0, $b01a7196b5650856$export$ae1af26003f05816)(meta._parsed[index].r, chart.options.locale);
+        const value = (0, $b01a7196b5650856$export$1a82df3d29112e01)(meta._parsed[index].r, chart.options.locale);
         return {
             label: labels[index] || '',
             value: value
         };
     }
+    _isDataVisible(index) {
+        return this.chart.getDataVisibility(index) && super._isDataVisible(index);
+    }
     parseObjectData(meta, data, start, count) {
-        return (0, $b01a7196b5650856$export$4a5767248b18ef41).bind(this)(meta, data, start, count);
+        return (0, $b01a7196b5650856$export$c4ce752e73470fba).bind(this)(meta, data, start, count);
     }
     update(mode) {
         const arcs = this._cachedMeta.data;
@@ -8490,7 +8395,7 @@ class $96f6c9dd9eb68c73$export$2a270b3a0d973c85 extends $96f6c9dd9eb68c73$export
             min: Number.POSITIVE_INFINITY,
             max: Number.NEGATIVE_INFINITY
         };
-        meta.data.forEach((element, index)=>{
+        meta.data.forEach((_element, index)=>{
             const parsed = this.getParsed(index).r;
             if (!isNaN(parsed) && this.chart.getDataVisibility(index)) {
                 if (parsed < range.min) range.min = parsed;
@@ -8542,19 +8447,21 @@ class $96f6c9dd9eb68c73$export$2a270b3a0d973c85 extends $96f6c9dd9eb68c73$export
                 endAngle: endAngle,
                 options: this.resolveDataElementOptions(i, arc.active ? 'active' : mode)
             };
+            if (properties.options.spacing === 0) properties.options.spacing = this.options.spacing;
+            if (properties.options.spacingMode === 'angular') properties.options.spacingMode = this.options.spacingMode;
             this.updateElement(arc, i, properties, mode);
         }
     }
     countVisibleElements() {
         const meta = this._cachedMeta;
         let count = 0;
-        meta.data.forEach((element, index)=>{
+        meta.data.forEach((_element, index)=>{
             if (!isNaN(this.getParsed(index).r) && this.chart.getDataVisibility(index)) count++;
         });
         return count;
     }
     _computeAngle(index, mode, defaultAngle) {
-        return this.chart.getDataVisibility(index) ? (0, $b01a7196b5650856$export$625550452a3fa3ec)(this.resolveDataElementOptions(index, mode).angle || defaultAngle) : 0;
+        return this.chart.getDataVisibility(index) ? (0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.resolveDataElementOptions(index, mode).angle || defaultAngle) : 0;
     }
 }
 class $96f6c9dd9eb68c73$export$b21a3f1286706191 extends $96f6c9dd9eb68c73$export$e04603e7d8b77172 {
@@ -8596,7 +8503,7 @@ class $96f6c9dd9eb68c73$export$48dbc6ac651bf8be extends $96f6c9dd9eb68c73$export
         };
     }
     parseObjectData(meta, data, start, count) {
-        return (0, $b01a7196b5650856$export$4a5767248b18ef41).bind(this)(meta, data, start, count);
+        return (0, $b01a7196b5650856$export$c4ce752e73470fba).bind(this)(meta, data, start, count);
     }
     update(mode) {
         const meta = this._cachedMeta;
@@ -8636,6 +8543,11 @@ class $96f6c9dd9eb68c73$export$48dbc6ac651bf8be extends $96f6c9dd9eb68c73$export
         }
     }
 }
+function $96f6c9dd9eb68c73$var$categoryLabel({ iScale: iScale, vScale: vScale }, parsed) {
+    const scale = iScale.type === 'category' ? iScale : vScale.type === 'category' ? vScale : null;
+    const value = scale ? parsed[scale.axis] : null;
+    return (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(value) ? scale.getLabelForValue(value) : '';
+}
 class $96f6c9dd9eb68c73$export$b2f2bae6713db87 extends $96f6c9dd9eb68c73$export$75572ec5c55b4048 {
     static id = 'scatter';
     static defaults = {
@@ -8665,7 +8577,7 @@ class $96f6c9dd9eb68c73$export$b2f2bae6713db87 extends $96f6c9dd9eb68c73$export$
         const x = xScale.getLabelForValue(parsed.x);
         const y = yScale.getLabelForValue(parsed.y);
         return {
-            label: labels[index] || '',
+            label: labels[index] || $96f6c9dd9eb68c73$var$categoryLabel(meta, parsed),
             value: '(' + x + ', ' + y + ')'
         };
     }
@@ -8673,10 +8585,10 @@ class $96f6c9dd9eb68c73$export$b2f2bae6713db87 extends $96f6c9dd9eb68c73$export$
         const meta = this._cachedMeta;
         const { data: points = [] } = meta;
         const animationsDisabled = this.chart._animationsDisabled;
-        let { start: start, count: count } = (0, $b01a7196b5650856$export$9e5f44173e64f162)(meta, points, animationsDisabled);
+        let { start: start, count: count } = (0, $b01a7196b5650856$export$efccba1c4a2ef57b)(meta, points, animationsDisabled);
         this._drawStart = start;
         this._drawCount = count;
-        if ((0, $b01a7196b5650856$export$efccba1c4a2ef57b)(meta)) {
+        if ((0, $b01a7196b5650856$export$78acf4525d8a74c4)(meta)) {
             start = 0;
             count = points.length;
         }
@@ -8713,14 +8625,14 @@ class $96f6c9dd9eb68c73$export$b2f2bae6713db87 extends $96f6c9dd9eb68c73$export$
         const iAxis = iScale.axis;
         const vAxis = vScale.axis;
         const { spanGaps: spanGaps, segment: segment } = this.options;
-        const maxGapLength = (0, $b01a7196b5650856$export$d141bba7fdc215a3)(spanGaps) ? spanGaps : Number.POSITIVE_INFINITY;
+        const maxGapLength = (0, $b01a7196b5650856$export$28f7fcd39efa255)(spanGaps) ? spanGaps : Number.POSITIVE_INFINITY;
         const directUpdate = this.chart._animationsDisabled || reset || mode === 'none';
         let prevParsed = start > 0 && this.getParsed(start - 1);
         for(let i = start; i < start + count; ++i){
             const point = points[i];
             const parsed = this.getParsed(i);
             const properties = directUpdate ? point : {};
-            const nullData = (0, $b01a7196b5650856$export$342063e11d6c3cad)(parsed[vAxis]);
+            const nullData = (0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(parsed[vAxis]);
             const iPixel = properties[iAxis] = iScale.getPixelForValue(parsed[iAxis], i);
             const vPixel = properties[vAxis] = reset || nullData ? vScale.getBasePixel() : vScale.getPixelForValue(_stacked ? this.applyStack(vScale, parsed, _stacked) : parsed[vAxis], i);
             properties.skip = isNaN(iPixel) || isNaN(vPixel) || nullData;
@@ -8762,36 +8674,17 @@ var $96f6c9dd9eb68c73$export$a6506504f799c5d5 = /*#__PURE__*/ Object.freeze({
     RadarController: $96f6c9dd9eb68c73$export$48dbc6ac651bf8be,
     ScatterController: $96f6c9dd9eb68c73$export$b2f2bae6713db87
 });
-/**
- * @namespace Chart._adapters
- * @since 2.8.0
- * @private
- */ function $96f6c9dd9eb68c73$var$abstract() {
+function $96f6c9dd9eb68c73$var$abstract() {
     throw new Error('This method is not implemented: Check that a complete date adapter is provided.');
 }
-/**
- * Date adapter (current used by the time scale)
- * @namespace Chart._adapters._date
- * @memberof Chart._adapters
- * @private
- */ class $96f6c9dd9eb68c73$var$DateAdapterBase {
-    /**
-   * Override default date adapter methods.
-   * Accepts type parameter to define options type.
-   * @example
-   * Chart._adapters._date.override<{myAdapterOption: string}>({
-   *   init() {
-   *     console.log(this.options.myAdapterOption);
-   *   }
-   * })
-   */ static override(members) {
+class $96f6c9dd9eb68c73$var$DateAdapterBase {
+    static override(members) {
         Object.assign($96f6c9dd9eb68c73$var$DateAdapterBase.prototype, members);
     }
     options;
     constructor(options){
         this.options = options || {};
     }
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
     init() {}
     formats() {
         return $96f6c9dd9eb68c73$var$abstract();
@@ -8818,20 +8711,23 @@ var $96f6c9dd9eb68c73$export$a6506504f799c5d5 = /*#__PURE__*/ Object.freeze({
 var $96f6c9dd9eb68c73$export$f32766ea09ec8bc4 = {
     _date: $96f6c9dd9eb68c73$var$DateAdapterBase
 };
+function $96f6c9dd9eb68c73$var$getAreaCenter(element, area, useFinalPosition) {
+    return element._getAreaCenter ? element._getAreaCenter(area, useFinalPosition) : undefined;
+}
 function $96f6c9dd9eb68c73$var$binarySearch(metaset, axis, value, intersect) {
     const { controller: controller, data: data, _sorted: _sorted } = metaset;
     const iScale = controller._cachedMeta.iScale;
     const spanGaps = metaset.dataset ? metaset.dataset.options ? metaset.dataset.options.spanGaps : null : null;
     if (iScale && axis === iScale.axis && axis !== 'r' && _sorted && data.length) {
-        const lookupMethod = iScale._reversePixels ? (0, $b01a7196b5650856$export$ebd11618f299a286) : (0, $b01a7196b5650856$export$ef35774e6d314e91);
+        const lookupMethod = iScale._reversePixels ? (0, $b01a7196b5650856$export$71cec2538cb2c617) : (0, $b01a7196b5650856$export$b4171a6734a65d42);
         if (!intersect) {
             const result = lookupMethod(data, axis, value);
             if (spanGaps) {
                 const { vScale: vScale } = controller._cachedMeta;
                 const { _parsed: _parsed } = metaset;
-                const distanceToDefinedLo = _parsed.slice(0, result.lo + 1).reverse().findIndex((point)=>!(0, $b01a7196b5650856$export$342063e11d6c3cad)(point[vScale.axis]));
+                const distanceToDefinedLo = _parsed.slice(0, result.lo + 1).reverse().findIndex((point)=>!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(point[vScale.axis]));
                 result.lo -= Math.max(0, distanceToDefinedLo);
-                const distanceToDefinedHi = _parsed.slice(result.hi).findIndex((point)=>!(0, $b01a7196b5650856$export$342063e11d6c3cad)(point[vScale.axis]));
+                const distanceToDefinedHi = _parsed.slice(result.hi).findIndex((point)=>!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(point[vScale.axis]));
                 result.hi += Math.max(0, distanceToDefinedHi);
             }
             return result;
@@ -8878,8 +8774,13 @@ function $96f6c9dd9eb68c73$var$getIntersectItems(chart, position, axis, useFinal
     const items = [];
     if (!includeInvisible && !chart.isPointInArea(position)) return items;
     const evaluationFunc = function(element, datasetIndex, index) {
-        if (!includeInvisible && !(0, $b01a7196b5650856$export$e7094788287c5e9b)(element, chart.chartArea, 0)) return;
-        if (element.inRange(position.x, position.y, useFinalPosition)) items.push({
+        if (!element.inRange(position.x, position.y, useFinalPosition)) return;
+        if (!includeInvisible) {
+            const areaCenter = $96f6c9dd9eb68c73$var$getAreaCenter(element, chart.chartArea, useFinalPosition);
+            const visible = areaCenter === undefined ? (0, $b01a7196b5650856$export$e7094788287c5e9b)(element, chart.chartArea, 0) : areaCenter !== null;
+            if (!visible) return;
+        }
+        items.push({
             element: element,
             datasetIndex: datasetIndex,
             index: index
@@ -8895,11 +8796,11 @@ function $96f6c9dd9eb68c73$var$getNearestRadialItems(chart, position, axis, useF
             'startAngle',
             'endAngle'
         ], useFinalPosition);
-        const { angle: angle } = (0, $b01a7196b5650856$export$96f57966bedc81b4)(element, {
+        const { angle: angle } = (0, $b01a7196b5650856$export$306ddfe3a8403e2)(element, {
             x: position.x,
             y: position.y
         });
-        if ((0, $b01a7196b5650856$export$ffb5f4729a158638)(angle, startAngle, endAngle)) items.push({
+        if ((0, $b01a7196b5650856$export$f1e1789686576879)(angle, startAngle, endAngle)) items.push({
             element: element,
             datasetIndex: datasetIndex,
             index: index
@@ -8915,10 +8816,18 @@ function $96f6c9dd9eb68c73$var$getNearestCartesianItems(chart, position, axis, i
     function evaluationFunc(element, datasetIndex, index) {
         const inRange = element.inRange(position.x, position.y, useFinalPosition);
         if (intersect && !inRange) return;
+        const areaCenter = $96f6c9dd9eb68c73$var$getAreaCenter(element, chart.chartArea, useFinalPosition);
+        if (areaCenter !== undefined) {
+            const barCenter = areaCenter || (includeInvisible ? element.getCenterPoint(useFinalPosition) : null);
+            if (barCenter) addItem(distanceMetric(position, barCenter), element, datasetIndex, index);
+            return;
+        }
         const center = element.getCenterPoint(useFinalPosition);
         const pointInArea = !!includeInvisible || chart.isPointInArea(center);
         if (!pointInArea && !inRange) return;
-        const distance = distanceMetric(position, center);
+        addItem(distanceMetric(position, center), element, datasetIndex, index);
+    }
+    function addItem(distance, element, datasetIndex, index) {
         if (distance < minDistance) {
             items = [
                 {
@@ -8962,7 +8871,7 @@ var $96f6c9dd9eb68c73$export$a13296960cae0384 = {
     evaluateInteractionItems: $96f6c9dd9eb68c73$var$evaluateInteractionItems,
     modes: {
         index (chart, e, options, useFinalPosition) {
-            const position = (0, $b01a7196b5650856$export$df995fae86a55f06)(e, chart);
+            const position = (0, $b01a7196b5650856$export$d24c54395ce0c509)(e, chart);
             const axis = options.axis || 'x';
             const includeInvisible = options.includeInvisible || false;
             const items = options.intersect ? $96f6c9dd9eb68c73$var$getIntersectItems(chart, position, axis, useFinalPosition, includeInvisible) : $96f6c9dd9eb68c73$var$getNearestItems(chart, position, axis, false, useFinalPosition, includeInvisible);
@@ -8980,7 +8889,7 @@ var $96f6c9dd9eb68c73$export$a13296960cae0384 = {
             return elements;
         },
         dataset (chart, e, options, useFinalPosition) {
-            const position = (0, $b01a7196b5650856$export$df995fae86a55f06)(e, chart);
+            const position = (0, $b01a7196b5650856$export$d24c54395ce0c509)(e, chart);
             const axis = options.axis || 'xy';
             const includeInvisible = options.includeInvisible || false;
             let items = options.intersect ? $96f6c9dd9eb68c73$var$getIntersectItems(chart, position, axis, useFinalPosition, includeInvisible) : $96f6c9dd9eb68c73$var$getNearestItems(chart, position, axis, false, useFinalPosition, includeInvisible);
@@ -8997,23 +8906,23 @@ var $96f6c9dd9eb68c73$export$a13296960cae0384 = {
             return items;
         },
         point (chart, e, options, useFinalPosition) {
-            const position = (0, $b01a7196b5650856$export$df995fae86a55f06)(e, chart);
+            const position = (0, $b01a7196b5650856$export$d24c54395ce0c509)(e, chart);
             const axis = options.axis || 'xy';
             const includeInvisible = options.includeInvisible || false;
             return $96f6c9dd9eb68c73$var$getIntersectItems(chart, position, axis, useFinalPosition, includeInvisible);
         },
         nearest (chart, e, options, useFinalPosition) {
-            const position = (0, $b01a7196b5650856$export$df995fae86a55f06)(e, chart);
+            const position = (0, $b01a7196b5650856$export$d24c54395ce0c509)(e, chart);
             const axis = options.axis || 'xy';
             const includeInvisible = options.includeInvisible || false;
             return $96f6c9dd9eb68c73$var$getNearestItems(chart, position, axis, options.intersect, useFinalPosition, includeInvisible);
         },
         x (chart, e, options, useFinalPosition) {
-            const position = (0, $b01a7196b5650856$export$df995fae86a55f06)(e, chart);
+            const position = (0, $b01a7196b5650856$export$d24c54395ce0c509)(e, chart);
             return $96f6c9dd9eb68c73$var$getAxisItems(chart, position, 'x', options.intersect, useFinalPosition);
         },
         y (chart, e, options, useFinalPosition) {
-            const position = (0, $b01a7196b5650856$export$df995fae86a55f06)(e, chart);
+            const position = (0, $b01a7196b5650856$export$d24c54395ce0c509)(e, chart);
             return $96f6c9dd9eb68c73$var$getAxisItems(chart, position, 'y', options.intersect, useFinalPosition);
         }
     }
@@ -9120,7 +9029,7 @@ function $96f6c9dd9eb68c73$var$updateMaxPadding(maxPadding, boxPadding) {
 function $96f6c9dd9eb68c73$var$updateDims(chartArea, params, layout, stacks) {
     const { pos: pos, box: box } = layout;
     const maxPadding = chartArea.maxPadding;
-    if (!(0, $b01a7196b5650856$export$23f2a1d2818174ef)(pos)) {
+    if (!(0, $b01a7196b5650856$export$3d12bd131bb975d1)(pos)) {
         if (layout.size) chartArea[pos] -= layout.size;
         const stack = stacks[layout.stack] || {
             size: 0,
@@ -9207,7 +9116,6 @@ function $96f6c9dd9eb68c73$var$placeBoxes(boxes, chartArea, params, stacks) {
     for (const layout of boxes){
         const box = layout.box;
         const stack = stacks[layout.stack] || {
-            count: 1,
             placed: 0,
             weight: 1
         };
@@ -9215,7 +9123,7 @@ function $96f6c9dd9eb68c73$var$placeBoxes(boxes, chartArea, params, stacks) {
         if (layout.horizontal) {
             const width = chartArea.w * weight;
             const height = stack.size || box.height;
-            if ((0, $b01a7196b5650856$export$dda1d9f60106f0e9)(stack.start)) y = stack.start;
+            if ((0, $b01a7196b5650856$export$f787f51d84a910ad)(stack.start)) y = stack.start;
             if (box.fullSize) $96f6c9dd9eb68c73$var$setBoxDims(box, userPadding.left, y, params.outerWidth - userPadding.right - userPadding.left, height);
             else $96f6c9dd9eb68c73$var$setBoxDims(box, chartArea.left + stack.placed, y, width, height);
             stack.start = y;
@@ -9224,7 +9132,7 @@ function $96f6c9dd9eb68c73$var$placeBoxes(boxes, chartArea, params, stacks) {
         } else {
             const height = chartArea.h * weight;
             const width = stack.size || box.width;
-            if ((0, $b01a7196b5650856$export$dda1d9f60106f0e9)(stack.start)) x = stack.start;
+            if ((0, $b01a7196b5650856$export$f787f51d84a910ad)(stack.start)) x = stack.start;
             if (box.fullSize) $96f6c9dd9eb68c73$var$setBoxDims(box, x, userPadding.top, width, params.outerHeight - userPadding.bottom - userPadding.top);
             else $96f6c9dd9eb68c73$var$setBoxDims(box, x, chartArea.top + stack.placed, width, height);
             stack.start = x;
@@ -9257,20 +9165,20 @@ var $96f6c9dd9eb68c73$export$1ecca0613f5e56d2 = {
         const index = chart.boxes ? chart.boxes.indexOf(layoutItem) : -1;
         if (index !== -1) chart.boxes.splice(index, 1);
     },
-    configure (chart, item, options) {
+    configure (_chart, item, options) {
         item.fullSize = options.fullSize;
         item.position = options.position;
         item.weight = options.weight;
     },
     update (chart, width, height, minPadding) {
         if (!chart) return;
-        const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(chart.options.layout.padding);
+        const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(chart.options.layout.padding);
         const availableWidth = Math.max(width - padding.width, 0);
         const availableHeight = Math.max(height - padding.height, 0);
         const boxes = $96f6c9dd9eb68c73$var$buildLayoutBoxes(chart.boxes);
         const verticalBoxes = boxes.vertical;
         const horizontalBoxes = boxes.horizontal;
-        (0, $b01a7196b5650856$export$d66501df72047452)(chart.boxes, (box)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(chart.boxes, (box)=>{
             if (typeof box.beforeLayout === 'function') box.beforeLayout();
         });
         const visibleVerticalBoxCount = verticalBoxes.reduce((total, wrap)=>wrap.box.options && wrap.box.options.display === false ? total : total + 1, 0) || 1;
@@ -9284,7 +9192,7 @@ var $96f6c9dd9eb68c73$export$1ecca0613f5e56d2 = {
             hBoxMaxHeight: availableHeight / 2
         });
         const maxPadding = Object.assign({}, padding);
-        $96f6c9dd9eb68c73$var$updateMaxPadding(maxPadding, (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(minPadding));
+        $96f6c9dd9eb68c73$var$updateMaxPadding(maxPadding, (0, $b01a7196b5650856$export$a17c37559e1db147)(minPadding));
         const chartArea = Object.assign({
             maxPadding: maxPadding,
             w: availableWidth,
@@ -9309,7 +9217,7 @@ var $96f6c9dd9eb68c73$export$1ecca0613f5e56d2 = {
             height: chartArea.h,
             width: chartArea.w
         };
-        (0, $b01a7196b5650856$export$d66501df72047452)(boxes.chartArea, (layout)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(boxes.chartArea, (layout)=>{
             const box = layout.box;
             Object.assign(box, chart.chartArea);
             box.update(chartArea.w, chartArea.h, {
@@ -9322,12 +9230,14 @@ var $96f6c9dd9eb68c73$export$1ecca0613f5e56d2 = {
     }
 };
 class $96f6c9dd9eb68c73$export$7b1aeb87f31f7da8 {
-    acquireContext(canvas, aspectRatio) {}
-    releaseContext(context) {
+    acquireContext(_canvas, _aspectRatio) {
+        return undefined;
+    }
+    releaseContext(_context) {
         return false;
     }
-    addEventListener(chart, type, listener) {}
-    removeEventListener(chart, type, listener) {}
+    addEventListener(_chart, _type, _listener) {}
+    removeEventListener(_chart, _type, _listener) {}
     getDevicePixelRatio() {
         return 1;
     }
@@ -9339,10 +9249,10 @@ class $96f6c9dd9eb68c73$export$7b1aeb87f31f7da8 {
             height: Math.max(0, aspectRatio ? Math.floor(width / aspectRatio) : height)
         };
     }
-    isAttached(canvas) {
+    isAttached(_canvas) {
         return true;
     }
-    updateConfig(config) {}
+    updateConfig(_config) {}
 }
 class $96f6c9dd9eb68c73$export$a40a96b24b46cf35 extends $96f6c9dd9eb68c73$export$7b1aeb87f31f7da8 {
     acquireContext(item) {
@@ -9383,19 +9293,19 @@ function $96f6c9dd9eb68c73$var$initCanvas(canvas, aspectRatio) {
     style.display = style.display || 'block';
     style.boxSizing = style.boxSizing || 'border-box';
     if ($96f6c9dd9eb68c73$var$isNullOrEmpty(renderWidth)) {
-        const displayWidth = (0, $b01a7196b5650856$export$b4171a6734a65d42)(canvas, 'width');
+        const displayWidth = (0, $b01a7196b5650856$export$b9a6b53f9be3734)(canvas, 'width');
         if (displayWidth !== undefined) canvas.width = displayWidth;
     }
     if ($96f6c9dd9eb68c73$var$isNullOrEmpty(renderHeight)) {
         if (canvas.style.height === '') canvas.height = canvas.width / (aspectRatio || 2);
         else {
-            const displayHeight = (0, $b01a7196b5650856$export$b4171a6734a65d42)(canvas, 'height');
+            const displayHeight = (0, $b01a7196b5650856$export$b9a6b53f9be3734)(canvas, 'height');
             if (displayHeight !== undefined) canvas.height = displayHeight;
         }
     }
     return canvas;
 }
-const $96f6c9dd9eb68c73$var$eventListenerOptions = (0, $b01a7196b5650856$export$3466f893ebf79586) ? {
+const $96f6c9dd9eb68c73$var$eventListenerOptions = (0, $b01a7196b5650856$export$667d3bf0c5f83305) ? {
     passive: true
 } : false;
 function $96f6c9dd9eb68c73$var$addListener(node, type, listener) {
@@ -9406,7 +9316,7 @@ function $96f6c9dd9eb68c73$var$removeListener(chart, type, listener) {
 }
 function $96f6c9dd9eb68c73$var$fromNativeEvent(event, chart) {
     const type = $96f6c9dd9eb68c73$var$EVENT_TYPES[event.type] || event.type;
-    const { x: x, y: y } = (0, $b01a7196b5650856$export$df995fae86a55f06)(event, chart);
+    const { x: x, y: y } = (0, $b01a7196b5650856$export$d24c54395ce0c509)(event, chart);
     return {
         type: type,
         chart: chart,
@@ -9472,9 +9382,9 @@ function $96f6c9dd9eb68c73$var$unlistenDevicePixelRatioChanges(chart) {
 }
 function $96f6c9dd9eb68c73$var$createResizeObserver(chart, type, listener) {
     const canvas = chart.canvas;
-    const container = canvas && (0, $b01a7196b5650856$export$9bb611d729802a56)(canvas);
+    const container = canvas && (0, $b01a7196b5650856$export$90a7f3efeed30595)(canvas);
     if (!container) return;
-    const resize = (0, $b01a7196b5650856$export$61196ced6d74a310)((width, height)=>{
+    const resize = (0, $b01a7196b5650856$export$317a3d46287192d8)((width, height)=>{
         const w = container.clientWidth;
         listener(width, height);
         if (w < container.clientWidth) listener();
@@ -9496,7 +9406,7 @@ function $96f6c9dd9eb68c73$var$releaseObserver(chart, type, observer) {
 }
 function $96f6c9dd9eb68c73$var$createProxyAndListen(chart, type, listener) {
     const canvas = chart.canvas;
-    const proxy = (0, $b01a7196b5650856$export$61196ced6d74a310)((event)=>{
+    const proxy = (0, $b01a7196b5650856$export$317a3d46287192d8)((event)=>{
         if (chart.ctx !== null) listener($96f6c9dd9eb68c73$var$fromNativeEvent(event, chart));
     }, chart);
     $96f6c9dd9eb68c73$var$addListener(canvas, type, proxy);
@@ -9520,7 +9430,7 @@ class $96f6c9dd9eb68c73$export$f02da7f882cf6b2e extends $96f6c9dd9eb68c73$export
             'width'
         ].forEach((prop)=>{
             const value = initial[prop];
-            if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(value)) canvas.removeAttribute(prop);
+            if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(value)) canvas.removeAttribute(prop);
             else canvas.setAttribute(prop, value);
         });
         const style = initial.style || {};
@@ -9559,15 +9469,15 @@ class $96f6c9dd9eb68c73$export$f02da7f882cf6b2e extends $96f6c9dd9eb68c73$export
         return window.devicePixelRatio;
     }
     getMaximumSize(canvas, width, height, aspectRatio) {
-        return (0, $b01a7196b5650856$export$2329c99376c9d0a4)(canvas, width, height, aspectRatio);
+        return (0, $b01a7196b5650856$export$8a5498727ef6be21)(canvas, width, height, aspectRatio);
     }
     isAttached(canvas) {
-        const container = canvas && (0, $b01a7196b5650856$export$9bb611d729802a56)(canvas);
+        const container = canvas && (0, $b01a7196b5650856$export$90a7f3efeed30595)(canvas);
         return !!(container && container.isConnected);
     }
 }
 function $96f6c9dd9eb68c73$export$72cd9e67b1b784f9(canvas) {
-    if (!(0, $b01a7196b5650856$export$3a1a48c8f6ef640e)() || typeof OffscreenCanvas !== 'undefined' && canvas instanceof OffscreenCanvas) return $96f6c9dd9eb68c73$export$a40a96b24b46cf35;
+    if (!(0, $b01a7196b5650856$export$ef35774e6d314e91)() || typeof OffscreenCanvas !== 'undefined' && canvas instanceof OffscreenCanvas) return $96f6c9dd9eb68c73$export$a40a96b24b46cf35;
     return $96f6c9dd9eb68c73$export$f02da7f882cf6b2e;
 }
 class $96f6c9dd9eb68c73$export$db77ccec0bb4ccac {
@@ -9589,12 +9499,11 @@ class $96f6c9dd9eb68c73$export$db77ccec0bb4ccac {
         };
     }
     hasValue() {
-        return (0, $b01a7196b5650856$export$d141bba7fdc215a3)(this.x) && (0, $b01a7196b5650856$export$d141bba7fdc215a3)(this.y);
+        return (0, $b01a7196b5650856$export$28f7fcd39efa255)(this.x) && (0, $b01a7196b5650856$export$28f7fcd39efa255)(this.y);
     }
     getProps(props, final) {
         const anims = this.$animations;
-        if (!final || !anims) // let's not create an object, if not needed
-        return this;
+        if (!final || !anims) return this;
         const ret = {};
         props.forEach((prop)=>{
             ret[prop] = anims[prop] && anims[prop].active() ? anims[prop]._to : this[prop];
@@ -9604,43 +9513,75 @@ class $96f6c9dd9eb68c73$export$db77ccec0bb4ccac {
 }
 function $96f6c9dd9eb68c73$var$autoSkip(scale, ticks) {
     const tickOpts = scale.options.ticks;
-    const determinedMaxTicks = $96f6c9dd9eb68c73$var$determineMaxTicks(scale);
+    const determinedMaxTicks = $96f6c9dd9eb68c73$var$determineMaxTicks(scale, ticks);
     const ticksLimit = Math.min(tickOpts.maxTicksLimit || determinedMaxTicks, determinedMaxTicks);
     const majorIndices = tickOpts.major.enabled ? $96f6c9dd9eb68c73$var$getMajorIndices(ticks) : [];
     const numMajorIndices = majorIndices.length;
-    const first = majorIndices[0];
-    const last = majorIndices[numMajorIndices - 1];
     const newTicks = [];
     if (numMajorIndices > ticksLimit) {
         $96f6c9dd9eb68c73$var$skipMajors(ticks, newTicks, majorIndices, numMajorIndices / ticksLimit);
         return newTicks;
     }
-    const spacing = $96f6c9dd9eb68c73$var$calculateSpacing(majorIndices, ticks, ticksLimit);
-    if (numMajorIndices > 0) {
-        let i, ilen;
-        const avgMajorSpacing = numMajorIndices > 1 ? Math.round((last - first) / (numMajorIndices - 1)) : null;
-        $96f6c9dd9eb68c73$var$skip(ticks, newTicks, spacing, (0, $b01a7196b5650856$export$342063e11d6c3cad)(avgMajorSpacing) ? 0 : first - avgMajorSpacing, first);
-        for(i = 0, ilen = numMajorIndices - 1; i < ilen; i++)$96f6c9dd9eb68c73$var$skip(ticks, newTicks, spacing, majorIndices[i], majorIndices[i + 1]);
-        $96f6c9dd9eb68c73$var$skip(ticks, newTicks, spacing, last, (0, $b01a7196b5650856$export$342063e11d6c3cad)(avgMajorSpacing) ? ticks.length : last + avgMajorSpacing);
+    const step = Math.ceil($96f6c9dd9eb68c73$var$calculateSpacing(majorIndices, ticks, ticksLimit));
+    if (numMajorIndices === 0) {
+        $96f6c9dd9eb68c73$var$skip((i)=>newTicks.push(ticks[i]), step, 0, ticks.length - 1);
         return newTicks;
     }
-    $96f6c9dd9eb68c73$var$skip(ticks, newTicks, spacing);
+    if ($96f6c9dd9eb68c73$var$isDescending(ticks)) {
+        const lastIndex = ticks.length - 1;
+        $96f6c9dd9eb68c73$var$mirror(majorIndices, ticks.length);
+        $96f6c9dd9eb68c73$var$keepFromMajors(ticks.length, majorIndices, step, (i)=>newTicks.push(ticks[lastIndex - i]));
+        return newTicks.reverse();
+    }
+    $96f6c9dd9eb68c73$var$keepFromMajors(ticks.length, majorIndices, step, (i)=>newTicks.push(ticks[i]));
     return newTicks;
 }
-function $96f6c9dd9eb68c73$var$determineMaxTicks(scale) {
+function $96f6c9dd9eb68c73$var$keepFromMajors(count, majorIndices, step, keep) {
+    const numMajorIndices = majorIndices.length;
+    const first = majorIndices[0];
+    const last = majorIndices[numMajorIndices - 1];
+    const avgMajorSpacing = numMajorIndices > 1 ? Math.round((last - first) / (numMajorIndices - 1)) : null;
+    const headStart = avgMajorSpacing === null ? 0 : Math.max(first - avgMajorSpacing, 0);
+    const tailEnd = avgMajorSpacing === null ? count - 1 : last + avgMajorSpacing - step;
+    $96f6c9dd9eb68c73$var$skip(keep, step, first - Math.floor((first - headStart) / step) * step, first - step);
+    for(let i = 0; i < numMajorIndices; i++){
+        const end = i < numMajorIndices - 1 ? majorIndices[i + 1] - step : tailEnd;
+        $96f6c9dd9eb68c73$var$skip(keep, step, majorIndices[i], Math.min(Math.max(end, majorIndices[i]), count - 1));
+    }
+}
+function $96f6c9dd9eb68c73$var$mirror(indices, length) {
+    indices.reverse();
+    for(let i = 0; i < indices.length; i++)indices[i] = length - 1 - indices[i];
+}
+function $96f6c9dd9eb68c73$var$isDescending(ticks) {
+    const first = ticks[0].value;
+    const last = ticks[ticks.length - 1].value;
+    return typeof first === 'number' && typeof last === 'number' && first > last;
+}
+function $96f6c9dd9eb68c73$var$determineMaxTicks(scale, ticks) {
     const offset = scale.options.offset;
     const tickLength = scale._tickSize();
     const maxScale = scale._length / tickLength + (offset ? 0 : 1);
     const maxChart = scale._maxLength / tickLength;
-    return Math.floor(Math.min(maxScale, maxChart));
+    const maxTicks = Math.floor(Math.min(maxScale, maxChart));
+    const fromValues = $96f6c9dd9eb68c73$var$countFromValues(scale, ticks, tickLength);
+    return Number.isFinite(fromValues) ? Math.min(maxTicks, fromValues) : maxTicks;
+}
+function $96f6c9dd9eb68c73$var$countFromValues(scale, ticks, tickLength) {
+    if (!ticks.length) return NaN;
+    const first = $96f6c9dd9eb68c73$var$toAxis(scale, ticks[0].value);
+    const last = $96f6c9dd9eb68c73$var$toAxis(scale, ticks[ticks.length - 1].value);
+    const room = Math.abs(last - first) / scale._valueRange * scale._length / tickLength;
+    return Math.floor(room * (1 + 1e-9)) + 1;
+}
+function $96f6c9dd9eb68c73$var$toAxis(scale, value) {
+    return scale._valueToAxis ? scale._valueToAxis(value) : +value;
 }
 function $96f6c9dd9eb68c73$var$calculateSpacing(majorIndices, ticks, ticksLimit) {
     const evenMajorSpacing = $96f6c9dd9eb68c73$var$getEvenSpacing(majorIndices);
     const spacing = ticks.length / ticksLimit;
     if (!evenMajorSpacing) return Math.max(spacing, 1);
-    const factors = (0, $b01a7196b5650856$export$a07804094c3ecf2d)(evenMajorSpacing);
-    for(let i = 0, ilen = factors.length - 1; i < ilen; i++){
-        const factor = factors[i];
+    for (const factor of (0, $b01a7196b5650856$export$625550452a3fa3ec)(evenMajorSpacing)){
         if (factor > spacing) return factor;
     }
     return Math.max(spacing, 1);
@@ -9662,32 +9603,14 @@ function $96f6c9dd9eb68c73$var$skipMajors(ticks, newTicks, majorIndices, spacing
         next = majorIndices[count * spacing];
     }
 }
-function $96f6c9dd9eb68c73$var$skip(ticks, newTicks, spacing, majorStart, majorEnd) {
-    const start = (0, $b01a7196b5650856$export$90a7f3efeed30595)(majorStart, 0);
-    const end = Math.min((0, $b01a7196b5650856$export$90a7f3efeed30595)(majorEnd, ticks.length), ticks.length);
-    let count = 0;
-    let length, i, next;
-    spacing = Math.ceil(spacing);
-    if (majorEnd) {
-        length = majorEnd - majorStart;
-        spacing = length / Math.floor(length / spacing);
-    }
-    next = start;
-    while(next < 0){
-        count++;
-        next = Math.round(start + count * spacing);
-    }
-    for(i = Math.max(start, 0); i < end; i++)if (i === next) {
-        newTicks.push(ticks[i]);
-        count++;
-        next = Math.round(start + count * spacing);
-    }
+function $96f6c9dd9eb68c73$var$skip(keep, step, start, end) {
+    for(let i = start; i <= end; i += step)keep(i);
 }
 function $96f6c9dd9eb68c73$var$getEvenSpacing(arr) {
     const len = arr.length;
     let i, diff;
     if (len < 2) return false;
-    for(diff = arr[0], i = 1; i < len; ++i){
+    for(diff = arr[1] - arr[0], i = 2; i < len; ++i){
         if (arr[i] - arr[i - 1] !== diff) return false;
     }
     return diff;
@@ -9721,7 +9644,7 @@ function $96f6c9dd9eb68c73$var$getPixelForGridLine(scale, index, offsetGridLines
     return lineValue;
 }
 function $96f6c9dd9eb68c73$var$garbageCollect(caches, length) {
-    (0, $b01a7196b5650856$export$d66501df72047452)(caches, (cache)=>{
+    (0, $b01a7196b5650856$export$f38c853ae54ed474)(caches, (cache)=>{
         const gc = cache.gc;
         const gcLen = gc.length / 2;
         let i;
@@ -9736,26 +9659,26 @@ function $96f6c9dd9eb68c73$var$getTickMarkLength(options) {
 }
 function $96f6c9dd9eb68c73$var$getTitleHeight(options, fallback) {
     if (!options.display) return 0;
-    const font = (0, $b01a7196b5650856$export$34aec0b863436764)(options.font, fallback);
-    const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(options.padding);
-    const lines = (0, $b01a7196b5650856$export$8b22cf2602fb60ce)(options.text) ? options.text.length : 1;
+    const font = (0, $b01a7196b5650856$export$1a8f5705751d8277)(options.font, fallback);
+    const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(options.padding);
+    const lines = (0, $b01a7196b5650856$export$1fbe638ecf81657e)(options.text) ? options.text.length : 1;
     return lines * font.lineHeight + padding.height;
 }
 function $96f6c9dd9eb68c73$var$createScaleContext(parent, scale) {
-    return (0, $b01a7196b5650856$export$35e795649ee09318)(parent, {
+    return (0, $b01a7196b5650856$export$2219238a014317b0)(parent, {
         scale: scale,
         type: 'scale'
     });
 }
 function $96f6c9dd9eb68c73$var$createTickContext(parent, index, tick) {
-    return (0, $b01a7196b5650856$export$35e795649ee09318)(parent, {
+    return (0, $b01a7196b5650856$export$2219238a014317b0)(parent, {
         tick: tick,
         index: index,
         type: 'tick'
     });
 }
 function $96f6c9dd9eb68c73$var$titleAlign(align, position, reverse) {
-    let ret = (0, $b01a7196b5650856$export$3c2fa207a37baaea)(align);
+    let ret = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align);
     if (reverse && position !== 'right' || !reverse && position === 'right') ret = $96f6c9dd9eb68c73$var$reverseAlign(ret);
     return ret;
 }
@@ -9767,8 +9690,8 @@ function $96f6c9dd9eb68c73$var$titleArgs(scale, offset, position, align) {
     const height = bottom - top;
     const width = right - left;
     if (scale.isHorizontal()) {
-        titleX = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, left, right);
-        if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(position)) {
+        titleX = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, left, right);
+        if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(position)) {
             const positionAxisID = Object.keys(position)[0];
             const value = position[positionAxisID];
             titleY = scales[positionAxisID].getPixelForValue(value) + height - offset;
@@ -9776,13 +9699,13 @@ function $96f6c9dd9eb68c73$var$titleArgs(scale, offset, position, align) {
         else titleY = $96f6c9dd9eb68c73$var$offsetFromEdge(scale, position, offset);
         maxWidth = right - left;
     } else {
-        if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(position)) {
+        if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(position)) {
             const positionAxisID = Object.keys(position)[0];
             const value = position[positionAxisID];
             titleX = scales[positionAxisID].getPixelForValue(value) - width + offset;
         } else if (position === 'center') titleX = (chartArea.left + chartArea.right) / 2 - width + offset;
         else titleX = $96f6c9dd9eb68c73$var$offsetFromEdge(scale, position, offset);
-        titleY = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, bottom, top);
+        titleY = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, bottom, top);
         rotation = position === 'left' ? -(0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd) : (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd);
     }
     return {
@@ -9856,15 +9779,15 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
     }
     getUserBounds() {
         let { _userMin: _userMin, _userMax: _userMax, _suggestedMin: _suggestedMin, _suggestedMax: _suggestedMax } = this;
-        _userMin = (0, $b01a7196b5650856$export$c4ce752e73470fba)(_userMin, Number.POSITIVE_INFINITY);
-        _userMax = (0, $b01a7196b5650856$export$c4ce752e73470fba)(_userMax, Number.NEGATIVE_INFINITY);
-        _suggestedMin = (0, $b01a7196b5650856$export$c4ce752e73470fba)(_suggestedMin, Number.POSITIVE_INFINITY);
-        _suggestedMax = (0, $b01a7196b5650856$export$c4ce752e73470fba)(_suggestedMax, Number.NEGATIVE_INFINITY);
+        _userMin = (0, $b01a7196b5650856$export$21579262ef46735b)(_userMin, Number.POSITIVE_INFINITY);
+        _userMax = (0, $b01a7196b5650856$export$21579262ef46735b)(_userMax, Number.NEGATIVE_INFINITY);
+        _suggestedMin = (0, $b01a7196b5650856$export$21579262ef46735b)(_suggestedMin, Number.POSITIVE_INFINITY);
+        _suggestedMax = (0, $b01a7196b5650856$export$21579262ef46735b)(_suggestedMax, Number.NEGATIVE_INFINITY);
         return {
-            min: (0, $b01a7196b5650856$export$c4ce752e73470fba)(_userMin, _suggestedMin),
-            max: (0, $b01a7196b5650856$export$c4ce752e73470fba)(_userMax, _suggestedMax),
-            minDefined: (0, $b01a7196b5650856$export$39b482c5e57630a8)(_userMin),
-            maxDefined: (0, $b01a7196b5650856$export$39b482c5e57630a8)(_userMax)
+            min: (0, $b01a7196b5650856$export$21579262ef46735b)(_userMin, _suggestedMin),
+            max: (0, $b01a7196b5650856$export$21579262ef46735b)(_userMax, _suggestedMax),
+            minDefined: (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(_userMin),
+            maxDefined: (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(_userMax)
         };
     }
     getMinMax(canStack) {
@@ -9883,8 +9806,8 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         min = maxDefined && min > max ? max : min;
         max = minDefined && min > max ? min : max;
         return {
-            min: (0, $b01a7196b5650856$export$c4ce752e73470fba)(min, (0, $b01a7196b5650856$export$c4ce752e73470fba)(max, min)),
-            max: (0, $b01a7196b5650856$export$c4ce752e73470fba)(max, (0, $b01a7196b5650856$export$c4ce752e73470fba)(min, max))
+            min: (0, $b01a7196b5650856$export$21579262ef46735b)(min, (0, $b01a7196b5650856$export$21579262ef46735b)(max, min)),
+            max: (0, $b01a7196b5650856$export$21579262ef46735b)(max, (0, $b01a7196b5650856$export$21579262ef46735b)(min, max))
         };
     }
     getPadding() {
@@ -9911,7 +9834,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         this._dataLimitsCached = false;
     }
     beforeUpdate() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.beforeUpdate, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.beforeUpdate, [
             this
         ]);
     }
@@ -9939,7 +9862,12 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             this.beforeDataLimits();
             this.determineDataLimits();
             this.afterDataLimits();
-            this._range = (0, $b01a7196b5650856$export$db202ddc8be9136)(this, grace, beginAtZero);
+            const range = (0, $b01a7196b5650856$export$71511d61b312f219)(this, grace, beginAtZero);
+            const { minDefined: minDefined, maxDefined: maxDefined } = this.getUserBounds();
+            this._range = {
+                min: minDefined ? this.min : range.min,
+                max: maxDefined ? this.max : range.max
+            };
             this._dataLimitsCached = true;
         }
         this.beforeBuildTicks();
@@ -9980,12 +9908,12 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         this._alignToPixels = this.options.alignToPixels;
     }
     afterUpdate() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.afterUpdate, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.afterUpdate, [
             this
         ]);
     }
     beforeSetDimensions() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.beforeSetDimensions, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.beforeSetDimensions, [
             this
         ]);
     }
@@ -10005,13 +9933,13 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         this.paddingBottom = 0;
     }
     afterSetDimensions() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.afterSetDimensions, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.afterSetDimensions, [
             this
         ]);
     }
     _callHooks(name) {
         this.chart.notifyPlugins(name, this.getContext());
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options[name], [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options[name], [
             this
         ]);
     }
@@ -10032,7 +9960,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         this._callHooks('afterBuildTicks');
     }
     beforeTickToLabelConversion() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.beforeTickToLabelConversion, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.beforeTickToLabelConversion, [
             this
         ]);
     }
@@ -10041,7 +9969,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         let i, ilen, tick;
         for(i = 0, ilen = ticks.length; i < ilen; i++){
             tick = ticks[i];
-            tick.label = (0, $b01a7196b5650856$export$3722cfe417b6ed86)(tickOpts.callback, [
+            tick.label = (0, $b01a7196b5650856$export$a93c5207d687da10)(tickOpts.callback, [
                 tick.value,
                 i,
                 ticks
@@ -10049,12 +9977,12 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         }
     }
     afterTickToLabelConversion() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.afterTickToLabelConversion, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.afterTickToLabelConversion, [
             this
         ]);
     }
     beforeCalculateLabelRotation() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.beforeCalculateLabelRotation, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.beforeCalculateLabelRotation, [
             this
         ]);
     }
@@ -10073,25 +10001,25 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         const labelSizes = this._getLabelSizes();
         const maxLabelWidth = labelSizes.widest.width;
         const maxLabelHeight = labelSizes.highest.height;
-        const maxWidth = (0, $b01a7196b5650856$export$25ce5a424b770e84)(this.chart.width - maxLabelWidth, 0, this.maxWidth);
+        const maxWidth = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(this.chart.width - maxLabelWidth, 0, this.maxWidth);
         tickWidth = options.offset ? this.maxWidth / numTicks : maxWidth / (numTicks - 1);
         if (maxLabelWidth + 6 > tickWidth) {
             tickWidth = maxWidth / (numTicks - (options.offset ? 0.5 : 1));
             maxHeight = this.maxHeight - $96f6c9dd9eb68c73$var$getTickMarkLength(options.grid) - tickOpts.padding - $96f6c9dd9eb68c73$var$getTitleHeight(options.title, this.chart.options.font);
             maxLabelDiagonal = Math.sqrt(maxLabelWidth * maxLabelWidth + maxLabelHeight * maxLabelHeight);
-            labelRotation = (0, $b01a7196b5650856$export$3a6d5c9ae78a2c08)(Math.min(Math.asin((0, $b01a7196b5650856$export$25ce5a424b770e84)((labelSizes.highest.height + 6) / tickWidth, -1, 1)), Math.asin((0, $b01a7196b5650856$export$25ce5a424b770e84)(maxHeight / maxLabelDiagonal, -1, 1)) - Math.asin((0, $b01a7196b5650856$export$25ce5a424b770e84)(maxLabelHeight / maxLabelDiagonal, -1, 1))));
+            labelRotation = (0, $b01a7196b5650856$export$1ee57be6f6687d2c)(Math.min(Math.asin((0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)((labelSizes.highest.height + 6) / tickWidth, -1, 1)), Math.asin((0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(maxHeight / maxLabelDiagonal, -1, 1)) - Math.asin((0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(maxLabelHeight / maxLabelDiagonal, -1, 1))));
             labelRotation = Math.max(minRotation, Math.min(maxRotation, labelRotation));
         }
         this.labelRotation = labelRotation;
     }
     afterCalculateLabelRotation() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.afterCalculateLabelRotation, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.afterCalculateLabelRotation, [
             this
         ]);
     }
     afterAutoSkip() {}
     beforeFit() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.beforeFit, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.beforeFit, [
             this
         ]);
     }
@@ -10115,7 +10043,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             if (tickOpts.display && this.ticks.length) {
                 const { first: first, last: last, widest: widest, highest: highest } = this._getLabelSizes();
                 const tickPadding = tickOpts.padding * 2;
-                const angleRadians = (0, $b01a7196b5650856$export$625550452a3fa3ec)(this.labelRotation);
+                const angleRadians = (0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.labelRotation);
                 const cos = Math.cos(angleRadians);
                 const sin = Math.sin(angleRadians);
                 if (isHorizontal) {
@@ -10185,7 +10113,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         }
     }
     afterFit() {
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.afterFit, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.afterFit, [
             this
         ]);
     }
@@ -10199,12 +10127,13 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
     _convertTicksToLabels(ticks) {
         this.beforeTickToLabelConversion();
         this.generateTickLabels(ticks);
-        let i, ilen;
-        for(i = 0, ilen = ticks.length; i < ilen; i++)if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(ticks[i].label)) {
-            ticks.splice(i, 1);
-            ilen--;
-            i--;
+        let i, ilen, tick;
+        let count = 0;
+        for(i = 0, ilen = ticks.length; i < ilen; i++){
+            tick = ticks[i];
+            if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(tick.label)) ticks[count++] = tick;
         }
+        ticks.length = count;
         this.afterTickToLabelConversion();
     }
     _getLabelSizes() {
@@ -10235,13 +10164,13 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             };
             lineHeight = tickFont.lineHeight;
             width = height = 0;
-            if (!(0, $b01a7196b5650856$export$342063e11d6c3cad)(label) && !(0, $b01a7196b5650856$export$8b22cf2602fb60ce)(label)) {
-                width = (0, $b01a7196b5650856$export$e7c866399fa523f5)(ctx, cache.data, cache.gc, width, label);
+            if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(label) && !(0, $b01a7196b5650856$export$1fbe638ecf81657e)(label)) {
+                width = (0, $b01a7196b5650856$export$3466f893ebf79586)(ctx, cache.data, cache.gc, width, label);
                 height = lineHeight;
-            } else if ((0, $b01a7196b5650856$export$8b22cf2602fb60ce)(label)) for(j = 0, jlen = label.length; j < jlen; ++j){
+            } else if ((0, $b01a7196b5650856$export$1fbe638ecf81657e)(label)) for(j = 0, jlen = label.length; j < jlen; ++j){
                 nestedLabel = label[j];
-                if (!(0, $b01a7196b5650856$export$342063e11d6c3cad)(nestedLabel) && !(0, $b01a7196b5650856$export$8b22cf2602fb60ce)(nestedLabel)) {
-                    width = (0, $b01a7196b5650856$export$e7c866399fa523f5)(ctx, cache.data, cache.gc, width, nestedLabel);
+                if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(nestedLabel) && !(0, $b01a7196b5650856$export$1fbe638ecf81657e)(nestedLabel)) {
+                    width = (0, $b01a7196b5650856$export$3466f893ebf79586)(ctx, cache.data, cache.gc, width, nestedLabel);
                     height += lineHeight;
                 }
             }
@@ -10281,7 +10210,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
     getPixelForDecimal(decimal) {
         if (this._reversePixels) decimal = 1 - decimal;
         const pixel = this._startPixel + decimal * this._length;
-        return (0, $b01a7196b5650856$export$71cec2538cb2c617)(this._alignToPixels ? (0, $b01a7196b5650856$export$78acf4525d8a74c4)(this.chart, pixel, 0) : pixel);
+        return (0, $b01a7196b5650856$export$4a5767248b18ef41)(this._alignToPixels ? (0, $b01a7196b5650856$export$db3b6bfb95261072)(this.chart, pixel, 0) : pixel);
     }
     getDecimalForPixel(pixel) {
         const decimal = (pixel - this._startPixel) / this._length;
@@ -10304,7 +10233,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
     }
     _tickSize() {
         const optionTicks = this.options.ticks;
-        const rot = (0, $b01a7196b5650856$export$625550452a3fa3ec)(this.labelRotation);
+        const rot = (0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.labelRotation);
         const cos = Math.abs(Math.cos(rot));
         const sin = Math.abs(Math.sin(rot));
         const labelSizes = this._getLabelSizes();
@@ -10333,7 +10262,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         const axisWidth = borderOpts.display ? borderOpts.width : 0;
         const axisHalfWidth = axisWidth / 2;
         const alignBorderValue = function(pixel) {
-            return (0, $b01a7196b5650856$export$78acf4525d8a74c4)(chart, pixel, axisWidth);
+            return (0, $b01a7196b5650856$export$db3b6bfb95261072)(chart, pixel, axisWidth);
         };
         let borderValue, i, lineValue, alignedLineValue;
         let tx1, ty1, tx2, ty2, x1, y1, x2, y2;
@@ -10363,7 +10292,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             tx2 = this.left + tl;
         } else if (axis === 'x') {
             if (position === 'center') borderValue = alignBorderValue((chartArea.top + chartArea.bottom) / 2 + 0.5);
-            else if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(position)) {
+            else if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(position)) {
                 const positionAxisID = Object.keys(position)[0];
                 const value = position[positionAxisID];
                 borderValue = alignBorderValue(this.chart.scales[positionAxisID].getPixelForValue(value));
@@ -10374,7 +10303,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             ty2 = ty1 + tl;
         } else if (axis === 'y') {
             if (position === 'center') borderValue = alignBorderValue((chartArea.left + chartArea.right) / 2);
-            else if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(position)) {
+            else if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(position)) {
                 const positionAxisID = Object.keys(position)[0];
                 const value = position[positionAxisID];
                 borderValue = alignBorderValue(this.chart.scales[positionAxisID].getPixelForValue(value));
@@ -10384,7 +10313,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             x1 = chartArea.left;
             x2 = chartArea.right;
         }
-        const limit = (0, $b01a7196b5650856$export$90a7f3efeed30595)(options.ticks.maxTicksLimit, ticksLength);
+        const limit = (0, $b01a7196b5650856$export$c18d01048907ea92)(options.ticks.maxTicksLimit, ticksLength);
         const step = Math.max(1, Math.ceil(ticksLength / limit));
         for(i = 0; i < ticksLength; i += step){
             const context = this.getContext(i);
@@ -10400,7 +10329,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             const tickBorderDashOffset = optsAtIndex.tickBorderDashOffset;
             lineValue = $96f6c9dd9eb68c73$var$getPixelForGridLine(this, i, offset);
             if (lineValue === undefined) continue;
-            alignedLineValue = (0, $b01a7196b5650856$export$78acf4525d8a74c4)(chart, lineValue, lineWidth);
+            alignedLineValue = (0, $b01a7196b5650856$export$db3b6bfb95261072)(chart, lineValue, lineWidth);
             if (isHorizontal) tx1 = tx2 = x1 = x2 = alignedLineValue;
             else ty1 = ty2 = y1 = y2 = alignedLineValue;
             items.push({
@@ -10436,7 +10365,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         const tl = $96f6c9dd9eb68c73$var$getTickMarkLength(options.grid);
         const tickAndPadding = tl + padding;
         const hTickAndPadding = mirror ? -padding : tickAndPadding;
-        const rotation = -(0, $b01a7196b5650856$export$625550452a3fa3ec)(this.labelRotation);
+        const rotation = -(0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.labelRotation);
         const items = [];
         let i, ilen, tick, label, x, y, textAlign, pixel, font, lineHeight, lineCount, textOffset;
         let textBaseline = 'middle';
@@ -10456,7 +10385,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             x = ret.x;
         } else if (axis === 'x') {
             if (position === 'center') y = (chartArea.top + chartArea.bottom) / 2 + tickAndPadding;
-            else if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(position)) {
+            else if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(position)) {
                 const positionAxisID = Object.keys(position)[0];
                 const value = position[positionAxisID];
                 y = this.chart.scales[positionAxisID].getPixelForValue(value) + tickAndPadding;
@@ -10464,7 +10393,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             textAlign = this._getXAxisLabelAlignment();
         } else if (axis === 'y') {
             if (position === 'center') x = (chartArea.left + chartArea.right) / 2 - tickAndPadding;
-            else if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(position)) {
+            else if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(position)) {
                 const positionAxisID = Object.keys(position)[0];
                 const value = position[positionAxisID];
                 x = this.chart.scales[positionAxisID].getPixelForValue(value);
@@ -10476,6 +10405,8 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             else if (align === 'end') textBaseline = 'bottom';
         }
         const labelSizes = this._getLabelSizes();
+        const lastTick = ticks.length - 1;
+        const firstTickOnRight = lastTick > 0 && this.getPixelForTick(0) > this.getPixelForTick(lastTick);
         for(i = 0, ilen = ticks.length; i < ilen; ++i){
             tick = ticks[i];
             label = tick.label;
@@ -10483,7 +10414,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             pixel = this.getPixelForTick(i) + optionTicks.labelOffset;
             font = this._resolveTickFontOptions(i);
             lineHeight = font.lineHeight;
-            lineCount = (0, $b01a7196b5650856$export$8b22cf2602fb60ce)(label) ? label.length : 1;
+            lineCount = (0, $b01a7196b5650856$export$1fbe638ecf81657e)(label) ? label.length : 1;
             const halfCount = lineCount / 2;
             const color = optsAtIndex.color;
             const strokeColor = optsAtIndex.textStrokeColor;
@@ -10492,8 +10423,8 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             if (isHorizontal) {
                 x = pixel;
                 if (textAlign === 'inner') {
-                    if (i === ilen - 1) tickTextAlign = !this.options.reverse ? 'right' : 'left';
-                    else if (i === 0) tickTextAlign = !this.options.reverse ? 'left' : 'right';
+                    if (i === ilen - 1) tickTextAlign = !firstTickOnRight ? 'right' : 'left';
+                    else if (i === 0) tickTextAlign = !firstTickOnRight ? 'left' : 'right';
                     else tickTextAlign = 'center';
                 }
                 if (position === 'top') {
@@ -10513,7 +10444,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             }
             let backdrop;
             if (optsAtIndex.showLabelBackdrop) {
-                const labelPadding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(optsAtIndex.backdropPadding);
+                const labelPadding = (0, $b01a7196b5650856$export$a17c37559e1db147)(optsAtIndex.backdropPadding);
                 const height = labelSizes.heights[i];
                 const width = labelSizes.widths[i];
                 let top = textOffset - labelPadding.top;
@@ -10526,16 +10457,12 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
                         top -= height;
                         break;
                 }
-                switch(textAlign){
+                switch(tickTextAlign){
                     case 'center':
                         left -= width / 2;
                         break;
                     case 'right':
                         left -= width;
-                        break;
-                    case 'inner':
-                        if (i === ilen - 1) left -= width;
-                        else if (i > 0) left -= width / 2;
                         break;
                 }
                 backdrop = {
@@ -10569,7 +10496,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
     }
     _getXAxisLabelAlignment() {
         const { position: position, ticks: ticks } = this.options;
-        const rotation = -(0, $b01a7196b5650856$export$625550452a3fa3ec)(this.labelRotation);
+        const rotation = -(0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.labelRotation);
         if (rotation) return position === 'top' ? 'left' : 'right';
         let align = 'center';
         if (ticks.align === 'start') align = 'left';
@@ -10721,12 +10648,12 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         const borderValue = this._borderValue;
         let x1, x2, y1, y2;
         if (this.isHorizontal()) {
-            x1 = (0, $b01a7196b5650856$export$78acf4525d8a74c4)(chart, this.left, axisWidth) - axisWidth / 2;
-            x2 = (0, $b01a7196b5650856$export$78acf4525d8a74c4)(chart, this.right, lastLineWidth) + lastLineWidth / 2;
+            x1 = (0, $b01a7196b5650856$export$db3b6bfb95261072)(chart, this.left, axisWidth) - axisWidth / 2;
+            x2 = (0, $b01a7196b5650856$export$db3b6bfb95261072)(chart, this.right, lastLineWidth) + lastLineWidth / 2;
             y1 = y2 = borderValue;
         } else {
-            y1 = (0, $b01a7196b5650856$export$78acf4525d8a74c4)(chart, this.top, axisWidth) - axisWidth / 2;
-            y2 = (0, $b01a7196b5650856$export$78acf4525d8a74c4)(chart, this.bottom, lastLineWidth) + lastLineWidth / 2;
+            y1 = (0, $b01a7196b5650856$export$db3b6bfb95261072)(chart, this.top, axisWidth) - axisWidth / 2;
+            y2 = (0, $b01a7196b5650856$export$db3b6bfb95261072)(chart, this.bottom, lastLineWidth) + lastLineWidth / 2;
             x1 = x2 = borderValue;
         }
         ctx.save();
@@ -10743,30 +10670,30 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
         if (!optionTicks.display) return;
         const ctx = this.ctx;
         const area = this._computeLabelArea();
-        if (area) (0, $b01a7196b5650856$export$8743009a87fcb00f)(ctx, area);
+        if (area) (0, $b01a7196b5650856$export$a9c996f45e5784d0)(ctx, area);
         const items = this.getLabelItems(chartArea);
         for (const item of items){
             const renderTextOptions = item.options;
             const tickFont = item.font;
             const label = item.label;
             const y = item.textOffset;
-            (0, $b01a7196b5650856$export$dc98b0b04f4c7758)(ctx, label, 0, y, tickFont, renderTextOptions);
+            (0, $b01a7196b5650856$export$a05254e7c3aeba6e)(ctx, label, 0, y, tickFont, renderTextOptions);
         }
-        if (area) (0, $b01a7196b5650856$export$3d8c2f653ac9d0b9)(ctx);
+        if (area) (0, $b01a7196b5650856$export$39c1cc7c062529d4)(ctx);
     }
     drawTitle() {
         const { ctx: ctx, options: { position: position, title: title, reverse: reverse } } = this;
         if (!title.display) return;
-        const font = (0, $b01a7196b5650856$export$34aec0b863436764)(title.font);
-        const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(title.padding);
+        const font = (0, $b01a7196b5650856$export$1a8f5705751d8277)(title.font);
+        const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(title.padding);
         const align = title.align;
         let offset = font.lineHeight / 2;
-        if (position === 'bottom' || position === 'center' || (0, $b01a7196b5650856$export$23f2a1d2818174ef)(position)) {
+        if (position === 'bottom' || position === 'center' || (0, $b01a7196b5650856$export$3d12bd131bb975d1)(position)) {
             offset += padding.bottom;
-            if ((0, $b01a7196b5650856$export$8b22cf2602fb60ce)(title.text)) offset += font.lineHeight * (title.text.length - 1);
+            if ((0, $b01a7196b5650856$export$1fbe638ecf81657e)(title.text)) offset += font.lineHeight * (title.text.length - 1);
         } else offset += padding.top;
         const { titleX: titleX, titleY: titleY, maxWidth: maxWidth, rotation: rotation } = $96f6c9dd9eb68c73$var$titleArgs(this, offset, position, align);
-        (0, $b01a7196b5650856$export$dc98b0b04f4c7758)(ctx, title.text, 0, 0, font, {
+        (0, $b01a7196b5650856$export$a05254e7c3aeba6e)(ctx, title.text, 0, 0, font, {
             color: title.color,
             maxWidth: maxWidth,
             rotation: rotation,
@@ -10775,7 +10702,9 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
             translation: [
                 titleX,
                 titleY
-            ]
+            ],
+            strokeColor: title.strokeColor,
+            strokeWidth: title.strokeWidth
         });
     }
     draw(chartArea) {
@@ -10789,8 +10718,8 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
     _layers() {
         const opts = this.options;
         const tz = opts.ticks && opts.ticks.z || 0;
-        const gz = (0, $b01a7196b5650856$export$90a7f3efeed30595)(opts.grid && opts.grid.z, -1);
-        const bz = (0, $b01a7196b5650856$export$90a7f3efeed30595)(opts.border && opts.border.z, 0);
+        const gz = (0, $b01a7196b5650856$export$c18d01048907ea92)(opts.grid && opts.grid.z, -1);
+        const bz = (0, $b01a7196b5650856$export$c18d01048907ea92)(opts.border && opts.border.z, 0);
         if (!this._isVisible() || this.draw !== $96f6c9dd9eb68c73$export$d60cfc58d3c358b6.prototype.draw) return [
             {
                 z: tz,
@@ -10835,7 +10764,7 @@ class $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 extends $96f6c9dd9eb68c73$export
     }
     _resolveTickFontOptions(index) {
         const opts = this.options.ticks.setContext(this.getContext(index));
-        return (0, $b01a7196b5650856$export$34aec0b863436764)(opts.font);
+        return (0, $b01a7196b5650856$export$1a8f5705751d8277)(opts.font);
     }
     _maxDigits() {
         const fontSize = this._resolveTickFontOptions(0).lineHeight;
@@ -10863,7 +10792,7 @@ class $96f6c9dd9eb68c73$var$TypedRegistry {
         if (id in items) return scope;
         items[id] = item;
         $96f6c9dd9eb68c73$var$registerDefaults(item, scope, parentScope);
-        if (this.override) (0, $b01a7196b5650856$export$4368d992c4eafac0).override(item.id, item.overrides);
+        if (this.override) (0, $b01a7196b5650856$export$f074adc9fbd50943).override(item.id, item.overrides);
         return scope;
     }
     get(id) {
@@ -10874,21 +10803,21 @@ class $96f6c9dd9eb68c73$var$TypedRegistry {
         const id = item.id;
         const scope = this.scope;
         if (id in items) delete items[id];
-        if (scope && id in (0, $b01a7196b5650856$export$4368d992c4eafac0)[scope]) {
-            delete (0, $b01a7196b5650856$export$4368d992c4eafac0)[scope][id];
-            if (this.override) delete (0, $b01a7196b5650856$export$6559d589eb85fbb6)[id];
+        if (scope && id in (0, $b01a7196b5650856$export$f074adc9fbd50943)[scope]) {
+            delete (0, $b01a7196b5650856$export$f074adc9fbd50943)[scope][id];
+            if (this.override) delete (0, $b01a7196b5650856$export$ad4aebacdcaf47f8)[id];
         }
     }
 }
 function $96f6c9dd9eb68c73$var$registerDefaults(item, scope, parentScope) {
-    const itemDefaults = (0, $b01a7196b5650856$export$efca4cbe5dd06740)(Object.create(null), [
-        parentScope ? (0, $b01a7196b5650856$export$4368d992c4eafac0).get(parentScope) : {},
-        (0, $b01a7196b5650856$export$4368d992c4eafac0).get(scope),
+    const itemDefaults = (0, $b01a7196b5650856$export$24baa2b76016ce0e)(Object.create(null), [
+        parentScope ? (0, $b01a7196b5650856$export$f074adc9fbd50943).get(parentScope) : {},
+        (0, $b01a7196b5650856$export$f074adc9fbd50943).get(scope),
         item.defaults
     ]);
-    (0, $b01a7196b5650856$export$4368d992c4eafac0).set(scope, itemDefaults);
+    (0, $b01a7196b5650856$export$f074adc9fbd50943).set(scope, itemDefaults);
     if (item.defaultRoutes) $96f6c9dd9eb68c73$var$routeDefaults(scope, item.defaultRoutes);
-    if (item.descriptors) (0, $b01a7196b5650856$export$4368d992c4eafac0).describe(scope, item.descriptors);
+    if (item.descriptors) (0, $b01a7196b5650856$export$f074adc9fbd50943).describe(scope, item.descriptors);
 }
 function $96f6c9dd9eb68c73$var$routeDefaults(scope, routes) {
     Object.keys(routes).forEach((property)=>{
@@ -10900,7 +10829,7 @@ function $96f6c9dd9eb68c73$var$routeDefaults(scope, routes) {
         const parts = routes[property].split('.');
         const targetName = parts.pop();
         const targetScope = parts.join('.');
-        (0, $b01a7196b5650856$export$4368d992c4eafac0).route(sourceScope, sourceName, targetScope, targetName);
+        (0, $b01a7196b5650856$export$f074adc9fbd50943).route(sourceScope, sourceName, targetScope, targetName);
     });
 }
 function $96f6c9dd9eb68c73$var$isIChartComponent(proto) {
@@ -10966,17 +10895,17 @@ class $96f6c9dd9eb68c73$var$Registry {
         ].forEach((arg)=>{
             const reg = typedRegistry || this._getRegistryForType(arg);
             if (typedRegistry || reg.isForType(arg) || reg === this.plugins && arg.id) this._exec(method, reg, arg);
-            else (0, $b01a7196b5650856$export$d66501df72047452)(arg, (item)=>{
+            else if (arg && typeof arg === 'object') Object.values(arg).forEach((item)=>{
                 const itemReg = typedRegistry || this._getRegistryForType(item);
                 this._exec(method, itemReg, item);
             });
         });
     }
     _exec(method, registry, component) {
-        const camelMethod = (0, $b01a7196b5650856$export$a8550f7dbe79f93a)(method);
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(component['before' + camelMethod], [], component);
+        const camelMethod = (0, $b01a7196b5650856$export$953cecd6e717a553)(method);
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(component['before' + camelMethod], [], component);
         registry[method](component);
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(component['after' + camelMethod], [], component);
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(component['after' + camelMethod], [], component);
     }
     _getRegistryForType(type) {
         for(let i = 0; i < this._typedRegistries.length; i++){
@@ -11001,7 +10930,7 @@ class $96f6c9dd9eb68c73$var$PluginService {
             this._init = this._createDescriptors(chart, true);
             this._notify(this._init, chart, 'install');
         }
-        if (this._init === undefined) return;
+        if (this._init === undefined) return undefined;
         const descriptors = filter ? this._descriptors(chart).filter(filter) : this._descriptors(chart);
         const result = this._notify(descriptors, chart, hook, args);
         if (hook === 'afterDestroy') {
@@ -11021,12 +10950,12 @@ class $96f6c9dd9eb68c73$var$PluginService {
                 args,
                 descriptor.options
             ];
-            if ((0, $b01a7196b5650856$export$3722cfe417b6ed86)(method, params, plugin) === false && args.cancelable) return false;
+            if ((0, $b01a7196b5650856$export$a93c5207d687da10)(method, params, plugin) === false && args.cancelable) return false;
         }
         return true;
     }
     invalidate() {
-        if (!(0, $b01a7196b5650856$export$342063e11d6c3cad)(this._cache)) {
+        if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(this._cache)) {
             this._oldCache = this._cache;
             this._cache = undefined;
         }
@@ -11039,7 +10968,7 @@ class $96f6c9dd9eb68c73$var$PluginService {
     }
     _createDescriptors(chart, all) {
         const config = chart && chart.config;
-        const options = (0, $b01a7196b5650856$export$90a7f3efeed30595)(config.options && config.options.plugins, {});
+        const options = (0, $b01a7196b5650856$export$c18d01048907ea92)(config.options && config.options.plugins, {});
         const plugins = $96f6c9dd9eb68c73$var$allPlugins(config);
         return options === false && !all ? [] : $96f6c9dd9eb68c73$var$createDescriptors(chart, plugins, options, all);
     }
@@ -11104,7 +11033,7 @@ function $96f6c9dd9eb68c73$var$pluginOpts(config, { plugin: plugin, local: local
     });
 }
 function $96f6c9dd9eb68c73$var$getIndexAxis(type, options) {
-    const datasetDefaults = (0, $b01a7196b5650856$export$4368d992c4eafac0).datasets[type] || {};
+    const datasetDefaults = (0, $b01a7196b5650856$export$f074adc9fbd50943).datasets[type] || {};
     const datasetOptions = (options.datasets || {})[type] || {};
     return datasetOptions.indexAxis || options.indexAxis || datasetDefaults.indexAxis || 'x';
 }
@@ -11124,80 +11053,137 @@ function $96f6c9dd9eb68c73$var$axisFromPosition(position) {
     if (position === 'top' || position === 'bottom') return 'x';
     if (position === 'left' || position === 'right') return 'y';
 }
-function $96f6c9dd9eb68c73$var$determineAxis(id, ...scaleOptions) {
+function $96f6c9dd9eb68c73$var$axisFromFirstLetter(id, scaleClass) {
+    const axis = id.length > 1 && $96f6c9dd9eb68c73$var$idMatchesAxis(id[0].toLowerCase());
+    if (!axis || !scaleClass) return axis;
+    return axis === 'r' === (0, $b01a7196b5650856$export$96f57966bedc81b4)(scaleClass.prototype) ? axis : undefined;
+}
+function $96f6c9dd9eb68c73$var$axisFromType(id, type) {
+    const scaleClass = $96f6c9dd9eb68c73$export$4bb7493d241fd8a5.scales.get(type);
+    const typeDefaults = (0, $b01a7196b5650856$export$f074adc9fbd50943).scales[type] || {};
+    return $96f6c9dd9eb68c73$var$axisFromFirstLetter(id, scaleClass) || typeDefaults.axis || $96f6c9dd9eb68c73$var$axisFromPosition(typeDefaults.position) || (scaleClass && (0, $b01a7196b5650856$export$96f57966bedc81b4)(scaleClass.prototype) ? 'r' : undefined);
+}
+function $96f6c9dd9eb68c73$var$determineAxis(id, scaleOptions, boundAxis) {
     if ($96f6c9dd9eb68c73$var$idMatchesAxis(id)) return id;
-    for (const opts of scaleOptions){
-        const axis = opts.axis || $96f6c9dd9eb68c73$var$axisFromPosition(opts.position) || id.length > 1 && $96f6c9dd9eb68c73$var$idMatchesAxis(id[0].toLowerCase());
-        if (axis) return axis;
-    }
+    const axis = scaleOptions.axis || $96f6c9dd9eb68c73$var$axisFromPosition(scaleOptions.position) || boundAxis || $96f6c9dd9eb68c73$var$axisFromType(id, scaleOptions.type);
+    if (axis) return axis;
     throw new Error(`Cannot determine type of '${id}' axis. Please provide 'axis' or 'position' option.`);
 }
-function $96f6c9dd9eb68c73$var$getAxisFromDataset(id, axis, dataset) {
-    if (dataset[axis + 'AxisID'] === id) return {
-        axis: axis
-    };
-}
 function $96f6c9dd9eb68c73$var$retrieveAxisFromDatasets(id, config) {
-    if (config.data && config.data.datasets) {
-        const boundDs = config.data.datasets.filter((d)=>d.xAxisID === id || d.yAxisID === id);
-        if (boundDs.length) return $96f6c9dd9eb68c73$var$getAxisFromDataset(id, 'x', boundDs[0]) || $96f6c9dd9eb68c73$var$getAxisFromDataset(id, 'y', boundDs[0]);
-    }
-    return {};
+    const datasets = config.data && config.data.datasets || [];
+    const dataset = datasets.find((d)=>d.xAxisID === id || d.yAxisID === id || d.rAxisID === id);
+    if (dataset) return [
+        'x',
+        'y',
+        'r'
+    ].find((axis)=>dataset[axis + 'AxisID'] === id);
 }
-function $96f6c9dd9eb68c73$var$mergeScaleConfig(config, options) {
-    const chartDefaults = (0, $b01a7196b5650856$export$6559d589eb85fbb6)[config.type] || {
+const $96f6c9dd9eb68c73$var$hasOwnType = (obj)=>(0, $b01a7196b5650856$export$3d12bd131bb975d1)(obj) && (0, $b01a7196b5650856$export$d141bba7fdc215a3)(obj, 'type');
+function $96f6c9dd9eb68c73$var$splitScaleConfig(config, options, records) {
+    const chartDefaults = (0, $b01a7196b5650856$export$ad4aebacdcaf47f8)[config.type] || {
         scales: {}
     };
     const configScales = options.scales || {};
     const chartIndexAxis = $96f6c9dd9eb68c73$var$getIndexAxis(config.type, options);
-    const scales = Object.create(null);
+    const stored = Object.create(null);
+    const sources = Object.create(null);
     Object.keys(configScales).forEach((id)=>{
         const scaleConf = configScales[id];
-        if (!(0, $b01a7196b5650856$export$23f2a1d2818174ef)(scaleConf)) return console.error(`Invalid scale configuration for scale: ${id}`);
+        if (!(0, $b01a7196b5650856$export$3d12bd131bb975d1)(scaleConf)) return console.error(`Invalid scale configuration for scale: ${id}`);
         if (scaleConf._proxy) return console.warn(`Ignoring resolver passed as options for scale: ${id}`);
-        const axis = $96f6c9dd9eb68c73$var$determineAxis(id, scaleConf, $96f6c9dd9eb68c73$var$retrieveAxisFromDatasets(id, config), (0, $b01a7196b5650856$export$4368d992c4eafac0).scales[scaleConf.type]);
+        const axis = $96f6c9dd9eb68c73$var$determineAxis(id, scaleConf, $96f6c9dd9eb68c73$var$retrieveAxisFromDatasets(id, config));
         const defaultId = $96f6c9dd9eb68c73$var$getDefaultScaleIDFromAxis(axis, chartIndexAxis);
         const defaultScaleOptions = chartDefaults.scales || {};
-        scales[id] = (0, $b01a7196b5650856$export$555508cbc6add439)(Object.create(null), [
+        const record = records.get(scaleConf) || {
+            implied: false
+        };
+        stored[id] = (0, $b01a7196b5650856$export$158acd800e1ef08b)(Object.create(null), [
             {
                 axis: axis
             },
-            scaleConf,
-            defaultScaleOptions[axis],
-            defaultScaleOptions[defaultId]
+            scaleConf
         ]);
+        sources[id] = {
+            chart: [
+                defaultScaleOptions[axis],
+                defaultScaleOptions[defaultId]
+            ],
+            datasets: [],
+            scaleType: undefined,
+            implied: record.implied
+        };
+        records.set(stored[id], record);
     });
     config.data.datasets.forEach((dataset)=>{
         const type = dataset.type || config.type;
         const indexAxis = dataset.indexAxis || $96f6c9dd9eb68c73$var$getIndexAxis(type, options);
-        const datasetDefaults = (0, $b01a7196b5650856$export$6559d589eb85fbb6)[type] || {};
+        const datasetDefaults = (0, $b01a7196b5650856$export$ad4aebacdcaf47f8)[type] || {};
         const defaultScaleOptions = datasetDefaults.scales || {};
         Object.keys(defaultScaleOptions).forEach((defaultID)=>{
             const axis = $96f6c9dd9eb68c73$var$getAxisFromDefaultScaleID(defaultID, indexAxis);
             const id = dataset[axis + 'AxisID'] || axis;
-            scales[id] = scales[id] || Object.create(null);
-            (0, $b01a7196b5650856$export$555508cbc6add439)(scales[id], [
-                {
-                    axis: axis
-                },
-                configScales[id],
-                defaultScaleOptions[defaultID]
-            ]);
+            if (!stored[id]) {
+                const record = records.get(configScales[id]) || {
+                    implied: true
+                };
+                stored[id] = (0, $b01a7196b5650856$export$158acd800e1ef08b)(Object.create(null), [
+                    {
+                        axis: axis
+                    },
+                    configScales[id]
+                ]);
+                sources[id] = {
+                    chart: [],
+                    datasets: [],
+                    scaleType: undefined,
+                    implied: record.implied
+                };
+                records.set(stored[id], record);
+            }
+            sources[id].datasets.push(defaultScaleOptions[defaultID]);
         });
     });
-    Object.keys(scales).forEach((key)=>{
-        const scale = scales[key];
-        (0, $b01a7196b5650856$export$555508cbc6add439)(scale, [
-            (0, $b01a7196b5650856$export$4368d992c4eafac0).scales[scale.type],
-            (0, $b01a7196b5650856$export$4368d992c4eafac0).scale
+    Object.keys(stored).forEach((id)=>{
+        const { chart: chart, datasets: datasets } = sources[id];
+        const typed = $96f6c9dd9eb68c73$var$hasOwnType(stored[id]) ? stored[id] : chart.find($96f6c9dd9eb68c73$var$hasOwnType) || datasets.find($96f6c9dd9eb68c73$var$hasOwnType);
+        sources[id].scaleType = (0, $b01a7196b5650856$export$f074adc9fbd50943).scales[typed && typed.type];
+    });
+    return {
+        stored: stored,
+        sources: sources
+    };
+}
+function $96f6c9dd9eb68c73$var$deriveScaleOptions(sources) {
+    const scales = Object.create(null);
+    Object.keys(sources).forEach((id)=>{
+        const { chart: chart, datasets: datasets, scaleType: scaleType, implied: implied } = sources[id];
+        const scale = scales[id] = Object.create(null);
+        if (!implied) (0, $b01a7196b5650856$export$158acd800e1ef08b)(scale, chart);
+        (0, $b01a7196b5650856$export$158acd800e1ef08b)(scale, datasets);
+        (0, $b01a7196b5650856$export$158acd800e1ef08b)(scale, scaleType);
+    });
+    return {
+        scales: scales
+    };
+}
+function $96f6c9dd9eb68c73$var$mergeScaleConfig(config, options, records) {
+    const { stored: stored, sources: sources } = $96f6c9dd9eb68c73$var$splitScaleConfig(config, options, records);
+    Object.keys(stored).forEach((id)=>{
+        const { chart: chart, datasets: datasets, scaleType: scaleType } = sources[id];
+        (0, $b01a7196b5650856$export$158acd800e1ef08b)(stored[id], chart);
+        (0, $b01a7196b5650856$export$158acd800e1ef08b)(stored[id], datasets);
+        (0, $b01a7196b5650856$export$158acd800e1ef08b)(stored[id], [
+            scaleType,
+            (0, $b01a7196b5650856$export$f074adc9fbd50943).scale
         ]);
     });
-    return scales;
+    options.scales = stored;
+    return sources;
 }
-function $96f6c9dd9eb68c73$var$initOptions(config) {
+function $96f6c9dd9eb68c73$var$initOptions(config, records) {
     const options = config.options || (config.options = {});
-    options.plugins = (0, $b01a7196b5650856$export$90a7f3efeed30595)(options.plugins, {});
-    options.scales = $96f6c9dd9eb68c73$var$mergeScaleConfig(config, options);
+    options.plugins = (0, $b01a7196b5650856$export$c18d01048907ea92)(options.plugins, {});
+    return $96f6c9dd9eb68c73$var$mergeScaleConfig(config, options, records);
 }
 function $96f6c9dd9eb68c73$var$initData(data) {
     data = data || {};
@@ -11208,7 +11194,6 @@ function $96f6c9dd9eb68c73$var$initData(data) {
 function $96f6c9dd9eb68c73$var$initConfig(config) {
     config = config || {};
     config.data = $96f6c9dd9eb68c73$var$initData(config.data);
-    $96f6c9dd9eb68c73$var$initOptions(config);
     return config;
 }
 const $96f6c9dd9eb68c73$var$keyCache = new Map();
@@ -11223,14 +11208,20 @@ function $96f6c9dd9eb68c73$var$cachedKeys(cacheKey, generate) {
     return keys;
 }
 const $96f6c9dd9eb68c73$var$addIfFound = (set, obj, key)=>{
-    const opts = (0, $b01a7196b5650856$export$2d1720544b23b823)(obj, key);
+    const opts = (0, $b01a7196b5650856$export$9f4f30ee63539e24)(obj, key);
     if (opts !== undefined) set.add(opts);
 };
 class $96f6c9dd9eb68c73$var$Config {
     constructor(config){
         this._config = $96f6c9dd9eb68c73$var$initConfig(config);
+        this._scaleRecords = new WeakMap();
+        this._scaleSources = $96f6c9dd9eb68c73$var$initOptions(this._config, this._scaleRecords);
+        this._derived = undefined;
         this._scopeCache = new Map();
         this._resolverCache = new Map();
+    }
+    get _derivedOptions() {
+        return this._derived || (this._derived = $96f6c9dd9eb68c73$var$deriveScaleOptions(this._scaleSources));
     }
     get platform() {
         return this._config.platform;
@@ -11259,7 +11250,8 @@ class $96f6c9dd9eb68c73$var$Config {
     update() {
         const config = this._config;
         this.clearCache();
-        $96f6c9dd9eb68c73$var$initOptions(config);
+        this._scaleSources = $96f6c9dd9eb68c73$var$initOptions(config, this._scaleRecords);
+        this._derived = undefined;
     }
     clearCache() {
         this._scopeCache.clear();
@@ -11326,9 +11318,9 @@ class $96f6c9dd9eb68c73$var$Config {
                 keys.forEach((key)=>$96f6c9dd9eb68c73$var$addIfFound(scopes, mainScope, key));
             }
             keys.forEach((key)=>$96f6c9dd9eb68c73$var$addIfFound(scopes, options, key));
-            keys.forEach((key)=>$96f6c9dd9eb68c73$var$addIfFound(scopes, (0, $b01a7196b5650856$export$6559d589eb85fbb6)[type] || {}, key));
-            keys.forEach((key)=>$96f6c9dd9eb68c73$var$addIfFound(scopes, (0, $b01a7196b5650856$export$4368d992c4eafac0), key));
-            keys.forEach((key)=>$96f6c9dd9eb68c73$var$addIfFound(scopes, (0, $b01a7196b5650856$export$2e2af4578d910ddf), key));
+            keys.forEach((key)=>$96f6c9dd9eb68c73$var$addIfFound(scopes, (0, $b01a7196b5650856$export$ad4aebacdcaf47f8)[type] || {}, key));
+            keys.forEach((key)=>$96f6c9dd9eb68c73$var$addIfFound(scopes, (0, $b01a7196b5650856$export$f074adc9fbd50943), key));
+            keys.forEach((key)=>$96f6c9dd9eb68c73$var$addIfFound(scopes, (0, $b01a7196b5650856$export$4ae495d48253603d), key));
         });
         const array = Array.from(scopes);
         if (array.length === 0) array.push(Object.create(null));
@@ -11339,13 +11331,13 @@ class $96f6c9dd9eb68c73$var$Config {
         const { options: options, type: type } = this;
         return [
             options,
-            (0, $b01a7196b5650856$export$6559d589eb85fbb6)[type] || {},
-            (0, $b01a7196b5650856$export$4368d992c4eafac0).datasets[type] || {},
+            (0, $b01a7196b5650856$export$ad4aebacdcaf47f8)[type] || {},
+            (0, $b01a7196b5650856$export$f074adc9fbd50943).datasets[type] || {},
             {
                 type: type
             },
-            (0, $b01a7196b5650856$export$4368d992c4eafac0),
-            (0, $b01a7196b5650856$export$2e2af4578d910ddf)
+            (0, $b01a7196b5650856$export$f074adc9fbd50943),
+            (0, $b01a7196b5650856$export$4ae495d48253603d)
         ];
     }
     resolveNamedOptions(scopes, names, context, prefixes = [
@@ -11358,9 +11350,9 @@ class $96f6c9dd9eb68c73$var$Config {
         let options = resolver;
         if ($96f6c9dd9eb68c73$var$needContext(resolver, names)) {
             result.$shared = false;
-            context = (0, $b01a7196b5650856$export$a93c5207d687da10)(context) ? context() : context;
+            context = (0, $b01a7196b5650856$export$92108d983e8ee699)(context) ? context() : context;
             const subResolver = this.createResolver(scopes, context, subPrefixes);
-            options = (0, $b01a7196b5650856$export$c3950d9923825c02)(resolver, context, subResolver);
+            options = (0, $b01a7196b5650856$export$dda1d9f60106f0e9)(resolver, context, subResolver);
         }
         for (const prop of names)result[prop] = options[prop];
         return result;
@@ -11369,7 +11361,7 @@ class $96f6c9dd9eb68c73$var$Config {
         ''
     ], descriptorDefaults) {
         const { resolver: resolver } = $96f6c9dd9eb68c73$var$getResolver(this._resolverCache, scopes, prefixes);
-        return (0, $b01a7196b5650856$export$23f2a1d2818174ef)(context) ? (0, $b01a7196b5650856$export$c3950d9923825c02)(resolver, context, undefined, descriptorDefaults) : resolver;
+        return (0, $b01a7196b5650856$export$3d12bd131bb975d1)(context) ? (0, $b01a7196b5650856$export$dda1d9f60106f0e9)(resolver, context, undefined, descriptorDefaults) : resolver;
     }
 }
 function $96f6c9dd9eb68c73$var$getResolver(resolverCache, scopes, prefixes) {
@@ -11381,7 +11373,7 @@ function $96f6c9dd9eb68c73$var$getResolver(resolverCache, scopes, prefixes) {
     const cacheKey = prefixes.join();
     let cached = cache.get(cacheKey);
     if (!cached) {
-        const resolver = (0, $b01a7196b5650856$export$a9c996f45e5784d0)(scopes, prefixes);
+        const resolver = (0, $b01a7196b5650856$export$ae1af26003f05816)(scopes, prefixes);
         cached = {
             resolver: resolver,
             subPrefixes: prefixes.filter((p)=>!p.toLowerCase().includes('hover'))
@@ -11390,18 +11382,18 @@ function $96f6c9dd9eb68c73$var$getResolver(resolverCache, scopes, prefixes) {
     }
     return cached;
 }
-const $96f6c9dd9eb68c73$var$hasFunction = (value)=>(0, $b01a7196b5650856$export$23f2a1d2818174ef)(value) && Object.getOwnPropertyNames(value).some((key)=>(0, $b01a7196b5650856$export$a93c5207d687da10)(value[key]));
+const $96f6c9dd9eb68c73$var$hasFunction = (value)=>(0, $b01a7196b5650856$export$3d12bd131bb975d1)(value) && Object.getOwnPropertyNames(value).some((key)=>(0, $b01a7196b5650856$export$92108d983e8ee699)(value[key]));
 function $96f6c9dd9eb68c73$var$needContext(proxy, names) {
-    const { isScriptable: isScriptable, isIndexable: isIndexable } = (0, $b01a7196b5650856$export$7910e0436ed8d1de)(proxy);
+    const { isScriptable: isScriptable, isIndexable: isIndexable } = (0, $b01a7196b5650856$export$43caf9889c228507)(proxy);
     for (const prop of names){
         const scriptable = isScriptable(prop);
         const indexable = isIndexable(prop);
         const value = (indexable || scriptable) && proxy[prop];
-        if (scriptable && ((0, $b01a7196b5650856$export$a93c5207d687da10)(value) || $96f6c9dd9eb68c73$var$hasFunction(value)) || indexable && (0, $b01a7196b5650856$export$8b22cf2602fb60ce)(value)) return true;
+        if (scriptable && ((0, $b01a7196b5650856$export$92108d983e8ee699)(value) || $96f6c9dd9eb68c73$var$hasFunction(value)) || indexable && (0, $b01a7196b5650856$export$1fbe638ecf81657e)(value)) return true;
     }
     return false;
 }
-var $96f6c9dd9eb68c73$var$version = "4.5.1";
+var $96f6c9dd9eb68c73$var$version = "4.6.3";
 const $96f6c9dd9eb68c73$var$KNOWN_POSITIONS = [
     'top',
     'bottom',
@@ -11421,19 +11413,19 @@ function $96f6c9dd9eb68c73$var$onAnimationsComplete(context) {
     const chart = context.chart;
     const animationOptions = chart.options.animation;
     chart.notifyPlugins('afterRender');
-    (0, $b01a7196b5650856$export$3722cfe417b6ed86)(animationOptions && animationOptions.onComplete, [
+    (0, $b01a7196b5650856$export$a93c5207d687da10)(animationOptions && animationOptions.onComplete, [
         context
     ], chart);
 }
 function $96f6c9dd9eb68c73$var$onAnimationProgress(context) {
     const chart = context.chart;
     const animationOptions = chart.options.animation;
-    (0, $b01a7196b5650856$export$3722cfe417b6ed86)(animationOptions && animationOptions.onProgress, [
+    (0, $b01a7196b5650856$export$a93c5207d687da10)(animationOptions && animationOptions.onProgress, [
         context
     ], chart);
 }
 function $96f6c9dd9eb68c73$var$getCanvas(item) {
-    if ((0, $b01a7196b5650856$export$3a1a48c8f6ef640e)() && typeof item === 'string') item = document.getElementById(item);
+    if ((0, $b01a7196b5650856$export$ef35774e6d314e91)() && typeof item === 'string') item = document.getElementById(item);
     else if (item && item.length) item = item[0];
     if (item && item.canvas) item = item.canvas;
     return item;
@@ -11460,9 +11452,9 @@ function $96f6c9dd9eb68c73$var$determineLastEvent(e, lastEvent, inChartArea, isC
     return e;
 }
 class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
-    static defaults = (0, $b01a7196b5650856$export$4368d992c4eafac0);
+    static defaults = (0, $b01a7196b5650856$export$f074adc9fbd50943);
     static instances = $96f6c9dd9eb68c73$var$instances;
-    static overrides = (0, $b01a7196b5650856$export$6559d589eb85fbb6);
+    static overrides = (0, $b01a7196b5650856$export$ad4aebacdcaf47f8);
     static registry = $96f6c9dd9eb68c73$export$4bb7493d241fd8a5;
     static version = $96f6c9dd9eb68c73$var$version;
     static getChart = $96f6c9dd9eb68c73$var$getChart;
@@ -11486,7 +11478,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         const canvas = context && context.canvas;
         const height = canvas && canvas.height;
         const width = canvas && canvas.width;
-        this.id = (0, $b01a7196b5650856$export$2219238a014317b0)();
+        this.id = (0, $b01a7196b5650856$export$53c86fa97d611818)();
         this.ctx = context;
         this.canvas = canvas;
         this.width = width;
@@ -11495,11 +11487,13 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         this._aspectRatio = this.aspectRatio;
         this._layers = [];
         this._metasets = [];
+        this._metasetByDataset = new Map();
         this._stacks = undefined;
         this.boxes = [];
         this.currentDevicePixelRatio = undefined;
         this.chartArea = undefined;
         this._active = [];
+        this._activeSetByCode = false;
         this._lastEvent = undefined;
         this._listeners = {};
         this._responsiveListeners = undefined;
@@ -11525,7 +11519,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
     }
     get aspectRatio() {
         const { options: { aspectRatio: aspectRatio, maintainAspectRatio: maintainAspectRatio }, width: width, height: height, _aspectRatio: _aspectRatio } = this;
-        if (!(0, $b01a7196b5650856$export$342063e11d6c3cad)(aspectRatio)) return aspectRatio;
+        if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(aspectRatio)) return aspectRatio;
         if (maintainAspectRatio && _aspectRatio) return _aspectRatio;
         return height ? width / height : null;
     }
@@ -11547,13 +11541,13 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
     _initialize() {
         this.notifyPlugins('beforeInit');
         if (this.options.responsive) this.resize();
-        else (0, $b01a7196b5650856$export$f787f51d84a910ad)(this, this.options.devicePixelRatio);
+        else (0, $b01a7196b5650856$export$c03999cb2f36933f)(this, this.options.devicePixelRatio);
         this.bindEvents();
         this.notifyPlugins('afterInit');
         return this;
     }
     clear() {
-        (0, $b01a7196b5650856$export$c9170ad7d4cd7e57)(this.canvas, this.ctx);
+        (0, $b01a7196b5650856$export$c3950d9923825c02)(this.canvas, this.ctx);
         return this;
     }
     stop() {
@@ -11577,22 +11571,23 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         this.width = newSize.width;
         this.height = newSize.height;
         this._aspectRatio = this.aspectRatio;
-        if (!(0, $b01a7196b5650856$export$f787f51d84a910ad)(this, newRatio, true)) return;
+        if (!(0, $b01a7196b5650856$export$c03999cb2f36933f)(this, newRatio, true)) return;
         this.notifyPlugins('resize', {
             size: newSize
         });
-        (0, $b01a7196b5650856$export$3722cfe417b6ed86)(options.onResize, [
+        (0, $b01a7196b5650856$export$a93c5207d687da10)(options.onResize, [
             this,
             newSize
         ], this);
-        if (this.attached) {
-            if (this._doResize(mode)) this.render();
+        if (this.attached && this.canvas) {
+            if (mode === 'attach' || !this.chartArea) this.update(mode);
+            else if (this._doResize(mode)) this.render();
         }
     }
     ensureScalesHaveIDs() {
         const options = this.options;
         const scalesOptions = options.scales || {};
-        (0, $b01a7196b5650856$export$d66501df72047452)(scalesOptions, (axisOptions, axisID)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(scalesOptions, (axisOptions, axisID)=>{
             axisOptions.id = axisID;
         });
     }
@@ -11616,11 +11611,11 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
                 dtype: isRadial ? 'radialLinear' : isHorizontal ? 'category' : 'linear'
             };
         }));
-        (0, $b01a7196b5650856$export$d66501df72047452)(items, (item)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(items, (item)=>{
             const scaleOptions = item.options;
             const id = scaleOptions.id;
             const axis = $96f6c9dd9eb68c73$var$determineAxis(id, scaleOptions);
-            const scaleType = (0, $b01a7196b5650856$export$90a7f3efeed30595)(scaleOptions.type, item.dtype);
+            const scaleType = (0, $b01a7196b5650856$export$c18d01048907ea92)(scaleOptions.type, item.dtype);
             if (scaleOptions.position === undefined || $96f6c9dd9eb68c73$var$positionIsHorizontal(scaleOptions.position, axis) !== $96f6c9dd9eb68c73$var$positionIsHorizontal(item.dposition)) scaleOptions.position = item.dposition;
             updated[id] = true;
             let scale = null;
@@ -11637,10 +11632,10 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
             }
             scale.init(scaleOptions, options);
         });
-        (0, $b01a7196b5650856$export$d66501df72047452)(updated, (hasUpdated, id)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(updated, (hasUpdated, id)=>{
             if (!hasUpdated) delete scales[id];
         });
-        (0, $b01a7196b5650856$export$d66501df72047452)(scales, (scale)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(scales, (scale)=>{
             $96f6c9dd9eb68c73$export$1ecca0613f5e56d2.configure(this, scale, scale.options);
             $96f6c9dd9eb68c73$export$1ecca0613f5e56d2.addBox(this, scale);
         });
@@ -11659,8 +11654,9 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
     _removeUnreferencedMetasets() {
         const { _metasets: metasets, data: { datasets: datasets } } = this;
         if (metasets.length > datasets.length) delete this._stacks;
+        const referenced = new Set(datasets);
         metasets.forEach((meta, index)=>{
-            if (datasets.filter((x)=>x === meta._dataset).length === 0) this._destroyDatasetMeta(index);
+            if (!referenced.has(meta._dataset)) this._destroyDatasetMeta(index);
         });
     }
     buildOrUpdateControllers() {
@@ -11673,7 +11669,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
             let meta = this.getDatasetMeta(i);
             const type = dataset.type || this.config.type;
             if (meta.type && meta.type !== type) {
-                this._destroyDatasetMeta(i);
+                this._destroyDatasetMeta(this._metasets.indexOf(meta));
                 meta = this.getDatasetMeta(i);
             }
             meta.type = type;
@@ -11687,7 +11683,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
                 meta.controller.linkScales();
             } else {
                 const ControllerClass = $96f6c9dd9eb68c73$export$4bb7493d241fd8a5.getController(type);
-                const { datasetElementType: datasetElementType, dataElementType: dataElementType } = (0, $b01a7196b5650856$export$4368d992c4eafac0).datasets[type];
+                const { datasetElementType: datasetElementType, dataElementType: dataElementType } = (0, $b01a7196b5650856$export$f074adc9fbd50943).datasets[type];
                 Object.assign(ControllerClass, {
                     dataElementType: $96f6c9dd9eb68c73$export$4bb7493d241fd8a5.getElement(dataElementType),
                     datasetElementType: datasetElementType && $96f6c9dd9eb68c73$export$4bb7493d241fd8a5.getElement(datasetElementType)
@@ -11700,7 +11696,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         return newControllers;
     }
     _resetElements() {
-        (0, $b01a7196b5650856$export$d66501df72047452)(this.data.datasets, (dataset, datasetIndex)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(this.data.datasets, (dataset, datasetIndex)=>{
             this.getDatasetMeta(datasetIndex).controller.reset();
         }, this);
     }
@@ -11732,21 +11728,56 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         }
         minPadding = this._minPadding = options.layout.autoPadding ? minPadding : 0;
         this._updateLayout(minPadding);
-        if (!animsDisabled) (0, $b01a7196b5650856$export$d66501df72047452)(newControllers, (controller)=>{
+        if (!animsDisabled) (0, $b01a7196b5650856$export$f38c853ae54ed474)(newControllers, (controller)=>{
             controller.reset();
         });
+        this._deactivateHidden();
         this._updateDatasets(mode);
         this.notifyPlugins('afterUpdate', {
             mode: mode
         });
         this._layers.sort($96f6c9dd9eb68c73$var$compare2Level('z', '_idx'));
+        this._replayActive();
+        this.render();
+    }
+    _deactivateHidden() {
+        const lastActive = this._active;
+        if (!lastActive.length) return;
+        const isShown = this._activeFilter();
+        const active = [];
+        const dropped = new Set();
+        let datasetIndex, controller;
+        for (const item of lastActive){
+            if (isShown(item)) {
+                active.push(item);
+                continue;
+            }
+            if (item.datasetIndex !== datasetIndex) {
+                datasetIndex = item.datasetIndex;
+                dropped.add(datasetIndex);
+                controller = this.data.datasets[datasetIndex] && this.getDatasetMeta(datasetIndex).controller;
+            }
+            if (controller) controller._clearHoverStyle(item.element, item.index);
+            else item.element.active = false;
+        }
+        if (active.length === lastActive.length) return;
+        this._active = active;
+        if (this.options.hover.mode === 'dataset') this._deactivateDatasetElements(dropped, active);
+    }
+    _deactivateDatasetElements(dropped, active) {
+        for (const { datasetIndex: datasetIndex } of active)dropped.delete(datasetIndex);
+        for (const datasetIndex of dropped){
+            const meta = this.data.datasets[datasetIndex] && this.getDatasetMeta(datasetIndex);
+            if (meta && meta.dataset) meta.dataset.active = false;
+        }
+    }
+    _replayActive() {
         const { _active: _active, _lastEvent: _lastEvent } = this;
         if (_lastEvent) this._eventHandler(_lastEvent, true);
         else if (_active.length) this._updateHoverStyles(_active, _active, true);
-        this.render();
     }
     _updateScales() {
-        (0, $b01a7196b5650856$export$d66501df72047452)(this.scales, (scale)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(this.scales, (scale)=>{
             $96f6c9dd9eb68c73$export$1ecca0613f5e56d2.removeBox(this, scale);
         });
         this.ensureScalesHaveIDs();
@@ -11756,7 +11787,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         const options = this.options;
         const existingEvents = new Set(Object.keys(this._listeners));
         const newEvents = new Set(options.events);
-        if (!(0, $b01a7196b5650856$export$ee7c8ad385a60b7b)(existingEvents, newEvents) || !!this._responsiveListeners !== options.responsive) {
+        if (!(0, $b01a7196b5650856$export$2ed0fc6709e59212)(existingEvents, newEvents) || !!this._responsiveListeners !== options.responsive) {
             this.unbindEvents();
             this.bindEvents();
         }
@@ -11777,7 +11808,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         const makeSet = (idx)=>new Set(_dataChanges.filter((c)=>c[0] === idx).map((c, i)=>i + ',' + c.splice(1).join(',')));
         const changeSet = makeSet(0);
         for(let i = 1; i < datasetCount; i++){
-            if (!(0, $b01a7196b5650856$export$ee7c8ad385a60b7b)(changeSet, makeSet(i))) return;
+            if (!(0, $b01a7196b5650856$export$2ed0fc6709e59212)(changeSet, makeSet(i))) return;
         }
         return Array.from(changeSet).map((c)=>c.split(',')).map((a)=>({
                 method: a[1],
@@ -11793,7 +11824,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         const area = this.chartArea;
         const noArea = area.width <= 0 || area.height <= 0;
         this._layers = [];
-        (0, $b01a7196b5650856$export$d66501df72047452)(this.boxes, (box)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(this.boxes, (box)=>{
             if (noArea && box.position === 'chartArea') return;
             if (box.configure) box.configure();
             this._layers.push(...box._layers());
@@ -11809,7 +11840,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
             cancelable: true
         }) === false) return;
         for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i)this.getDatasetMeta(i).controller.configure();
-        for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i)this._updateDataset(i, (0, $b01a7196b5650856$export$a93c5207d687da10)(mode) ? mode({
+        for(let i = 0, ilen = this.data.datasets.length; i < ilen; ++i)this._updateDataset(i, (0, $b01a7196b5650856$export$92108d983e8ee699)(mode) ? mode({
             datasetIndex: i
         }) : mode);
         this.notifyPlugins('afterDatasetsUpdate', {
@@ -11888,11 +11919,11 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
             index: meta.index,
             cancelable: true
         };
-        const clip = (0, $b01a7196b5650856$export$995eb9fca571757)(this, meta);
+        const clip = (0, $b01a7196b5650856$export$7a38258bbe170828)(this, meta);
         if (this.notifyPlugins('beforeDatasetDraw', args) === false) return;
-        if (clip) (0, $b01a7196b5650856$export$8743009a87fcb00f)(ctx, clip);
+        if (clip) (0, $b01a7196b5650856$export$a9c996f45e5784d0)(ctx, clip);
         meta.controller.draw();
-        if (clip) (0, $b01a7196b5650856$export$3d8c2f653ac9d0b9)(ctx);
+        if (clip) (0, $b01a7196b5650856$export$39c1cc7c062529d4)(ctx);
         args.cancelable = false;
         this.notifyPlugins('afterDatasetDraw', args);
     }
@@ -11906,8 +11937,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
     }
     getDatasetMeta(datasetIndex) {
         const dataset = this.data.datasets[datasetIndex];
-        const metasets = this._metasets;
-        let meta = metasets.filter((x)=>x && x._dataset === dataset).pop();
+        let meta = this._metasetByDataset.get(dataset);
         if (!meta) {
             meta = {
                 type: null,
@@ -11923,12 +11953,13 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
                 _parsed: [],
                 _sorted: false
             };
-            metasets.push(meta);
+            this._metasets.push(meta);
+            this._metasetByDataset.set(dataset, meta);
         }
         return meta;
     }
     getContext() {
-        return this.$context || (this.$context = (0, $b01a7196b5650856$export$35e795649ee09318)(null, {
+        return this.$context || (this.$context = (0, $b01a7196b5650856$export$2219238a014317b0)(null, {
             chart: this,
             type: 'chart'
         }));
@@ -11956,7 +11987,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         const mode = visible ? 'show' : 'hide';
         const meta = this.getDatasetMeta(datasetIndex);
         const anims = meta.controller._resolveAnimations(undefined, mode);
-        if ((0, $b01a7196b5650856$export$dda1d9f60106f0e9)(dataIndex)) {
+        if ((0, $b01a7196b5650856$export$f787f51d84a910ad)(dataIndex)) {
             meta.data[dataIndex].hidden = !visible;
             this.update();
         } else {
@@ -11975,7 +12006,10 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
     }
     _destroyDatasetMeta(datasetIndex) {
         const meta = this._metasets[datasetIndex];
-        if (meta && meta.controller) meta.controller._destroy();
+        if (meta) {
+            if (meta.controller) meta.controller._destroy();
+            this._metasetByDataset.delete(meta._dataset);
+        }
         delete this._metasets[datasetIndex];
     }
     _stop() {
@@ -11988,10 +12022,11 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         this.notifyPlugins('beforeDestroy');
         const { canvas: canvas, ctx: ctx } = this;
         this._stop();
+        this._doResize.cancel();
         this.config.clearCache();
         if (canvas) {
             this.unbindEvents();
-            (0, $b01a7196b5650856$export$c9170ad7d4cd7e57)(canvas, ctx);
+            (0, $b01a7196b5650856$export$c3950d9923825c02)(canvas, ctx);
             this.platform.releaseContext(ctx);
             this.canvas = null;
             this.ctx = null;
@@ -12019,7 +12054,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
             e.offsetY = y;
             this._eventHandler(e);
         };
-        (0, $b01a7196b5650856$export$d66501df72047452)(this.options.events, (type)=>_add(type, listener));
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(this.options.events, (type)=>_add(type, listener));
     }
     bindResponsiveEvents() {
         if (!this._responsiveListeners) this._responsiveListeners = {};
@@ -12057,11 +12092,11 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         else detached();
     }
     unbindEvents() {
-        (0, $b01a7196b5650856$export$d66501df72047452)(this._listeners, (listener, type)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(this._listeners, (listener, type)=>{
             this.platform.removeEventListener(this, type, listener);
         });
         this._listeners = {};
-        (0, $b01a7196b5650856$export$d66501df72047452)(this._responsiveListeners, (listener, type)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(this._responsiveListeners, (listener, type)=>{
             this.platform.removeEventListener(this, type, listener);
         });
         this._responsiveListeners = undefined;
@@ -12084,7 +12119,7 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
     }
     setActiveElements(activeElements) {
         const lastActive = this._active || [];
-        const active = activeElements.map(({ datasetIndex: datasetIndex, index: index })=>{
+        const active = this._filterActive(activeElements.map(({ datasetIndex: datasetIndex, index: index })=>{
             const meta = this.getDatasetMeta(datasetIndex);
             if (!meta) throw new Error('No dataset found at index ' + datasetIndex);
             return {
@@ -12092,8 +12127,9 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
                 element: meta.data[index],
                 index: index
             };
-        });
-        const changed = !(0, $b01a7196b5650856$export$f38c853ae54ed474)(active, lastActive);
+        }).filter(({ element: element })=>element));
+        this._activeSetByCode = true;
+        const changed = !(0, $b01a7196b5650856$export$2408f22a0fab9ae5)(active, lastActive);
         if (changed) {
             this._active = active;
             this._lastEvent = null;
@@ -12114,6 +12150,19 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
         if (deactivated.length) this.updateHoverStyle(deactivated, hoverOptions.mode, false);
         if (activated.length && hoverOptions.mode) this.updateHoverStyle(activated, hoverOptions.mode, true);
     }
+    _activeFilter() {
+        let datasetIndex, controller;
+        return (item)=>{
+            if (item.datasetIndex !== datasetIndex) {
+                datasetIndex = item.datasetIndex;
+                controller = this.isDatasetVisible(datasetIndex) && this.getDatasetMeta(datasetIndex).controller;
+            }
+            return !!controller && !!controller._cachedMeta.data[item.index] && controller._isDataVisible(item.index);
+        };
+    }
+    _filterActive(items) {
+        return items.length ? items.filter(this._activeFilter()) : items;
+    }
     _eventHandler(e, replay) {
         const args = {
             event: e,
@@ -12132,51 +12181,55 @@ class $96f6c9dd9eb68c73$export$acaa6426d77a227e {
     _handleEvent(e, replay, inChartArea) {
         const { _active: lastActive = [], options: options } = this;
         const useFinalPosition = replay;
-        const active = this._getActiveElements(e, lastActive, inChartArea, useFinalPosition);
-        const isClick = (0, $b01a7196b5650856$export$3b513254972cfc9c)(e);
+        let active = this._filterActive(this._getActiveElements(e, lastActive, inChartArea, useFinalPosition));
+        let previous = lastActive;
+        const isClick = (0, $b01a7196b5650856$export$ebd11618f299a286)(e, options.events);
         const lastEvent = $96f6c9dd9eb68c73$var$determineLastEvent(e, this._lastEvent, inChartArea, isClick);
         if (inChartArea) {
             this._lastEvent = null;
-            (0, $b01a7196b5650856$export$3722cfe417b6ed86)(options.onHover, [
+            (0, $b01a7196b5650856$export$a93c5207d687da10)(options.onHover, [
                 e,
                 active,
                 this
             ], this);
-            if (isClick) (0, $b01a7196b5650856$export$3722cfe417b6ed86)(options.onClick, [
+            if (isClick) (0, $b01a7196b5650856$export$a93c5207d687da10)(options.onClick, [
                 e,
                 active,
                 this
             ], this);
+            active = this._filterActive(active);
+            previous = this._active;
         }
-        const changed = !(0, $b01a7196b5650856$export$f38c853ae54ed474)(active, lastActive);
+        const changed = !(0, $b01a7196b5650856$export$2408f22a0fab9ae5)(active, previous);
         if (changed || replay) {
             this._active = active;
-            this._updateHoverStyles(active, lastActive, replay);
+            this._updateHoverStyles(active, previous, replay);
         }
+        if ((0, $b01a7196b5650856$export$3a6d5c9ae78a2c08)(inChartArea, replay, changed)) this._activeSetByCode = false;
         this._lastEvent = lastEvent;
         return changed;
     }
     _getActiveElements(e, lastActive, inChartArea, useFinalPosition) {
         if (e.type === 'mouseout') return [];
-        if (!inChartArea) return lastActive;
+        if (!inChartArea) return this._activeSetByCode ? lastActive : [];
         const hoverOptions = this.options.hover;
         return this.getElementsAtEventForMode(e, hoverOptions.mode, hoverOptions, useFinalPosition);
     }
 }
 function $96f6c9dd9eb68c73$var$invalidatePlugins() {
-    return (0, $b01a7196b5650856$export$d66501df72047452)($96f6c9dd9eb68c73$export$acaa6426d77a227e.instances, (chart)=>chart._plugins.invalidate());
+    return (0, $b01a7196b5650856$export$f38c853ae54ed474)($96f6c9dd9eb68c73$export$acaa6426d77a227e.instances, (chart)=>chart._plugins.invalidate());
 }
 function $96f6c9dd9eb68c73$var$clipSelf(ctx, element, endAngle) {
     const { startAngle: startAngle, x: x, y: y, outerRadius: outerRadius, innerRadius: innerRadius, options: options } = element;
     const { borderWidth: borderWidth, borderJoinStyle: borderJoinStyle } = options;
-    const outerAngleClip = Math.min(borderWidth / outerRadius, (0, $b01a7196b5650856$export$ab83b03e4111b1d0)(startAngle - endAngle));
+    const outerAngleClip = Math.min(borderWidth / outerRadius, (0, $b01a7196b5650856$export$a07804094c3ecf2d)(startAngle - endAngle));
     ctx.beginPath();
     ctx.arc(x, y, outerRadius - borderWidth / 2, startAngle + outerAngleClip / 2, endAngle - outerAngleClip / 2);
     if (innerRadius > 0) {
-        const innerAngleClip = Math.min(borderWidth / innerRadius, (0, $b01a7196b5650856$export$ab83b03e4111b1d0)(startAngle - endAngle));
+        const innerAngleClip = Math.min(borderWidth / innerRadius, (0, $b01a7196b5650856$export$a07804094c3ecf2d)(startAngle - endAngle));
         ctx.arc(x, y, innerRadius + borderWidth / 2, endAngle - innerAngleClip / 2, startAngle + innerAngleClip / 2, true);
     } else {
-        const clipWidth = Math.min(borderWidth / 2, outerRadius * (0, $b01a7196b5650856$export$ab83b03e4111b1d0)(startAngle - endAngle));
+        const clipWidth = Math.min(borderWidth / 2, outerRadius * (0, $b01a7196b5650856$export$a07804094c3ecf2d)(startAngle - endAngle));
         if (borderJoinStyle === 'round') ctx.arc(x, y, clipWidth, endAngle - (0, $b01a7196b5650856$export$56c0d5a1e737357d) / 2, startAngle + (0, $b01a7196b5650856$export$56c0d5a1e737357d) / 2, true);
         else if (borderJoinStyle === 'bevel') {
             const r = 2 * clipWidth * clipWidth;
@@ -12196,8 +12249,6 @@ function $96f6c9dd9eb68c73$var$clipSelf(ctx, element, endAngle) {
 function $96f6c9dd9eb68c73$var$clipArc(ctx, element, endAngle) {
     const { startAngle: startAngle, pixelMargin: pixelMargin, x: x, y: y, outerRadius: outerRadius, innerRadius: innerRadius } = element;
     let angleMargin = pixelMargin / outerRadius;
-    // Draw an inner border by clipping the arc and drawing a double-width border
-    // Enlarge the clipping arc by 0.33 pixels to eliminate glitches between borders
     ctx.beginPath();
     ctx.arc(x, y, outerRadius, startAngle - angleMargin, endAngle + angleMargin);
     if (innerRadius > pixelMargin) {
@@ -12208,122 +12259,130 @@ function $96f6c9dd9eb68c73$var$clipArc(ctx, element, endAngle) {
     ctx.clip();
 }
 function $96f6c9dd9eb68c73$var$toRadiusCorners(value) {
-    return (0, $b01a7196b5650856$export$1a82df3d29112e01)(value, [
+    return (0, $b01a7196b5650856$export$e7c866399fa523f5)(value, [
         'outerStart',
         'outerEnd',
         'innerStart',
         'innerEnd'
     ]);
 }
-/**
- * Parse border radius from the provided options
- */ function $96f6c9dd9eb68c73$var$parseBorderRadius$1(arc, innerRadius, outerRadius, angleDelta) {
+function $96f6c9dd9eb68c73$var$parseBorderRadius$1(arc, innerRadius, outerRadius, angleDelta) {
     const o = $96f6c9dd9eb68c73$var$toRadiusCorners(arc.options.borderRadius);
     const halfThickness = (outerRadius - innerRadius) / 2;
     const innerLimit = Math.min(halfThickness, angleDelta * innerRadius / 2);
-    // Outer limits are complicated. We want to compute the available angular distance at
-    // a radius of outerRadius - borderRadius because for small angular distances, this term limits.
-    // We compute at r = outerRadius - borderRadius because this circle defines the center of the border corners.
-    //
-    // If the borderRadius is large, that value can become negative.
-    // This causes the outer borders to lose their radius entirely, which is rather unexpected. To solve that, if borderRadius > outerRadius
-    // we know that the thickness term will dominate and compute the limits at that point
     const computeOuterLimit = (val)=>{
         const outerArcLimit = (outerRadius - Math.min(halfThickness, val)) * angleDelta / 2;
-        return (0, $b01a7196b5650856$export$25ce5a424b770e84)(val, 0, Math.min(halfThickness, outerArcLimit));
+        return (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(val, 0, Math.min(halfThickness, outerArcLimit));
     };
     return {
         outerStart: computeOuterLimit(o.outerStart),
         outerEnd: computeOuterLimit(o.outerEnd),
-        innerStart: (0, $b01a7196b5650856$export$25ce5a424b770e84)(o.innerStart, 0, innerLimit),
-        innerEnd: (0, $b01a7196b5650856$export$25ce5a424b770e84)(o.innerEnd, 0, innerLimit)
+        innerStart: (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(o.innerStart, 0, innerLimit),
+        innerEnd: (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(o.innerEnd, 0, innerLimit)
     };
 }
-/**
- * Convert (r, 𝜃) to (x, y)
- */ function $96f6c9dd9eb68c73$var$rThetaToXY(r, theta, x, y) {
+function $96f6c9dd9eb68c73$var$rThetaToXY(r, theta, x, y) {
     return {
         x: x + r * Math.cos(theta),
         y: y + r * Math.sin(theta)
     };
 }
-/**
- * Path the arc, respecting border radius by separating into left and right halves.
- *
- *   Start      End
- *
- *    1--->a--->2    Outer
- *   /           \
- *   8           3
- *   |           |
- *   |           |
- *   7           4
- *   \           /
- *    6<---b<---5    Inner
- */ function $96f6c9dd9eb68c73$var$pathArc(ctx, element, offset, spacing, end, circular) {
+function $96f6c9dd9eb68c73$var$pathFullCircle(ctx, element, offset, spacing) {
     const { x: x, y: y, startAngle: start, pixelMargin: pixelMargin, innerRadius: innerR } = element;
     const outerRadius = Math.max(element.outerRadius + spacing + offset - pixelMargin, 0);
     const innerRadius = innerR > 0 ? innerR + spacing + offset + pixelMargin : 0;
-    let spacingOffset = 0;
+    ctx.beginPath();
+    ctx.arc(x, y, outerRadius, start, start + (0, $b01a7196b5650856$export$971d5caa766a69d7));
+    if (innerRadius > 0) {
+        ctx.moveTo(x + Math.cos(start) * innerRadius, y + Math.sin(start) * innerRadius);
+        ctx.arc(x, y, innerRadius, start + (0, $b01a7196b5650856$export$971d5caa766a69d7), start, true);
+    }
+    ctx.closePath();
+}
+function $96f6c9dd9eb68c73$var$pathArc(ctx, element, offset, spacing, end, circular) {
+    const { x: x, y: y, startAngle: start, pixelMargin: pixelMargin, innerRadius: innerR } = element;
+    const { spacingMode: spacingMode = 'angular' } = element.options;
     const alpha = end - start;
+    if (circular && element.options.selfJoin && Math.abs(alpha) >= (0, $b01a7196b5650856$export$971d5caa766a69d7) - 1e-4) {
+        $96f6c9dd9eb68c73$var$pathFullCircle(ctx, element, offset, spacing);
+        return;
+    }
+    const outerRadius = Math.max(element.outerRadius + spacing + offset - pixelMargin, 0);
+    let innerRadius = innerR > 0 ? innerR + spacing + offset + pixelMargin : 0;
+    let outerSpacingOffset = 0;
+    let innerSpacingOffset = 0;
+    const beta = outerRadius > 0 ? Math.max(0.001, alpha * outerRadius - offset / (0, $b01a7196b5650856$export$56c0d5a1e737357d)) / outerRadius : 0.001;
+    const angleOffset = (alpha - beta) / 2;
     if (spacing) {
-        // When spacing is present, it is the same for all items
-        // So we adjust the start and end angle of the arc such that
-        // the distance is the same as it would be without the spacing
         const noSpacingInnerRadius = innerR > 0 ? innerR - spacing : 0;
         const noSpacingOuterRadius = outerRadius > 0 ? outerRadius - spacing : 0;
-        const avNogSpacingRadius = (noSpacingInnerRadius + noSpacingOuterRadius) / 2;
-        const adjustedAngle = avNogSpacingRadius !== 0 ? alpha * avNogSpacingRadius / (avNogSpacingRadius + spacing) : alpha;
-        spacingOffset = (alpha - adjustedAngle) / 2;
+        const avgNoSpacingRadius = (noSpacingInnerRadius + noSpacingOuterRadius) / 2;
+        const proportionalOffset = (()=>{
+            const adjustedAngle = avgNoSpacingRadius !== 0 ? alpha * avgNoSpacingRadius / (avgNoSpacingRadius + spacing) : alpha;
+            return (alpha - adjustedAngle) / 2;
+        })();
+        const angularOffset = avgNoSpacingRadius > 0 ? Math.asin(Math.min(1, spacing / avgNoSpacingRadius)) : 0;
+        const maxOffset = Math.max(0, beta / 2 - 0.001);
+        const maxOffsetSin = Math.sin(maxOffset);
+        if (spacingMode === 'parallel') {
+            if (innerRadius === 0 && maxOffsetSin > 0) {
+                const minInnerRadius = spacing / maxOffsetSin;
+                const maxInnerRadius = Math.max(0, outerRadius - 0.001);
+                innerRadius = Math.min(minInnerRadius, maxInnerRadius);
+            }
+            const maxParallelSpacing = Math.min(outerRadius > 0 ? outerRadius * maxOffsetSin : Number.POSITIVE_INFINITY, innerRadius > 0 ? innerRadius * maxOffsetSin : Number.POSITIVE_INFINITY);
+            const parallelSpacing = Math.min(spacing, maxParallelSpacing);
+            outerSpacingOffset = outerRadius > 0 ? Math.asin(Math.min(1, parallelSpacing / outerRadius)) : Math.min(maxOffset, angularOffset);
+            innerSpacingOffset = innerRadius > 0 ? Math.asin(Math.min(1, parallelSpacing / innerRadius)) : outerSpacingOffset;
+        } else if (spacingMode === 'proportional') {
+            outerSpacingOffset = Math.min(maxOffset, proportionalOffset);
+            innerSpacingOffset = Math.min(maxOffset, proportionalOffset);
+        } else {
+            outerSpacingOffset = Math.min(maxOffset, angularOffset);
+            innerSpacingOffset = Math.min(maxOffset, angularOffset);
+        }
     }
-    const beta = Math.max(0.001, alpha * outerRadius - offset / (0, $b01a7196b5650856$export$56c0d5a1e737357d)) / outerRadius;
-    const angleOffset = (alpha - beta) / 2;
-    const startAngle = start + angleOffset + spacingOffset;
-    const endAngle = end - angleOffset - spacingOffset;
-    const { outerStart: outerStart, outerEnd: outerEnd, innerStart: innerStart, innerEnd: innerEnd } = $96f6c9dd9eb68c73$var$parseBorderRadius$1(element, innerRadius, outerRadius, endAngle - startAngle);
+    const outerStartAngle = start + angleOffset + outerSpacingOffset;
+    const outerEndAngle = end - angleOffset - outerSpacingOffset;
+    const innerStartAngle = start + angleOffset + innerSpacingOffset;
+    const innerEndAngle = end - angleOffset - innerSpacingOffset;
+    const angleDelta = Math.min(outerEndAngle - outerStartAngle, innerEndAngle - innerStartAngle);
+    const { outerStart: outerStart, outerEnd: outerEnd, innerStart: innerStart, innerEnd: innerEnd } = $96f6c9dd9eb68c73$var$parseBorderRadius$1(element, innerRadius, outerRadius, angleDelta);
     const outerStartAdjustedRadius = outerRadius - outerStart;
     const outerEndAdjustedRadius = outerRadius - outerEnd;
-    const outerStartAdjustedAngle = startAngle + outerStart / outerStartAdjustedRadius;
-    const outerEndAdjustedAngle = endAngle - outerEnd / outerEndAdjustedRadius;
+    const outerStartAdjustedAngle = outerStartAngle + outerStart / outerStartAdjustedRadius;
+    const outerEndAdjustedAngle = outerEndAngle - outerEnd / outerEndAdjustedRadius;
     const innerStartAdjustedRadius = innerRadius + innerStart;
     const innerEndAdjustedRadius = innerRadius + innerEnd;
-    const innerStartAdjustedAngle = startAngle + innerStart / innerStartAdjustedRadius;
-    const innerEndAdjustedAngle = endAngle - innerEnd / innerEndAdjustedRadius;
+    const innerStartAdjustedAngle = innerStartAngle + innerStart / innerStartAdjustedRadius;
+    const innerEndAdjustedAngle = innerEndAngle - innerEnd / innerEndAdjustedRadius;
     ctx.beginPath();
     if (circular) {
-        // The first arc segments from point 1 to point a to point 2
         const outerMidAdjustedAngle = (outerStartAdjustedAngle + outerEndAdjustedAngle) / 2;
         ctx.arc(x, y, outerRadius, outerStartAdjustedAngle, outerMidAdjustedAngle);
         ctx.arc(x, y, outerRadius, outerMidAdjustedAngle, outerEndAdjustedAngle);
-        // The corner segment from point 2 to point 3
         if (outerEnd > 0) {
             const pCenter = $96f6c9dd9eb68c73$var$rThetaToXY(outerEndAdjustedRadius, outerEndAdjustedAngle, x, y);
-            ctx.arc(pCenter.x, pCenter.y, outerEnd, outerEndAdjustedAngle, endAngle + (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd));
+            ctx.arc(pCenter.x, pCenter.y, outerEnd, outerEndAdjustedAngle, outerEndAngle + (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd));
         }
-        // The line from point 3 to point 4
-        const p4 = $96f6c9dd9eb68c73$var$rThetaToXY(innerEndAdjustedRadius, endAngle, x, y);
+        const p4 = $96f6c9dd9eb68c73$var$rThetaToXY(innerEndAdjustedRadius, innerEndAngle, x, y);
         ctx.lineTo(p4.x, p4.y);
-        // The corner segment from point 4 to point 5
         if (innerEnd > 0) {
             const pCenter = $96f6c9dd9eb68c73$var$rThetaToXY(innerEndAdjustedRadius, innerEndAdjustedAngle, x, y);
-            ctx.arc(pCenter.x, pCenter.y, innerEnd, endAngle + (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd), innerEndAdjustedAngle + Math.PI);
+            ctx.arc(pCenter.x, pCenter.y, innerEnd, innerEndAngle + (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd), innerEndAdjustedAngle + Math.PI);
         }
-        // The inner arc from point 5 to point b to point 6
-        const innerMidAdjustedAngle = (endAngle - innerEnd / innerRadius + (startAngle + innerStart / innerRadius)) / 2;
-        ctx.arc(x, y, innerRadius, endAngle - innerEnd / innerRadius, innerMidAdjustedAngle, true);
-        ctx.arc(x, y, innerRadius, innerMidAdjustedAngle, startAngle + innerStart / innerRadius, true);
-        // The corner segment from point 6 to point 7
+        const innerMidAdjustedAngle = (innerEndAngle - innerEnd / innerRadius + (innerStartAngle + innerStart / innerRadius)) / 2;
+        ctx.arc(x, y, innerRadius, innerEndAngle - innerEnd / innerRadius, innerMidAdjustedAngle, true);
+        ctx.arc(x, y, innerRadius, innerMidAdjustedAngle, innerStartAngle + innerStart / innerRadius, true);
         if (innerStart > 0) {
             const pCenter = $96f6c9dd9eb68c73$var$rThetaToXY(innerStartAdjustedRadius, innerStartAdjustedAngle, x, y);
-            ctx.arc(pCenter.x, pCenter.y, innerStart, innerStartAdjustedAngle + Math.PI, startAngle - (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd));
+            ctx.arc(pCenter.x, pCenter.y, innerStart, innerStartAdjustedAngle + Math.PI, innerStartAngle - (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd));
         }
-        // The line from point 7 to point 8
-        const p8 = $96f6c9dd9eb68c73$var$rThetaToXY(outerStartAdjustedRadius, startAngle, x, y);
+        const p8 = $96f6c9dd9eb68c73$var$rThetaToXY(outerStartAdjustedRadius, outerStartAngle, x, y);
         ctx.lineTo(p8.x, p8.y);
-        // The corner segment from point 8 to point 1
         if (outerStart > 0) {
             const pCenter = $96f6c9dd9eb68c73$var$rThetaToXY(outerStartAdjustedRadius, outerStartAdjustedAngle, x, y);
-            ctx.arc(pCenter.x, pCenter.y, outerStart, startAngle - (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd), outerStartAdjustedAngle);
+            ctx.arc(pCenter.x, pCenter.y, outerStart, outerStartAngle - (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd), outerStartAdjustedAngle);
         }
     } else {
         ctx.moveTo(x, y);
@@ -12363,13 +12422,15 @@ function $96f6c9dd9eb68c73$var$drawBorder(ctx, element, offset, spacing, circula
         ctx.lineJoin = borderJoinStyle || 'bevel';
     }
     let endAngle = element.endAngle;
+    const isFullCircle = Math.abs(endAngle - startAngle) >= (0, $b01a7196b5650856$export$971d5caa766a69d7) - 1e-4;
     if (fullCircles) {
         $96f6c9dd9eb68c73$var$pathArc(ctx, element, offset, spacing, endAngle, circular);
         for(let i = 0; i < fullCircles; ++i)ctx.stroke();
         if (!isNaN(circumference)) endAngle = startAngle + (circumference % (0, $b01a7196b5650856$export$971d5caa766a69d7) || (0, $b01a7196b5650856$export$971d5caa766a69d7));
     }
     if (inner) $96f6c9dd9eb68c73$var$clipArc(ctx, element, endAngle);
-    if (options.selfJoin && endAngle - startAngle >= (0, $b01a7196b5650856$export$56c0d5a1e737357d) && borderRadius === 0 && borderJoinStyle !== 'miter') $96f6c9dd9eb68c73$var$clipSelf(ctx, element, endAngle);
+    const skipSelfClip = isFullCircle && element.innerRadius > 0;
+    if (!skipSelfClip && options.selfJoin && endAngle - startAngle >= (0, $b01a7196b5650856$export$56c0d5a1e737357d) && borderRadius === 0 && borderJoinStyle !== 'miter') $96f6c9dd9eb68c73$var$clipSelf(ctx, element, endAngle);
     if (!fullCircles) {
         $96f6c9dd9eb68c73$var$pathArc(ctx, element, offset, spacing, endAngle, circular);
         ctx.stroke();
@@ -12387,6 +12448,7 @@ class $96f6c9dd9eb68c73$export$d48203c759d6a1fc extends $96f6c9dd9eb68c73$export
         borderWidth: 2,
         offset: 0,
         spacing: 0,
+        spacingMode: 'angular',
         angle: undefined,
         circular: true,
         selfJoin: false
@@ -12396,7 +12458,7 @@ class $96f6c9dd9eb68c73$export$d48203c759d6a1fc extends $96f6c9dd9eb68c73$export
     };
     static descriptors = {
         _scriptable: true,
-        _indexable: (name)=>name !== 'borderDash'
+        _indexable: (name)=>!name.startsWith('borderDash')
     };
     circumference;
     endAngle;
@@ -12405,6 +12467,7 @@ class $96f6c9dd9eb68c73$export$d48203c759d6a1fc extends $96f6c9dd9eb68c73$export
     outerRadius;
     pixelMargin;
     startAngle;
+    circular;
     constructor(cfg){
         super();
         this.options = undefined;
@@ -12415,6 +12478,7 @@ class $96f6c9dd9eb68c73$export$d48203c759d6a1fc extends $96f6c9dd9eb68c73$export
         this.outerRadius = undefined;
         this.pixelMargin = 0;
         this.fullCircles = 0;
+        this.circular = false;
         if (cfg) Object.assign(this, cfg);
     }
     inRange(chartX, chartY, useFinalPosition) {
@@ -12422,7 +12486,7 @@ class $96f6c9dd9eb68c73$export$d48203c759d6a1fc extends $96f6c9dd9eb68c73$export
             'x',
             'y'
         ], useFinalPosition);
-        const { angle: angle, distance: distance } = (0, $b01a7196b5650856$export$96f57966bedc81b4)(point, {
+        const { angle: angle, distance: distance } = (0, $b01a7196b5650856$export$306ddfe3a8403e2)(point, {
             x: chartX,
             y: chartY
         });
@@ -12434,10 +12498,10 @@ class $96f6c9dd9eb68c73$export$d48203c759d6a1fc extends $96f6c9dd9eb68c73$export
             'circumference'
         ], useFinalPosition);
         const rAdjust = (this.options.spacing + this.options.borderWidth) / 2;
-        const _circumference = (0, $b01a7196b5650856$export$90a7f3efeed30595)(circumference, endAngle - startAngle);
-        const nonZeroBetween = (0, $b01a7196b5650856$export$ffb5f4729a158638)(angle, startAngle, endAngle) && startAngle !== endAngle;
+        const _circumference = (0, $b01a7196b5650856$export$c18d01048907ea92)(circumference, endAngle - startAngle);
+        const nonZeroBetween = (0, $b01a7196b5650856$export$f1e1789686576879)(angle, startAngle, endAngle) && startAngle !== endAngle;
         const betweenAngles = _circumference >= (0, $b01a7196b5650856$export$971d5caa766a69d7) || nonZeroBetween;
-        const withinRadius = (0, $b01a7196b5650856$export$21579262ef46735b)(distance, innerRadius + rAdjust, outerRadius + rAdjust);
+        const withinRadius = (0, $b01a7196b5650856$export$df995fae86a55f06)(distance, innerRadius + rAdjust, outerRadius + rAdjust);
         return betweenAngles && withinRadius;
     }
     getCenterPoint(useFinalPosition) {
@@ -12481,19 +12545,19 @@ class $96f6c9dd9eb68c73$export$d48203c759d6a1fc extends $96f6c9dd9eb68c73$export
     }
 }
 function $96f6c9dd9eb68c73$var$setStyle(ctx, options, style = options) {
-    ctx.lineCap = (0, $b01a7196b5650856$export$90a7f3efeed30595)(style.borderCapStyle, options.borderCapStyle);
-    ctx.setLineDash((0, $b01a7196b5650856$export$90a7f3efeed30595)(style.borderDash, options.borderDash));
-    ctx.lineDashOffset = (0, $b01a7196b5650856$export$90a7f3efeed30595)(style.borderDashOffset, options.borderDashOffset);
-    ctx.lineJoin = (0, $b01a7196b5650856$export$90a7f3efeed30595)(style.borderJoinStyle, options.borderJoinStyle);
-    ctx.lineWidth = (0, $b01a7196b5650856$export$90a7f3efeed30595)(style.borderWidth, options.borderWidth);
-    ctx.strokeStyle = (0, $b01a7196b5650856$export$90a7f3efeed30595)(style.borderColor, options.borderColor);
+    ctx.lineCap = (0, $b01a7196b5650856$export$c18d01048907ea92)(style.borderCapStyle, options.borderCapStyle);
+    ctx.setLineDash((0, $b01a7196b5650856$export$c18d01048907ea92)(style.borderDash, options.borderDash));
+    ctx.lineDashOffset = (0, $b01a7196b5650856$export$c18d01048907ea92)(style.borderDashOffset, options.borderDashOffset);
+    ctx.lineJoin = (0, $b01a7196b5650856$export$c18d01048907ea92)(style.borderJoinStyle, options.borderJoinStyle);
+    ctx.lineWidth = (0, $b01a7196b5650856$export$c18d01048907ea92)(style.borderWidth, options.borderWidth);
+    ctx.strokeStyle = (0, $b01a7196b5650856$export$c18d01048907ea92)(style.borderColor, options.borderColor);
 }
-function $96f6c9dd9eb68c73$var$lineTo(ctx, previous, target) {
+function $96f6c9dd9eb68c73$var$lineTo(ctx, _previous, target) {
     ctx.lineTo(target.x, target.y);
 }
 function $96f6c9dd9eb68c73$var$getLineMethod(options) {
-    if (options.stepped) return 0, $b01a7196b5650856$export$493d36ec626b6698;
-    if (options.tension || options.cubicInterpolationMode === 'monotone') return 0, $b01a7196b5650856$export$1fbe638ecf81657e;
+    if (options.stepped) return 0, $b01a7196b5650856$export$34aec0b863436764;
+    if (options.tension || options.cubicInterpolationMode === 'monotone') return 0, $b01a7196b5650856$export$23f2a1d2818174ef;
     return $96f6c9dd9eb68c73$var$lineTo;
 }
 function $96f6c9dd9eb68c73$var$pathVars(points, segment, params = {}) {
@@ -12538,20 +12602,12 @@ function $96f6c9dd9eb68c73$var$fastPathSegment(ctx, line, segment, params) {
     let avgX = 0;
     let countX = 0;
     let i, point, prevX, minY, maxY, lastY;
-    const pointIndex = (index)=>(start + (reverse ? ilen - index : index)) % count;
-    const drawX = ()=>{
-        if (minY !== maxY) {
-            ctx.lineTo(avgX, maxY);
-            ctx.lineTo(avgX, minY);
-            ctx.lineTo(avgX, lastY);
-        }
-    };
     if (move) {
-        point = points[pointIndex(0)];
+        point = points[(start + (reverse ? ilen : 0)) % count];
         ctx.moveTo(point.x, point.y);
     }
     for(i = 0; i <= ilen; ++i){
-        point = points[pointIndex(i)];
+        point = points[(start + (reverse ? ilen - i : i)) % count];
         if (point.skip) continue;
         const x = point.x;
         const y = point.y;
@@ -12561,7 +12617,7 @@ function $96f6c9dd9eb68c73$var$fastPathSegment(ctx, line, segment, params) {
             else if (y > maxY) maxY = y;
             avgX = (countX * avgX + x) / ++countX;
         } else {
-            drawX();
+            $96f6c9dd9eb68c73$var$drawGroup(ctx, avgX, minY, maxY, lastY);
             ctx.lineTo(x, y);
             prevX = truncX;
             countX = 0;
@@ -12569,7 +12625,15 @@ function $96f6c9dd9eb68c73$var$fastPathSegment(ctx, line, segment, params) {
         }
         lastY = y;
     }
-    drawX();
+    $96f6c9dd9eb68c73$var$drawGroup(ctx, avgX, minY, maxY, lastY);
+    return undefined;
+}
+function $96f6c9dd9eb68c73$var$drawGroup(ctx, avgX, minY, maxY, lastY) {
+    if (minY !== maxY) {
+        ctx.lineTo(avgX, maxY);
+        ctx.lineTo(avgX, minY);
+        ctx.lineTo(avgX, lastY);
+    }
 }
 function $96f6c9dd9eb68c73$var$_getSegmentMethod(line) {
     const opts = line.options;
@@ -12578,9 +12642,9 @@ function $96f6c9dd9eb68c73$var$_getSegmentMethod(line) {
     return useFastPath ? $96f6c9dd9eb68c73$var$fastPathSegment : $96f6c9dd9eb68c73$var$pathSegment;
 }
 function $96f6c9dd9eb68c73$var$_getInterpolationMethod(options) {
-    if (options.stepped) return 0, $b01a7196b5650856$export$8a5498727ef6be21;
-    if (options.tension || options.cubicInterpolationMode === 'monotone') return 0, $b01a7196b5650856$export$d24c54395ce0c509;
-    return 0, $b01a7196b5650856$export$6554612db691658e;
+    if (options.stepped) return 0, $b01a7196b5650856$export$3d8c2f653ac9d0b9;
+    if (options.tension || options.cubicInterpolationMode === 'monotone') return 0, $b01a7196b5650856$export$35e795649ee09318;
+    return 0, $b01a7196b5650856$export$25ce5a424b770e84;
 }
 function $96f6c9dd9eb68c73$var$strokePathWithCache(ctx, line, start, count) {
     let path = line._path;
@@ -12651,7 +12715,7 @@ class $96f6c9dd9eb68c73$export$55e463fa7bcd3469 extends $96f6c9dd9eb68c73$export
         const options = this.options;
         if ((options.tension || options.cubicInterpolationMode === 'monotone') && !options.stepped && !this._pointsUpdated) {
             const loop = options.spanGaps ? this._loop : this._fullLoop;
-            (0, $b01a7196b5650856$export$306ddfe3a8403e2)(this._points, options, chartArea, loop, indexAxis);
+            (0, $b01a7196b5650856$export$6559d589eb85fbb6)(this._points, options, chartArea, loop, indexAxis);
             this._pointsUpdated = true;
         }
     }
@@ -12665,7 +12729,7 @@ class $96f6c9dd9eb68c73$export$55e463fa7bcd3469 extends $96f6c9dd9eb68c73$export
         return this._points;
     }
     get segments() {
-        return this._segments || (this._segments = (0, $b01a7196b5650856$export$7a38258bbe170828)(this, this.options.segment));
+        return this._segments || (this._segments = (0, $b01a7196b5650856$export$7ccc53e8f1e7dfc5)(this, this.options.segment));
     }
     first() {
         const segments = this.segments;
@@ -12682,12 +12746,12 @@ class $96f6c9dd9eb68c73$export$55e463fa7bcd3469 extends $96f6c9dd9eb68c73$export
         const options = this.options;
         const value = point[property];
         const points = this.points;
-        const segments = (0, $b01a7196b5650856$export$2f6ca3d3b1f80bf5)(this, {
+        const segments = (0, $b01a7196b5650856$export$882b5998b3b9117c)(this, {
             property: property,
             start: value,
             end: value
         });
-        if (!segments.length) return;
+        if (!segments.length) return undefined;
         const result = [];
         const _interpolate = $96f6c9dd9eb68c73$var$_getInterpolationMethod(options);
         let i, ilen;
@@ -12722,7 +12786,7 @@ class $96f6c9dd9eb68c73$export$55e463fa7bcd3469 extends $96f6c9dd9eb68c73$export
         });
         return !!loop;
     }
-    draw(ctx, chartArea, start, count) {
+    draw(ctx, _chartArea, start, count) {
         const options = this.options || {};
         const points = this.points || [];
         if (points.length && options.borderWidth) {
@@ -12748,9 +12812,7 @@ class $96f6c9dd9eb68c73$export$bd159b522b230b7a extends $96f6c9dd9eb68c73$export
     parsed;
     skip;
     stop;
-    /**
-   * @type {any}
-   */ static defaults = {
+    static defaults = {
         borderWidth: 1,
         hitRadius: 1,
         hoverBorderWidth: 1,
@@ -12759,9 +12821,7 @@ class $96f6c9dd9eb68c73$export$bd159b522b230b7a extends $96f6c9dd9eb68c73$export
         radius: 3,
         rotation: 0
     };
-    /**
-   * @type {any}
-   */ static defaultRoutes = {
+    static defaultRoutes = {
         backgroundColor: 'backgroundColor',
         borderColor: 'borderColor'
     };
@@ -12810,11 +12870,10 @@ class $96f6c9dd9eb68c73$export$bd159b522b230b7a extends $96f6c9dd9eb68c73$export
         ctx.strokeStyle = options.borderColor;
         ctx.lineWidth = options.borderWidth;
         ctx.fillStyle = options.backgroundColor;
-        (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(ctx, options, this.x, this.y);
+        (0, $b01a7196b5650856$export$ee7c8ad385a60b7b)(ctx, options, this.x, this.y);
     }
     getRange() {
         const options = this.options || {};
-        // @ts-expect-error Fallbacks should never be hit in practice
         return options.radius + options.hitRadius;
     }
 }
@@ -12848,12 +12907,12 @@ function $96f6c9dd9eb68c73$var$getBarBounds(bar, useFinalPosition) {
     };
 }
 function $96f6c9dd9eb68c73$var$skipOrLimit(skip, value, min, max) {
-    return skip ? 0 : (0, $b01a7196b5650856$export$25ce5a424b770e84)(value, min, max);
+    return skip ? 0 : (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(value, min, max);
 }
 function $96f6c9dd9eb68c73$var$parseBorderWidth(bar, maxW, maxH) {
     const value = bar.options.borderWidth;
     const skip = bar.borderSkipped;
-    const o = (0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(value);
+    const o = (0, $b01a7196b5650856$export$d29e374196577086)(value);
     return {
         t: $96f6c9dd9eb68c73$var$skipOrLimit(skip.top, o.top, 0, maxH),
         r: $96f6c9dd9eb68c73$var$skipOrLimit(skip.right, o.right, 0, maxW),
@@ -12866,10 +12925,10 @@ function $96f6c9dd9eb68c73$var$parseBorderRadius(bar, maxW, maxH) {
         'enableBorderRadius'
     ]);
     const value = bar.options.borderRadius;
-    const o = (0, $b01a7196b5650856$export$28f7fcd39efa255)(value);
+    const o = (0, $b01a7196b5650856$export$2ec5befb9e6c97d4)(value);
     const maxR = Math.min(maxW, maxH);
     const skip = bar.borderSkipped;
-    const enableBorder = enableBorderRadius || (0, $b01a7196b5650856$export$23f2a1d2818174ef)(value);
+    const enableBorder = enableBorderRadius || (0, $b01a7196b5650856$export$3d12bd131bb975d1)(value);
     return {
         topLeft: $96f6c9dd9eb68c73$var$skipOrLimit(!enableBorder || skip.top || skip.left, o.topLeft, 0, maxR),
         topRight: $96f6c9dd9eb68c73$var$skipOrLimit(!enableBorder || skip.top || skip.right, o.topRight, 0, maxR),
@@ -12910,7 +12969,7 @@ function $96f6c9dd9eb68c73$var$inRange(bar, x, y, useFinalPosition) {
     const skipY = y === null;
     const skipBoth = skipX && skipY;
     const bounds = bar && !skipBoth && $96f6c9dd9eb68c73$var$getBarBounds(bar, useFinalPosition);
-    return bounds && (skipX || (0, $b01a7196b5650856$export$21579262ef46735b)(x, bounds.left, bounds.right)) && (skipY || (0, $b01a7196b5650856$export$21579262ef46735b)(y, bounds.top, bounds.bottom));
+    return bounds && (skipX || (0, $b01a7196b5650856$export$df995fae86a55f06)(x, bounds.left, bounds.right)) && (skipY || (0, $b01a7196b5650856$export$df995fae86a55f06)(y, bounds.top, bounds.bottom));
 }
 function $96f6c9dd9eb68c73$var$hasRadius(radius) {
     return radius.topLeft || radius.topRight || radius.bottomLeft || radius.bottomRight;
@@ -12957,7 +13016,7 @@ class $96f6c9dd9eb68c73$export$a16ed71bf4b07672 extends $96f6c9dd9eb68c73$export
     draw(ctx) {
         const { inflateAmount: inflateAmount, options: { borderColor: borderColor, backgroundColor: backgroundColor } } = this;
         const { inner: inner, outer: outer } = $96f6c9dd9eb68c73$var$boundingRects(this);
-        const addRectPath = $96f6c9dd9eb68c73$var$hasRadius(outer.radius) ? (0, $b01a7196b5650856$export$92108d983e8ee699) : $96f6c9dd9eb68c73$var$addNormalRectPath;
+        const addRectPath = $96f6c9dd9eb68c73$var$hasRadius(outer.radius) ? (0, $b01a7196b5650856$export$efca4cbe5dd06740) : $96f6c9dd9eb68c73$var$addNormalRectPath;
         ctx.save();
         if (outer.w !== inner.w || outer.h !== inner.h) {
             ctx.beginPath();
@@ -12994,6 +13053,19 @@ class $96f6c9dd9eb68c73$export$a16ed71bf4b07672 extends $96f6c9dd9eb68c73$export
             y: horizontal ? y : (y + base) / 2
         };
     }
+    _getAreaCenter(area, useFinalPosition) {
+        if (this.getCenterPoint !== $96f6c9dd9eb68c73$export$a16ed71bf4b07672.prototype.getCenterPoint) return undefined;
+        const bounds = $96f6c9dd9eb68c73$var$getBarBounds(this, useFinalPosition);
+        const left = Math.max(bounds.left, area.left);
+        const right = Math.min(bounds.right, area.right);
+        const top = Math.max(bounds.top, area.top);
+        const bottom = Math.min(bounds.bottom, area.bottom);
+        if (!(left <= right && top <= bottom)) return null;
+        return {
+            x: (left + right) / 2,
+            y: (top + bottom) / 2
+        };
+    }
     getRange(axis) {
         return axis === 'x' ? this.width / 2 : this.height / 2;
     }
@@ -13012,9 +13084,8 @@ const $96f6c9dd9eb68c73$var$BORDER_COLORS = [
     'rgb(255, 205, 86)',
     'rgb(75, 192, 192)',
     'rgb(153, 102, 255)',
-    'rgb(201, 203, 207)' // grey
+    'rgb(201, 203, 207)'
 ];
-// Border colors with 50% transparency
 const $96f6c9dd9eb68c73$var$BACKGROUND_COLORS = /* #__PURE__ */ $96f6c9dd9eb68c73$var$BORDER_COLORS.map((color)=>color.replace('rgb(', 'rgba(').replace(')', ', 0.5)'));
 function $96f6c9dd9eb68c73$var$getBorderColor(i) {
     return $96f6c9dd9eb68c73$var$BORDER_COLORS[i % $96f6c9dd9eb68c73$var$BORDER_COLORS.length];
@@ -13055,7 +13126,7 @@ function $96f6c9dd9eb68c73$var$containsColorsDefinition(descriptor) {
     return descriptor && (descriptor.borderColor || descriptor.backgroundColor);
 }
 function $96f6c9dd9eb68c73$var$containsDefaultColorsDefenitions() {
-    return (0, $b01a7196b5650856$export$4368d992c4eafac0).borderColor !== 'rgba(0,0,0,0.1)' || (0, $b01a7196b5650856$export$4368d992c4eafac0).backgroundColor !== 'rgba(0,0,0,0.1)';
+    return (0, $b01a7196b5650856$export$f074adc9fbd50943).borderColor !== 'rgba(0,0,0,0.1)' || (0, $b01a7196b5650856$export$f074adc9fbd50943).backgroundColor !== 'rgba(0,0,0,0.1)';
 }
 var $96f6c9dd9eb68c73$export$c537fa0d021d010b = {
     id: 'colors',
@@ -13139,7 +13210,7 @@ function $96f6c9dd9eb68c73$var$minMaxDecimation(data, start, count, availableWid
             avgX = (countX * avgX + point.x) / ++countX;
         } else {
             const lastIndex = i - 1;
-            if (!(0, $b01a7196b5650856$export$342063e11d6c3cad)(minIndex) && !(0, $b01a7196b5650856$export$342063e11d6c3cad)(maxIndex)) {
+            if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(minIndex) && !(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(maxIndex)) {
                 const intermediateIndex1 = Math.min(minIndex, maxIndex);
                 const intermediateIndex2 = Math.max(minIndex, maxIndex);
                 if (intermediateIndex1 !== startIndex && intermediateIndex1 !== lastIndex) decimated.push({
@@ -13162,7 +13233,7 @@ function $96f6c9dd9eb68c73$var$minMaxDecimation(data, start, count, availableWid
     return decimated;
 }
 function $96f6c9dd9eb68c73$var$cleanDecimatedDataset(dataset) {
-    if (dataset._decimated) {
+    if (dataset._decimated && !Object.isSealed(dataset)) {
         const data = dataset._data;
         delete dataset._decimated;
         delete dataset._data;
@@ -13185,8 +13256,8 @@ function $96f6c9dd9eb68c73$var$getStartAndCountOfVisiblePointsSimplified(meta, p
     let count;
     const { iScale: iScale } = meta;
     const { min: min, max: max, minDefined: minDefined, maxDefined: maxDefined } = iScale.getUserBounds();
-    if (minDefined) start = (0, $b01a7196b5650856$export$25ce5a424b770e84)((0, $b01a7196b5650856$export$ef35774e6d314e91)(points, iScale.axis, min).lo, 0, pointCount - 1);
-    if (maxDefined) count = (0, $b01a7196b5650856$export$25ce5a424b770e84)((0, $b01a7196b5650856$export$ef35774e6d314e91)(points, iScale.axis, max).hi + 1, start, pointCount) - start;
+    if (minDefined) start = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)((0, $b01a7196b5650856$export$b4171a6734a65d42)(points, iScale.axis, min).lo, 0, pointCount - 1);
+    if (maxDefined) count = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)((0, $b01a7196b5650856$export$b4171a6734a65d42)(points, iScale.axis, max).hi + 1, start, pointCount) - start;
     else count = pointCount - start;
     return {
         start: start,
@@ -13209,7 +13280,8 @@ var $96f6c9dd9eb68c73$export$be17f937e9aa7533 = {
             const { _data: _data, indexAxis: indexAxis } = dataset;
             const meta = chart.getDatasetMeta(datasetIndex);
             const data = _data || dataset.data;
-            if ((0, $b01a7196b5650856$export$407448d2b89b1813)([
+            if (!Object.isExtensible(dataset)) return;
+            if ((0, $b01a7196b5650856$export$91477dc880baac21)([
                 indexAxis,
                 chart.options.indexAxis
             ]) === 'y') return;
@@ -13223,7 +13295,7 @@ var $96f6c9dd9eb68c73$export$be17f937e9aa7533 = {
                 $96f6c9dd9eb68c73$var$cleanDecimatedDataset(dataset);
                 return;
             }
-            if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(_data)) {
+            if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(_data)) {
                 dataset._data = data;
                 delete dataset.data;
                 Object.defineProperty(dataset, 'data', {
@@ -13251,7 +13323,7 @@ var $96f6c9dd9eb68c73$export$be17f937e9aa7533 = {
             dataset._decimated = decimated;
         });
     },
-    destroy (chart) {
+    stop (chart) {
         $96f6c9dd9eb68c73$var$cleanDecimatedData(chart);
     }
 };
@@ -13273,10 +13345,10 @@ function $96f6c9dd9eb68c73$var$_segments(line, target, property) {
             });
             continue;
         }
-        const targetSegments = (0, $b01a7196b5650856$export$2f6ca3d3b1f80bf5)(target, bounds);
+        const targetSegments = (0, $b01a7196b5650856$export$882b5998b3b9117c)(target, bounds);
         for (const tgt of targetSegments){
             const subBounds = $96f6c9dd9eb68c73$var$_getBounds(property, tpoints[tgt.start], tpoints[tgt.end], tgt.loop);
-            const fillSources = (0, $b01a7196b5650856$export$3d12bd131bb975d1)(segment, points, subBounds);
+            const fillSources = (0, $b01a7196b5650856$export$342063e11d6c3cad)(segment, points, subBounds);
             for (const fillSource of fillSources)parts.push({
                 source: fillSource,
                 target: tgt,
@@ -13296,8 +13368,8 @@ function $96f6c9dd9eb68c73$var$_getBounds(property, first, last, loop) {
     let start = first[property];
     let end = last[property];
     if (property === 'angle') {
-        start = (0, $b01a7196b5650856$export$ab83b03e4111b1d0)(start);
-        end = (0, $b01a7196b5650856$export$ab83b03e4111b1d0)(end);
+        start = (0, $b01a7196b5650856$export$a07804094c3ecf2d)(start);
+        end = (0, $b01a7196b5650856$export$a07804094c3ecf2d)(end);
     }
     return {
         property: property,
@@ -13349,7 +13421,7 @@ function $96f6c9dd9eb68c73$var$_getEdge(a, b, prop, fn) {
 function $96f6c9dd9eb68c73$var$_createBoundaryLine(boundary, line) {
     let points = [];
     let _loop = false;
-    if ((0, $b01a7196b5650856$export$8b22cf2602fb60ce)(boundary)) {
+    if ((0, $b01a7196b5650856$export$1fbe638ecf81657e)(boundary)) {
         _loop = true;
         points = boundary;
     } else points = $96f6c9dd9eb68c73$var$_pointsFromSegments(boundary, line);
@@ -13374,7 +13446,7 @@ function $96f6c9dd9eb68c73$var$_resolveTarget(sources, index, propagate) {
     let target;
     if (!propagate) return fill;
     while(fill !== false && visited.indexOf(fill) === -1){
-        if (!(0, $b01a7196b5650856$export$39b482c5e57630a8)(fill)) return fill;
+        if (!(0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(fill)) return fill;
         target = sources[fill];
         if (!target) return false;
         if (target.visible) return fill;
@@ -13385,9 +13457,9 @@ function $96f6c9dd9eb68c73$var$_resolveTarget(sources, index, propagate) {
 }
 function $96f6c9dd9eb68c73$var$_decodeFill(line, index, count) {
     const fill = $96f6c9dd9eb68c73$var$parseFillOption(line);
-    if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(fill)) return isNaN(fill.value) ? false : fill;
+    if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(fill)) return isNaN(fill.value) ? false : fill;
     let target = parseFloat(fill);
-    if ((0, $b01a7196b5650856$export$39b482c5e57630a8)(target) && Math.floor(target) === target) return $96f6c9dd9eb68c73$var$decodeTargetIndex(fill[0], index, target, count);
+    if ((0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(target) && Math.floor(target) === target) return $96f6c9dd9eb68c73$var$decodeTargetIndex(fill[0], index, target, count);
     return [
         'origin',
         'start',
@@ -13405,7 +13477,7 @@ function $96f6c9dd9eb68c73$var$_getTargetPixel(fill, scale) {
     let pixel = null;
     if (fill === 'start') pixel = scale.bottom;
     else if (fill === 'end') pixel = scale.top;
-    else if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(fill)) pixel = scale.getPixelForValue(fill.value);
+    else if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(fill)) pixel = scale.getPixelForValue(fill.value);
     else if (scale.getBasePixel) pixel = scale.getBasePixel();
     return pixel;
 }
@@ -13413,14 +13485,14 @@ function $96f6c9dd9eb68c73$var$_getTargetValue(fill, scale, startValue) {
     let value;
     if (fill === 'start') value = startValue;
     else if (fill === 'end') value = scale.options.reverse ? scale.min : scale.max;
-    else if ((0, $b01a7196b5650856$export$23f2a1d2818174ef)(fill)) value = fill.value;
+    else if ((0, $b01a7196b5650856$export$3d12bd131bb975d1)(fill)) value = fill.value;
     else value = scale.getBaseValue();
     return value;
 }
 function $96f6c9dd9eb68c73$var$parseFillOption(line) {
     const options = line.options;
     const fillOption = options.fill;
-    let fill = (0, $b01a7196b5650856$export$90a7f3efeed30595)(fillOption && fillOption.target, fillOption);
+    let fill = (0, $b01a7196b5650856$export$c18d01048907ea92)(fillOption && fillOption.target, fillOption);
     if (fill === undefined) fill = !!options.backgroundColor;
     if (fill === false || fill === null) return false;
     if (fill === true) return 'origin';
@@ -13481,7 +13553,7 @@ function $96f6c9dd9eb68c73$var$findPoint(line, sourcePoint, property) {
         const segment = segments[i];
         const firstValue = linePoints[segment.start][property];
         const lastValue = linePoints[segment.end][property];
-        if ((0, $b01a7196b5650856$export$21579262ef46735b)(pointValue, firstValue, lastValue)) {
+        if ((0, $b01a7196b5650856$export$df995fae86a55f06)(pointValue, firstValue, lastValue)) {
             first = pointValue === firstValue;
             last = pointValue === lastValue;
             break;
@@ -13520,7 +13592,7 @@ class $96f6c9dd9eb68c73$var$simpleArc {
 }
 function $96f6c9dd9eb68c73$var$_getTarget(source) {
     const { chart: chart, fill: fill, line: line } = source;
-    if ((0, $b01a7196b5650856$export$39b482c5e57630a8)(fill)) return $96f6c9dd9eb68c73$var$getLineByIndex(chart, fill);
+    if ((0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(fill)) return $96f6c9dd9eb68c73$var$getLineByIndex(chart, fill);
     if (fill === 'stack') return $96f6c9dd9eb68c73$var$_buildStackLine(source);
     if (fill === 'shape') return true;
     const boundary = $96f6c9dd9eb68c73$var$computeBoundary(source);
@@ -13534,13 +13606,13 @@ function $96f6c9dd9eb68c73$var$getLineByIndex(chart, index) {
 }
 function $96f6c9dd9eb68c73$var$computeBoundary(source) {
     const scale = source.scale || {};
-    if (scale.getPointPositionForValue) return $96f6c9dd9eb68c73$var$computeCircularBoundary(source);
+    if ((0, $b01a7196b5650856$export$96f57966bedc81b4)(scale)) return $96f6c9dd9eb68c73$var$computeCircularBoundary(source);
     return $96f6c9dd9eb68c73$var$computeLinearBoundary(source);
 }
 function $96f6c9dd9eb68c73$var$computeLinearBoundary(source) {
     const { scale: scale = {}, fill: fill } = source;
     const pixel = $96f6c9dd9eb68c73$var$_getTargetPixel(fill, scale);
-    if ((0, $b01a7196b5650856$export$39b482c5e57630a8)(pixel)) {
+    if ((0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(pixel)) {
         const horizontal = scale.isHorizontal();
         return {
             x: horizontal ? pixel : null,
@@ -13575,9 +13647,9 @@ function $96f6c9dd9eb68c73$var$_drawfill(ctx, source, area) {
     const color = lineOpts.backgroundColor;
     const { above: above = color, below: below = color } = fillOption || {};
     const meta = chart.getDatasetMeta(index);
-    const clip = (0, $b01a7196b5650856$export$995eb9fca571757)(chart, meta);
+    const clip = (0, $b01a7196b5650856$export$7a38258bbe170828)(chart, meta);
     if (target && line.points.length) {
-        (0, $b01a7196b5650856$export$8743009a87fcb00f)(ctx, area);
+        (0, $b01a7196b5650856$export$a9c996f45e5784d0)(ctx, $96f6c9dd9eb68c73$var$clipToIndexBounds(area, meta.iScale));
         $96f6c9dd9eb68c73$var$doFill(ctx, {
             line: line,
             target: target,
@@ -13588,8 +13660,24 @@ function $96f6c9dd9eb68c73$var$_drawfill(ctx, source, area) {
             axis: axis,
             clip: clip
         });
-        (0, $b01a7196b5650856$export$3d8c2f653ac9d0b9)(ctx);
+        (0, $b01a7196b5650856$export$39c1cc7c062529d4)(ctx);
     }
+}
+function $96f6c9dd9eb68c73$var$clipToIndexBounds(area, iScale) {
+    if (!iScale || (0, $b01a7196b5650856$export$96f57966bedc81b4)(iScale)) return area;
+    const p1 = iScale.getPixelForValue(iScale.min);
+    const p2 = iScale.getPixelForValue(iScale.max);
+    const lo = Math.min(p1, p2);
+    const hi = Math.max(p1, p2);
+    return iScale.isHorizontal() ? {
+        ...area,
+        left: Math.max(area.left, lo),
+        right: Math.min(area.right, hi)
+    } : {
+        ...area,
+        top: Math.max(area.top, lo),
+        bottom: Math.min(area.bottom, hi)
+    };
 }
 function $96f6c9dd9eb68c73$var$doFill(ctx, cfg) {
     const { line: line, target: target, above: above, below: below, area: area, scale: scale, clip: clip } = cfg;
@@ -13816,7 +13904,64 @@ const $96f6c9dd9eb68c73$var$getBoxSize = (labelOpts, fontSize)=>{
     };
 };
 const $96f6c9dd9eb68c73$var$itemsEqual = (a, b)=>a !== null && b !== null && a.datasetIndex === b.datasetIndex && a.index === b.index;
+function $96f6c9dd9eb68c73$var$getAlignedHitBox(x, textWidth, boxWidth, fontSize, textAlign, right) {
+    const textX = (0, $b01a7196b5650856$export$3c2fa207a37baaea)(textAlign, x + boxWidth + fontSize / 2, right, false);
+    const textLeft = textX - (textAlign === 'center' ? textWidth / 2 : textAlign === 'right' ? textWidth : 0);
+    const left = Math.min(x, textLeft);
+    return {
+        left: left,
+        width: Math.max(x + boxWidth, textLeft + textWidth) - left
+    };
+}
+function $96f6c9dd9eb68c73$var$applyItemTextAlign(item, labelAlign) {
+    if (!item) return labelAlign;
+    return item.textAlign || (item.textAlign = labelAlign);
+}
+function $96f6c9dd9eb68c73$var$placeItem({ layout: { font: font, boxWidth: boxWidth, boxHeight: boxHeight, itemHeight: itemHeight, usePointStyle: usePointStyle }, rtlHelper: rtlHelper, rtl: rtl }, hitbox, textAlign, x, right) {
+    const halfFontSize = font.size / 2;
+    const y = hitbox.top;
+    const realX = rtlHelper.x(x);
+    const symbol = hitbox._symbol;
+    const text = hitbox._text;
+    if (usePointStyle) {
+        symbol.x = rtlHelper.xPlus(realX, boxWidth / 2);
+        symbol.y = y + halfFontSize;
+    } else {
+        symbol.x = rtlHelper.leftForLtr(realX, boxWidth);
+        symbol.y = y + Math.max((font.size - boxHeight) / 2, 0);
+    }
+    text.align = rtlHelper.textAlign(textAlign);
+    text.x = rtlHelper.x((0, $b01a7196b5650856$export$3c2fa207a37baaea)(text.align, x + boxWidth + halfFontSize, right, rtl));
+    text.y = y + itemHeight / 2;
+}
+function $96f6c9dd9eb68c73$var$coverAlignedText({ layout: { font: font, boxWidth: boxWidth }, rtlHelper: rtlHelper }, hitbox, textAlign, x, right) {
+    const aligned = $96f6c9dd9eb68c73$var$getAlignedHitBox(x, hitbox._text.width, boxWidth, font.size, textAlign, right);
+    hitbox.width = aligned.width;
+    hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(aligned.left), hitbox.width);
+}
 class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4ccac {
+    _added;
+    legendHitBoxes;
+    _hoveredItem;
+    doughnutMode;
+    chart;
+    ctx;
+    legendItems;
+    columnSizes;
+    lineWidths;
+    maxHeight;
+    maxWidth;
+    top;
+    bottom;
+    left;
+    right;
+    height;
+    width;
+    _margins;
+    position;
+    weight;
+    fullSize;
+    _labelLayout;
     constructor(config){
         super();
         this._added = false;
@@ -13841,6 +13986,7 @@ class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4
         this.position = undefined;
         this.weight = undefined;
         this.fullSize = undefined;
+        this._labelLayout = undefined;
     }
     update(maxWidth, maxHeight, margins) {
         this.maxWidth = maxWidth;
@@ -13862,8 +14008,8 @@ class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4
         }
     }
     buildLabels() {
-        const labelOpts = this.options.labels || {};
-        let legendItems = (0, $b01a7196b5650856$export$3722cfe417b6ed86)(labelOpts.generateLabels, [
+        const labelOpts = this.options.labels;
+        let legendItems = (0, $b01a7196b5650856$export$a93c5207d687da10)(labelOpts.generateLabels, [
             this.chart
         ], this) || [];
         if (labelOpts.filter) legendItems = legendItems.filter((item)=>labelOpts.filter(item, this.chart.data));
@@ -13878,55 +14024,76 @@ class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4
             return;
         }
         const labelOpts = options.labels;
-        const labelFont = (0, $b01a7196b5650856$export$34aec0b863436764)(labelOpts.font);
-        const fontSize = labelFont.size;
+        const font = (0, $b01a7196b5650856$export$1a8f5705751d8277)(labelOpts.font);
         const titleHeight = this._computeTitleHeight();
-        const { boxWidth: boxWidth, itemHeight: itemHeight } = $96f6c9dd9eb68c73$var$getBoxSize(labelOpts, fontSize);
-        let width, height;
-        ctx.font = labelFont.string;
+        const layout = this._labelLayout = {
+            font: font,
+            ...$96f6c9dd9eb68c73$var$getBoxSize(labelOpts, font.size),
+            usePointStyle: labelOpts.usePointStyle,
+            pointStyleWidth: labelOpts.pointStyleWidth
+        };
+        ctx.font = font.string;
         if (this.isHorizontal()) {
-            width = this.maxWidth;
-            height = this._fitRows(titleHeight, fontSize, boxWidth, itemHeight) + 10;
+            const limit = Math.min(this.maxWidth, options.maxWidth || Infinity);
+            this.width = limit;
+            this.height = Math.min(this._fitRows(titleHeight, layout, limit) + 10, options.maxHeight || this.maxHeight);
         } else {
-            height = this.maxHeight;
-            width = this._fitCols(titleHeight, labelFont, boxWidth, itemHeight) + 10;
+            const limit = Math.min(this.maxHeight, options.maxHeight || Infinity);
+            this.height = limit;
+            const width = Math.max(this._fitCols(titleHeight, layout, limit), this._computeTitleWidth()) + 10;
+            this.width = Math.min(width, options.maxWidth || this.maxWidth);
         }
-        this.width = Math.min(width, options.maxWidth || this.maxWidth);
-        this.height = Math.min(height, options.maxHeight || this.maxHeight);
     }
-    _fitRows(titleHeight, fontSize, boxWidth, itemHeight) {
-        const { ctx: ctx, maxWidth: maxWidth, options: { labels: { padding: padding } } } = this;
+    _fitRows(titleHeight, layout, maxWidth) {
+        const { ctx: ctx, legendItems: legendItems, options: { labels: { padding: padding } } } = this;
+        const { font: font, boxWidth: boxWidth, itemHeight: lineItemHeight } = layout;
+        const fontSize = font.size;
         const hitboxes = this.legendHitBoxes = [];
         const lineWidths = this.lineWidths = [
             0
         ];
-        const lineHeight = itemHeight + padding;
-        let totalHeight = titleHeight;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        let row = -1;
-        let top = -lineHeight;
-        this.legendItems.forEach((legendItem, i)=>{
-            const itemWidth = boxWidth + fontSize / 2 + ctx.measureText(legendItem.text).width;
-            if (i === 0 || lineWidths[lineWidths.length - 1] + itemWidth + 2 * padding > maxWidth) {
-                totalHeight += lineHeight;
-                lineWidths[lineWidths.length - (i > 0 ? 0 : 1)] = 0;
-                top += lineHeight;
+        let row = 0;
+        let top = 0;
+        let rowHeight = 0;
+        for(let i = 0; i < legendItems.length; i++){
+            const legendItem = legendItems[i];
+            const multiLine = (0, $b01a7196b5650856$export$1fbe638ecf81657e)(legendItem.text);
+            const textWidth = multiLine ? $96f6c9dd9eb68c73$var$calculateTextWidth(legendItem, ctx) : ctx.measureText(legendItem.text).width;
+            const itemWidth = boxWidth + fontSize / 2 + textWidth;
+            const itemHeight = multiLine ? $96f6c9dd9eb68c73$var$calculateItemHeight(lineItemHeight, legendItem, font.lineHeight) : lineItemHeight;
+            if (i > 0 && lineWidths[lineWidths.length - 1] + itemWidth + 2 * padding > maxWidth) {
+                lineWidths.push(0);
+                top += rowHeight + padding;
+                rowHeight = 0;
                 row++;
             }
+            rowHeight = Math.max(rowHeight, itemHeight);
             hitboxes[i] = {
                 left: 0,
                 top: top,
                 row: row,
                 width: itemWidth,
-                height: itemHeight
+                height: itemHeight,
+                _text: {
+                    width: textWidth,
+                    x: 0,
+                    y: 0,
+                    align: 'left'
+                },
+                _symbol: {
+                    x: 0,
+                    y: 0
+                }
             };
             lineWidths[lineWidths.length - 1] += itemWidth + padding;
-        });
-        return totalHeight;
+        }
+        return titleHeight + (legendItems.length ? top + rowHeight + padding : 0);
     }
-    _fitCols(titleHeight, labelFont, boxWidth, _itemHeight) {
-        const { ctx: ctx, maxHeight: maxHeight, options: { labels: { padding: padding } } } = this;
+    _fitCols(titleHeight, layout, maxHeight) {
+        const { font: font, boxWidth: boxWidth, itemHeight: lineItemHeight } = layout;
+        const { ctx: ctx, options: { labels: { padding: padding } } } = this;
         const hitboxes = this.legendHitBoxes = [];
         const columnSizes = this.columnSizes = [];
         const heightLimit = maxHeight - titleHeight;
@@ -13936,7 +14103,9 @@ class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4
         let left = 0;
         let col = 0;
         this.legendItems.forEach((legendItem, i)=>{
-            const { itemWidth: itemWidth, itemHeight: itemHeight } = $96f6c9dd9eb68c73$var$calculateItemSize(boxWidth, labelFont, ctx, legendItem, _itemHeight);
+            const textWidth = $96f6c9dd9eb68c73$var$calculateTextWidth(legendItem, ctx);
+            const itemWidth = boxWidth + font.size / 2 + textWidth;
+            const itemHeight = $96f6c9dd9eb68c73$var$calculateItemHeight(lineItemHeight, legendItem, font.lineHeight);
             if (i > 0 && currentColHeight + itemHeight + 2 * padding > heightLimit) {
                 totalWidth += currentColWidth + padding;
                 columnSizes.push({
@@ -13952,7 +14121,17 @@ class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4
                 top: currentColHeight,
                 col: col,
                 width: itemWidth,
-                height: itemHeight
+                height: itemHeight,
+                _text: {
+                    width: textWidth,
+                    x: 0,
+                    y: 0,
+                    align: 'left'
+                },
+                _symbol: {
+                    x: 0,
+                    y: 0
+                }
             };
             currentColWidth = Math.max(currentColWidth, itemWidth);
             currentColHeight += itemHeight + padding;
@@ -13967,34 +14146,49 @@ class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4
     adjustHitBoxes() {
         if (!this.options.display) return;
         const titleHeight = this._computeTitleHeight();
-        const { legendHitBoxes: hitboxes, options: { align: align, labels: { padding: padding }, rtl: rtl } } = this;
-        const rtlHelper = (0, $b01a7196b5650856$export$91c6e00c14e7e6fd)(rtl, this.left, this.width);
+        const { legendHitBoxes: hitboxes, legendItems: legendItems, options: { align: align, rtl: rtl, labels: { padding: padding, textAlign: labelAlign } } } = this;
+        const rtlHelper = (0, $b01a7196b5650856$export$6554612db691658e)(rtl, this.left, this.width);
+        const placement = {
+            layout: this._labelLayout,
+            rtlHelper: rtlHelper,
+            rtl: rtl
+        };
         if (this.isHorizontal()) {
             let row = 0;
-            let left = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, this.left + padding, this.right - this.lineWidths[row]);
-            for (const hitbox of hitboxes){
+            let left = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, this.left + padding, this.right - this.lineWidths[row]);
+            for(let i = 0; i < hitboxes.length; i++){
+                const hitbox = hitboxes[i];
                 if (row !== hitbox.row) {
                     row = hitbox.row;
-                    left = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, this.left + padding, this.right - this.lineWidths[row]);
+                    left = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, this.left + padding, this.right - this.lineWidths[row]);
                 }
                 hitbox.top += this.top + titleHeight + padding;
+                $96f6c9dd9eb68c73$var$placeItem(placement, hitbox, $96f6c9dd9eb68c73$var$applyItemTextAlign(legendItems[i], labelAlign), left, left + hitbox.width);
                 hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(left), hitbox.width);
                 left += hitbox.width + padding;
             }
         } else {
             let col = 0;
-            let top = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, this.top + titleHeight + padding, this.bottom - this.columnSizes[col].height);
-            for (const hitbox of hitboxes){
+            let top = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, this.top + titleHeight + padding, this.bottom - this.columnSizes[col].height);
+            for(let i = 0; i < hitboxes.length; i++){
+                const hitbox = hitboxes[i];
                 if (hitbox.col !== col) {
                     col = hitbox.col;
-                    top = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, this.top + titleHeight + padding, this.bottom - this.columnSizes[col].height);
+                    top = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, this.top + titleHeight + padding, this.bottom - this.columnSizes[col].height);
                 }
                 hitbox.top = top;
-                hitbox.left += this.left + padding;
-                hitbox.left = rtlHelper.leftForLtr(rtlHelper.x(hitbox.left), hitbox.width);
+                const x = hitbox.left + this.left + padding;
+                const right = this._columnRight(x, col);
+                const textAlign = $96f6c9dd9eb68c73$var$applyItemTextAlign(legendItems[i], labelAlign);
+                $96f6c9dd9eb68c73$var$placeItem(placement, hitbox, textAlign, x, right);
+                $96f6c9dd9eb68c73$var$coverAlignedText(placement, hitbox, textAlign, x, right);
                 top += hitbox.height + padding;
             }
         }
+    }
+    _columnRight(x, col) {
+        const { columnSizes: columnSizes } = this;
+        return col < columnSizes.length - 1 ? x + columnSizes[col].width : this.right;
     }
     isHorizontal() {
         return this.options.position === 'top' || this.options.position === 'bottom';
@@ -14002,125 +14196,78 @@ class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4
     draw() {
         if (this.options.display) {
             const ctx = this.ctx;
-            (0, $b01a7196b5650856$export$8743009a87fcb00f)(ctx, this);
+            (0, $b01a7196b5650856$export$a9c996f45e5784d0)(ctx, this);
             this._draw();
-            (0, $b01a7196b5650856$export$3d8c2f653ac9d0b9)(ctx);
+            (0, $b01a7196b5650856$export$39c1cc7c062529d4)(ctx);
         }
     }
     _draw() {
-        const { options: opts, columnSizes: columnSizes, lineWidths: lineWidths, ctx: ctx } = this;
-        const { align: align, labels: labelOpts } = opts;
-        const defaultColor = (0, $b01a7196b5650856$export$4368d992c4eafac0).color;
-        const rtlHelper = (0, $b01a7196b5650856$export$91c6e00c14e7e6fd)(opts.rtl, this.left, this.width);
-        const labelFont = (0, $b01a7196b5650856$export$34aec0b863436764)(labelOpts.font);
-        const { padding: padding } = labelOpts;
-        const fontSize = labelFont.size;
-        const halfFontSize = fontSize / 2;
-        let cursor;
+        const { options: opts, ctx: ctx, legendHitBoxes: hitboxes } = this;
+        const { font: labelFont, boxWidth: boxWidth, boxHeight: boxHeight, usePointStyle: usePointStyle, pointStyleWidth: pointStyleWidth } = this._labelLayout;
+        const defaultColor = (0, $b01a7196b5650856$export$f074adc9fbd50943).color;
+        const rtlHelper = (0, $b01a7196b5650856$export$6554612db691658e)(opts.rtl, this.left, this.width);
         this.drawTitle();
         ctx.textAlign = rtlHelper.textAlign('left');
         ctx.textBaseline = 'middle';
         ctx.lineWidth = 0.5;
         ctx.font = labelFont.string;
-        const { boxWidth: boxWidth, boxHeight: boxHeight, itemHeight: itemHeight } = $96f6c9dd9eb68c73$var$getBoxSize(labelOpts, fontSize);
         const drawLegendBox = function(x, y, legendItem) {
             if (isNaN(boxWidth) || boxWidth <= 0 || isNaN(boxHeight) || boxHeight < 0) return;
             ctx.save();
-            const lineWidth = (0, $b01a7196b5650856$export$90a7f3efeed30595)(legendItem.lineWidth, 1);
-            ctx.fillStyle = (0, $b01a7196b5650856$export$90a7f3efeed30595)(legendItem.fillStyle, defaultColor);
-            ctx.lineCap = (0, $b01a7196b5650856$export$90a7f3efeed30595)(legendItem.lineCap, 'butt');
-            ctx.lineDashOffset = (0, $b01a7196b5650856$export$90a7f3efeed30595)(legendItem.lineDashOffset, 0);
-            ctx.lineJoin = (0, $b01a7196b5650856$export$90a7f3efeed30595)(legendItem.lineJoin, 'miter');
+            const lineWidth = (0, $b01a7196b5650856$export$c18d01048907ea92)(legendItem.lineWidth, 1);
+            ctx.fillStyle = (0, $b01a7196b5650856$export$c18d01048907ea92)(legendItem.fillStyle, defaultColor);
+            ctx.lineCap = (0, $b01a7196b5650856$export$c18d01048907ea92)(legendItem.lineCap, 'butt');
+            ctx.lineDashOffset = (0, $b01a7196b5650856$export$c18d01048907ea92)(legendItem.lineDashOffset, 0);
+            ctx.lineJoin = (0, $b01a7196b5650856$export$c18d01048907ea92)(legendItem.lineJoin, 'miter');
             ctx.lineWidth = lineWidth;
-            ctx.strokeStyle = (0, $b01a7196b5650856$export$90a7f3efeed30595)(legendItem.strokeStyle, defaultColor);
-            ctx.setLineDash((0, $b01a7196b5650856$export$90a7f3efeed30595)(legendItem.lineDash, []));
-            if (labelOpts.usePointStyle) {
+            ctx.strokeStyle = (0, $b01a7196b5650856$export$c18d01048907ea92)(legendItem.strokeStyle, defaultColor);
+            ctx.setLineDash((0, $b01a7196b5650856$export$c18d01048907ea92)(legendItem.lineDash, []));
+            if (usePointStyle) {
                 const drawOptions = {
                     radius: boxHeight * Math.SQRT2 / 2,
                     pointStyle: legendItem.pointStyle,
                     rotation: legendItem.rotation,
                     borderWidth: lineWidth
                 };
-                const centerX = rtlHelper.xPlus(x, boxWidth / 2);
-                const centerY = y + halfFontSize;
-                (0, $b01a7196b5650856$export$158acd800e1ef08b)(ctx, drawOptions, centerX, centerY, labelOpts.pointStyleWidth && boxWidth);
+                (0, $b01a7196b5650856$export$995eb9fca571757)(ctx, drawOptions, x, y, pointStyleWidth && boxWidth);
             } else {
-                const yBoxTop = y + Math.max((fontSize - boxHeight) / 2, 0);
-                const xBoxLeft = rtlHelper.leftForLtr(x, boxWidth);
-                const borderRadius = (0, $b01a7196b5650856$export$28f7fcd39efa255)(legendItem.borderRadius);
+                const borderRadius = (0, $b01a7196b5650856$export$2ec5befb9e6c97d4)(legendItem.borderRadius);
                 ctx.beginPath();
-                if (Object.values(borderRadius).some((v)=>v !== 0)) (0, $b01a7196b5650856$export$92108d983e8ee699)(ctx, {
-                    x: xBoxLeft,
-                    y: yBoxTop,
+                if (Object.values(borderRadius).some((v)=>v !== 0)) (0, $b01a7196b5650856$export$efca4cbe5dd06740)(ctx, {
+                    x: x,
+                    y: y,
                     w: boxWidth,
                     h: boxHeight,
                     radius: borderRadius
                 });
-                else ctx.rect(xBoxLeft, yBoxTop, boxWidth, boxHeight);
+                else ctx.rect(x, y, boxWidth, boxHeight);
                 ctx.fill();
                 if (lineWidth !== 0) ctx.stroke();
             }
             ctx.restore();
         };
-        const fillText = function(x, y, legendItem) {
-            (0, $b01a7196b5650856$export$dc98b0b04f4c7758)(ctx, legendItem.text, x, y + itemHeight / 2, labelFont, {
-                strikethrough: legendItem.hidden,
-                textAlign: rtlHelper.textAlign(legendItem.textAlign)
-            });
-        };
-        const isHorizontal = this.isHorizontal();
-        const titleHeight = this._computeTitleHeight();
-        if (isHorizontal) cursor = {
-            x: (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, this.left + padding, this.right - lineWidths[0]),
-            y: this.top + padding + titleHeight,
-            line: 0
-        };
-        else cursor = {
-            x: this.left + padding,
-            y: (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, this.top + titleHeight + padding, this.bottom - columnSizes[0].height),
-            line: 0
-        };
-        (0, $b01a7196b5650856$export$9d398bebfec1c039)(this.ctx, opts.textDirection);
-        const lineHeight = itemHeight + padding;
+        (0, $b01a7196b5650856$export$a33b77bbdbb8366c)(this.ctx, opts.textDirection);
         this.legendItems.forEach((legendItem, i)=>{
+            const hitbox = hitboxes[i];
+            if (!hitbox) return;
+            const { _symbol: symbol, _text: text } = hitbox;
             ctx.strokeStyle = legendItem.fontColor;
             ctx.fillStyle = legendItem.fontColor;
-            const textWidth = ctx.measureText(legendItem.text).width;
-            const textAlign = rtlHelper.textAlign(legendItem.textAlign || (legendItem.textAlign = labelOpts.textAlign));
-            const width = boxWidth + halfFontSize + textWidth;
-            let x = cursor.x;
-            let y = cursor.y;
-            rtlHelper.setWidth(this.width);
-            if (isHorizontal) {
-                if (i > 0 && x + width + padding > this.right) {
-                    y = cursor.y += lineHeight;
-                    cursor.line++;
-                    x = cursor.x = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, this.left + padding, this.right - lineWidths[cursor.line]);
-                }
-            } else if (i > 0 && y + lineHeight > this.bottom) {
-                x = cursor.x = x + columnSizes[cursor.line].width + padding;
-                cursor.line++;
-                y = cursor.y = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, this.top + titleHeight + padding, this.bottom - columnSizes[cursor.line].height);
-            }
-            const realX = rtlHelper.x(x);
-            drawLegendBox(realX, y, legendItem);
-            x = (0, $b01a7196b5650856$export$890c4ad488842ce7)(textAlign, x + boxWidth + halfFontSize, isHorizontal ? x + width : this.right, opts.rtl);
-            fillText(rtlHelper.x(x), y, legendItem);
-            if (isHorizontal) cursor.x += width + padding;
-            else if (typeof legendItem.text !== 'string') {
-                const fontLineHeight = labelFont.lineHeight;
-                cursor.y += $96f6c9dd9eb68c73$var$calculateLegendItemHeight(legendItem, fontLineHeight) + padding;
-            } else cursor.y += lineHeight;
+            drawLegendBox(symbol.x, symbol.y, legendItem);
+            (0, $b01a7196b5650856$export$a05254e7c3aeba6e)(ctx, legendItem.text, text.x, text.y, labelFont, {
+                strikethrough: legendItem.hidden,
+                textAlign: text.align
+            });
         });
-        (0, $b01a7196b5650856$export$24baa2b76016ce0e)(this.ctx, opts.textDirection);
+        (0, $b01a7196b5650856$export$faec65b429be379)(this.ctx);
     }
     drawTitle() {
         const opts = this.options;
         const titleOpts = opts.title;
-        const titleFont = (0, $b01a7196b5650856$export$34aec0b863436764)(titleOpts.font);
-        const titlePadding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(titleOpts.padding);
+        const titleFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(titleOpts.font);
+        const titlePadding = (0, $b01a7196b5650856$export$a17c37559e1db147)(titleOpts.padding);
         if (!titleOpts.display) return;
-        const rtlHelper = (0, $b01a7196b5650856$export$91c6e00c14e7e6fd)(opts.rtl, this.left, this.width);
+        const rtlHelper = (0, $b01a7196b5650856$export$6554612db691658e)(opts.rtl, this.left, this.width);
         const ctx = this.ctx;
         const position = titleOpts.position;
         const halfFontSize = titleFont.size / 2;
@@ -14131,87 +14278,90 @@ class $96f6c9dd9eb68c73$var$Legend extends $96f6c9dd9eb68c73$export$db77ccec0bb4
         if (this.isHorizontal()) {
             maxWidth = Math.max(...this.lineWidths);
             y = this.top + topPaddingPlusHalfFontSize;
-            left = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(opts.align, left, this.right - maxWidth);
+            left = (0, $b01a7196b5650856$export$4368d992c4eafac0)(opts.align, left, this.right - maxWidth);
         } else {
             const maxHeight = this.columnSizes.reduce((acc, size)=>Math.max(acc, size.height), 0);
-            y = topPaddingPlusHalfFontSize + (0, $b01a7196b5650856$export$ce26c07117d59d6a)(opts.align, this.top, this.bottom - maxHeight - opts.labels.padding - this._computeTitleHeight());
+            y = topPaddingPlusHalfFontSize + (0, $b01a7196b5650856$export$4368d992c4eafac0)(opts.align, this.top, this.bottom - maxHeight - opts.labels.padding - this._computeTitleHeight());
         }
-        const x = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(position, left, left + maxWidth);
-        ctx.textAlign = rtlHelper.textAlign((0, $b01a7196b5650856$export$3c2fa207a37baaea)(position));
+        const x = (0, $b01a7196b5650856$export$4368d992c4eafac0)(position, left + titlePadding.left, left + maxWidth - titlePadding.right);
+        ctx.textAlign = rtlHelper.textAlign((0, $b01a7196b5650856$export$ce26c07117d59d6a)(position));
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = titleOpts.color;
         ctx.fillStyle = titleOpts.color;
         ctx.font = titleFont.string;
-        (0, $b01a7196b5650856$export$dc98b0b04f4c7758)(ctx, titleOpts.text, x, y, titleFont);
+        (0, $b01a7196b5650856$export$a05254e7c3aeba6e)(ctx, titleOpts.text, x, y, titleFont);
     }
     _computeTitleHeight() {
         const titleOpts = this.options.title;
-        const titleFont = (0, $b01a7196b5650856$export$34aec0b863436764)(titleOpts.font);
-        const titlePadding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(titleOpts.padding);
+        const titleFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(titleOpts.font);
+        const titlePadding = (0, $b01a7196b5650856$export$a17c37559e1db147)(titleOpts.padding);
         return titleOpts.display ? titleFont.lineHeight + titlePadding.height : 0;
+    }
+    _computeTitleWidth() {
+        const { ctx: ctx, options: { title: title } } = this;
+        if (!title.display) return 0;
+        ctx.save();
+        ctx.font = (0, $b01a7196b5650856$export$1a8f5705751d8277)(title.font).string;
+        const lines = (0, $b01a7196b5650856$export$1fbe638ecf81657e)(title.text) ? title.text : [
+            title.text
+        ];
+        let width = 0;
+        for (const line of lines)width = Math.max(width, ctx.measureText(line).width);
+        ctx.restore();
+        return width + (0, $b01a7196b5650856$export$a17c37559e1db147)(title.padding).width;
     }
     _getLegendItemAt(x, y) {
         let i, hitBox, lh;
-        if ((0, $b01a7196b5650856$export$21579262ef46735b)(x, this.left, this.right) && (0, $b01a7196b5650856$export$21579262ef46735b)(y, this.top, this.bottom)) {
+        if ((0, $b01a7196b5650856$export$df995fae86a55f06)(x, this.left, this.right) && (0, $b01a7196b5650856$export$df995fae86a55f06)(y, this.top, this.bottom)) {
             lh = this.legendHitBoxes;
             for(i = 0; i < lh.length; ++i){
                 hitBox = lh[i];
-                if ((0, $b01a7196b5650856$export$21579262ef46735b)(x, hitBox.left, hitBox.left + hitBox.width) && (0, $b01a7196b5650856$export$21579262ef46735b)(y, hitBox.top, hitBox.top + hitBox.height)) return this.legendItems[i];
+                if ((0, $b01a7196b5650856$export$df995fae86a55f06)(x, hitBox.left, hitBox.left + hitBox.width) && (0, $b01a7196b5650856$export$df995fae86a55f06)(y, hitBox.top, hitBox.top + hitBox.height)) return this.legendItems[i];
             }
         }
         return null;
     }
     handleEvent(e) {
         const opts = this.options;
-        if (!$96f6c9dd9eb68c73$var$isListened(e.type, opts)) return;
-        const hoveredItem = this._getLegendItemAt(e.x, e.y);
+        if (!$96f6c9dd9eb68c73$var$isListened(e, opts, this.chart)) return;
+        const hoveredItem = e.type === 'mouseout' ? null : this._getLegendItemAt(e.x, e.y);
         if (e.type === 'mousemove' || e.type === 'mouseout') {
             const previous = this._hoveredItem;
             const sameItem = $96f6c9dd9eb68c73$var$itemsEqual(previous, hoveredItem);
-            if (previous && !sameItem) (0, $b01a7196b5650856$export$3722cfe417b6ed86)(opts.onLeave, [
+            if (previous && !sameItem) (0, $b01a7196b5650856$export$a93c5207d687da10)(opts.onLeave, [
                 e,
                 previous,
                 this
             ], this);
             this._hoveredItem = hoveredItem;
-            if (hoveredItem && !sameItem) (0, $b01a7196b5650856$export$3722cfe417b6ed86)(opts.onHover, [
+            if (hoveredItem && !sameItem) (0, $b01a7196b5650856$export$a93c5207d687da10)(opts.onHover, [
                 e,
                 hoveredItem,
                 this
             ], this);
-        } else if (hoveredItem) (0, $b01a7196b5650856$export$3722cfe417b6ed86)(opts.onClick, [
+        } else if (hoveredItem) (0, $b01a7196b5650856$export$a93c5207d687da10)(opts.onClick, [
             e,
             hoveredItem,
             this
         ], this);
     }
 }
-function $96f6c9dd9eb68c73$var$calculateItemSize(boxWidth, labelFont, ctx, legendItem, _itemHeight) {
-    const itemWidth = $96f6c9dd9eb68c73$var$calculateItemWidth(legendItem, boxWidth, labelFont, ctx);
-    const itemHeight = $96f6c9dd9eb68c73$var$calculateItemHeight(_itemHeight, legendItem, labelFont.lineHeight);
-    return {
-        itemWidth: itemWidth,
-        itemHeight: itemHeight
-    };
-}
-function $96f6c9dd9eb68c73$var$calculateItemWidth(legendItem, boxWidth, labelFont, ctx) {
-    let legendItemText = legendItem.text;
-    if (legendItemText && typeof legendItemText !== 'string') legendItemText = legendItemText.reduce((a, b)=>a.length > b.length ? a : b);
-    return boxWidth + labelFont.size / 2 + ctx.measureText(legendItemText).width;
+function $96f6c9dd9eb68c73$var$calculateTextWidth(legendItem, ctx) {
+    const legendItemText = legendItem.text;
+    if (!(0, $b01a7196b5650856$export$1fbe638ecf81657e)(legendItemText)) return ctx.measureText(legendItemText).width;
+    let width = 0;
+    for (const line of legendItemText)width = Math.max(width, ctx.measureText(line).width);
+    return width;
 }
 function $96f6c9dd9eb68c73$var$calculateItemHeight(_itemHeight, legendItem, fontLineHeight) {
-    let itemHeight = _itemHeight;
-    if (typeof legendItem.text !== 'string') itemHeight = $96f6c9dd9eb68c73$var$calculateLegendItemHeight(legendItem, fontLineHeight);
-    return itemHeight;
+    const text = legendItem.text;
+    return (0, $b01a7196b5650856$export$1fbe638ecf81657e)(text) ? Math.max(_itemHeight, fontLineHeight * text.length) : _itemHeight;
 }
-function $96f6c9dd9eb68c73$var$calculateLegendItemHeight(legendItem, fontLineHeight) {
-    const labelHeight = legendItem.text ? legendItem.text.length : 0;
-    return fontLineHeight * labelHeight;
-}
-function $96f6c9dd9eb68c73$var$isListened(type, opts) {
+function $96f6c9dd9eb68c73$var$isListened(e, opts, chart) {
+    const type = e.type;
     if ((type === 'mousemove' || type === 'mouseout') && (opts.onHover || opts.onLeave)) return true;
-    if (opts.onClick && (type === 'click' || type === 'mouseup')) return true;
-    return false;
+    const events = opts.events || chart.options.events;
+    return Boolean(opts.onClick) && type !== 'contextmenu' && (0, $b01a7196b5650856$export$ebd11618f299a286)(e, events);
 }
 var $96f6c9dd9eb68c73$export$ed247974535929c7 = {
     id: 'legend',
@@ -14249,7 +14399,7 @@ var $96f6c9dd9eb68c73$export$ed247974535929c7 = {
         fullSize: true,
         reverse: false,
         weight: 1000,
-        onClick (e, legendItem, legend) {
+        onClick (_e, legendItem, legend) {
             const index = legendItem.datasetIndex;
             const ci = legend.chart;
             if (ci.isDatasetVisible(index)) {
@@ -14271,19 +14421,21 @@ var $96f6c9dd9eb68c73$export$ed247974535929c7 = {
                 const { labels: { usePointStyle: usePointStyle, pointStyle: pointStyle, textAlign: textAlign, color: color, useBorderRadius: useBorderRadius, borderRadius: borderRadius } } = chart.legend.options;
                 return chart._getSortedDatasetMetas().map((meta)=>{
                     const style = meta.controller.getStyle(usePointStyle ? 0 : undefined);
-                    const borderWidth = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(style.borderWidth);
+                    const borderWidth = (0, $b01a7196b5650856$export$a17c37559e1db147)(style.borderWidth);
+                    const itemPointStyle = pointStyle || style.pointStyle;
+                    const dashStyle = usePointStyle && itemPointStyle === 'line' ? meta.controller.getStyle(undefined) : style;
                     return {
                         text: datasets[meta.index].label,
                         fillStyle: style.backgroundColor,
                         fontColor: color,
                         hidden: !meta.visible,
                         lineCap: style.borderCapStyle,
-                        lineDash: style.borderDash,
-                        lineDashOffset: style.borderDashOffset,
+                        lineDash: dashStyle.borderDash,
+                        lineDashOffset: dashStyle.borderDashOffset,
                         lineJoin: style.borderJoinStyle,
                         lineWidth: (borderWidth.width + borderWidth.height) / 4,
                         strokeStyle: style.borderColor,
-                        pointStyle: pointStyle || style.pointStyle,
+                        pointStyle: itemPointStyle,
                         rotation: style.rotation,
                         textAlign: textAlign || style.textAlign,
                         borderRadius: useBorderRadius && (borderRadius || style.borderRadius),
@@ -14337,9 +14489,9 @@ class $96f6c9dd9eb68c73$var$Title extends $96f6c9dd9eb68c73$export$db77ccec0bb4c
         }
         this.width = this.right = maxWidth;
         this.height = this.bottom = maxHeight;
-        const lineCount = (0, $b01a7196b5650856$export$8b22cf2602fb60ce)(opts.text) ? opts.text.length : 1;
-        this._padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(opts.padding);
-        const textSize = lineCount * (0, $b01a7196b5650856$export$34aec0b863436764)(opts.font).lineHeight + this._padding.height;
+        const lineCount = (0, $b01a7196b5650856$export$1fbe638ecf81657e)(opts.text) ? opts.text.length : 1;
+        this._padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(opts.padding);
+        const textSize = lineCount * (0, $b01a7196b5650856$export$1a8f5705751d8277)(opts.font).lineHeight + this._padding.height;
         if (this.isHorizontal()) this.height = textSize;
         else this.width = textSize;
     }
@@ -14353,17 +14505,17 @@ class $96f6c9dd9eb68c73$var$Title extends $96f6c9dd9eb68c73$export$db77ccec0bb4c
         let rotation = 0;
         let maxWidth, titleX, titleY;
         if (this.isHorizontal()) {
-            titleX = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, left, right);
+            titleX = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, left, right);
             titleY = top + offset;
             maxWidth = right - left;
         } else {
             if (options.position === 'left') {
                 titleX = left + offset;
-                titleY = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, bottom, top);
+                titleY = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, bottom, top);
                 rotation = (0, $b01a7196b5650856$export$56c0d5a1e737357d) * -0.5;
             } else {
                 titleX = right - offset;
-                titleY = (0, $b01a7196b5650856$export$ce26c07117d59d6a)(align, top, bottom);
+                titleY = (0, $b01a7196b5650856$export$4368d992c4eafac0)(align, top, bottom);
                 rotation = (0, $b01a7196b5650856$export$56c0d5a1e737357d) * 0.5;
             }
             maxWidth = bottom - top;
@@ -14379,15 +14531,15 @@ class $96f6c9dd9eb68c73$var$Title extends $96f6c9dd9eb68c73$export$db77ccec0bb4c
         const ctx = this.ctx;
         const opts = this.options;
         if (!opts.display) return;
-        const fontOpts = (0, $b01a7196b5650856$export$34aec0b863436764)(opts.font);
+        const fontOpts = (0, $b01a7196b5650856$export$1a8f5705751d8277)(opts.font);
         const lineHeight = fontOpts.lineHeight;
         const offset = lineHeight / 2 + this._padding.top;
         const { titleX: titleX, titleY: titleY, maxWidth: maxWidth, rotation: rotation } = this._drawArgs(offset);
-        (0, $b01a7196b5650856$export$dc98b0b04f4c7758)(ctx, opts.text, 0, 0, fontOpts, {
+        (0, $b01a7196b5650856$export$a05254e7c3aeba6e)(ctx, opts.text, 0, 0, fontOpts, {
             color: opts.color,
             maxWidth: maxWidth,
             rotation: rotation,
-            textAlign: (0, $b01a7196b5650856$export$3c2fa207a37baaea)(opts.align),
+            textAlign: (0, $b01a7196b5650856$export$ce26c07117d59d6a)(opts.align),
             textBaseline: 'middle',
             translation: [
                 titleX,
@@ -14484,9 +14636,28 @@ var $96f6c9dd9eb68c73$export$d5c56664638992a4 = {
         _indexable: false
     }
 };
+function $96f6c9dd9eb68c73$var$getChartArea(tooltip) {
+    return tooltip && tooltip.chart ? tooltip.chart.chartArea : undefined;
+}
+function $96f6c9dd9eb68c73$var$getMeasurePoint(el, chartArea) {
+    const areaCenter = chartArea && el._getAreaCenter && el._getAreaCenter(chartArea);
+    return areaCenter || el.getCenterPoint();
+}
+function $96f6c9dd9eb68c73$var$getAnchorPosition(el, chartArea) {
+    const position = el.tooltipPosition();
+    const areaCenter = chartArea && el._getAreaCenter && el._getAreaCenter(chartArea);
+    if (!areaCenter) return position;
+    const center = el.getCenterPoint();
+    const base = {
+        x: 2 * center.x - position.x,
+        y: 2 * center.y - position.y
+    };
+    return (0, $b01a7196b5650856$export$e7094788287c5e9b)(position, chartArea) && (0, $b01a7196b5650856$export$e7094788287c5e9b)(base, chartArea) ? position : areaCenter;
+}
 const $96f6c9dd9eb68c73$var$positioners = {
     average (items) {
         if (!items.length) return false;
+        const chartArea = $96f6c9dd9eb68c73$var$getChartArea(this);
         let i, len;
         let xSet = new Set();
         let y = 0;
@@ -14494,7 +14665,7 @@ const $96f6c9dd9eb68c73$var$positioners = {
         for(i = 0, len = items.length; i < len; ++i){
             const el = items[i].element;
             if (el && el.hasValue()) {
-                const pos = el.tooltipPosition();
+                const pos = $96f6c9dd9eb68c73$var$getAnchorPosition(el, chartArea);
                 xSet.add(pos.x);
                 y += pos.y;
                 ++count;
@@ -14511,6 +14682,7 @@ const $96f6c9dd9eb68c73$var$positioners = {
     },
     nearest (items, eventPosition) {
         if (!items.length) return false;
+        const chartArea = $96f6c9dd9eb68c73$var$getChartArea(this);
         let x = eventPosition.x;
         let y = eventPosition.y;
         let minDistance = Number.POSITIVE_INFINITY;
@@ -14518,8 +14690,8 @@ const $96f6c9dd9eb68c73$var$positioners = {
         for(i = 0, len = items.length; i < len; ++i){
             const el = items[i].element;
             if (el && el.hasValue()) {
-                const center = el.getCenterPoint();
-                const d = (0, $b01a7196b5650856$export$cf2f7c5792f80b46)(eventPosition, center);
+                const center = $96f6c9dd9eb68c73$var$getMeasurePoint(el, chartArea);
+                const d = (0, $b01a7196b5650856$export$c9170ad7d4cd7e57)(eventPosition, center);
                 if (d < minDistance) {
                     minDistance = d;
                     nearestElement = el;
@@ -14527,7 +14699,7 @@ const $96f6c9dd9eb68c73$var$positioners = {
             }
         }
         if (nearestElement) {
-            const tp = nearestElement.tooltipPosition();
+            const tp = $96f6c9dd9eb68c73$var$getAnchorPosition(nearestElement, chartArea);
             x = tp.x;
             y = tp.y;
         }
@@ -14539,7 +14711,7 @@ const $96f6c9dd9eb68c73$var$positioners = {
 };
 function $96f6c9dd9eb68c73$var$pushOrConcat(base, toPush) {
     if (toPush) {
-        if ((0, $b01a7196b5650856$export$8b22cf2602fb60ce)(toPush)) Array.prototype.push.apply(base, toPush);
+        if ((0, $b01a7196b5650856$export$1fbe638ecf81657e)(toPush)) Array.prototype.push.apply(base, toPush);
         else base.push(toPush);
     }
     return base;
@@ -14568,13 +14740,13 @@ function $96f6c9dd9eb68c73$var$getTooltipSize(tooltip, options) {
     const ctx = tooltip.chart.ctx;
     const { body: body, footer: footer, title: title } = tooltip;
     const { boxWidth: boxWidth, boxHeight: boxHeight } = options;
-    const bodyFont = (0, $b01a7196b5650856$export$34aec0b863436764)(options.bodyFont);
-    const titleFont = (0, $b01a7196b5650856$export$34aec0b863436764)(options.titleFont);
-    const footerFont = (0, $b01a7196b5650856$export$34aec0b863436764)(options.footerFont);
+    const bodyFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(options.bodyFont);
+    const titleFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(options.titleFont);
+    const footerFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(options.footerFont);
     const titleLineCount = title.length;
     const footerLineCount = footer.length;
     const bodyLineItemCount = body.length;
-    const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(options.padding);
+    const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(options.padding);
     let height = padding.height;
     let width = 0;
     let combinedBodyLength = body.reduce((count, bodyItem)=>count + bodyItem.before.length + bodyItem.lines.length + bodyItem.after.length, 0);
@@ -14591,18 +14763,18 @@ function $96f6c9dd9eb68c73$var$getTooltipSize(tooltip, options) {
     };
     ctx.save();
     ctx.font = titleFont.string;
-    (0, $b01a7196b5650856$export$d66501df72047452)(tooltip.title, maxLineWidth);
+    (0, $b01a7196b5650856$export$f38c853ae54ed474)(tooltip.title, maxLineWidth);
     ctx.font = bodyFont.string;
-    (0, $b01a7196b5650856$export$d66501df72047452)(tooltip.beforeBody.concat(tooltip.afterBody), maxLineWidth);
+    (0, $b01a7196b5650856$export$f38c853ae54ed474)(tooltip.beforeBody.concat(tooltip.afterBody), maxLineWidth);
     widthPadding = options.displayColors ? boxWidth + 2 + options.boxPadding : 0;
-    (0, $b01a7196b5650856$export$d66501df72047452)(body, (bodyItem)=>{
-        (0, $b01a7196b5650856$export$d66501df72047452)(bodyItem.before, maxLineWidth);
-        (0, $b01a7196b5650856$export$d66501df72047452)(bodyItem.lines, maxLineWidth);
-        (0, $b01a7196b5650856$export$d66501df72047452)(bodyItem.after, maxLineWidth);
+    (0, $b01a7196b5650856$export$f38c853ae54ed474)(body, (bodyItem)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(bodyItem.before, maxLineWidth);
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(bodyItem.lines, maxLineWidth);
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(bodyItem.after, maxLineWidth);
     });
     widthPadding = 0;
     ctx.font = footerFont.string;
-    (0, $b01a7196b5650856$export$d66501df72047452)(tooltip.footer, maxLineWidth);
+    (0, $b01a7196b5650856$export$f38c853ae54ed474)(tooltip.footer, maxLineWidth);
     ctx.restore();
     width += padding.width;
     return {
@@ -14656,7 +14828,7 @@ function $96f6c9dd9eb68c73$var$getBackgroundPoint(options, size, alignment, char
     const { caretSize: caretSize, caretPadding: caretPadding, cornerRadius: cornerRadius } = options;
     const { xAlign: xAlign, yAlign: yAlign } = alignment;
     const paddingAndSize = caretSize + caretPadding;
-    const { topLeft: topLeft, topRight: topRight, bottomLeft: bottomLeft, bottomRight: bottomRight } = (0, $b01a7196b5650856$export$28f7fcd39efa255)(cornerRadius);
+    const { topLeft: topLeft, topRight: topRight, bottomLeft: bottomLeft, bottomRight: bottomRight } = (0, $b01a7196b5650856$export$2ec5befb9e6c97d4)(cornerRadius);
     let x = $96f6c9dd9eb68c73$var$alignX(size, xAlign);
     const y = $96f6c9dd9eb68c73$var$alignY(size, yAlign, paddingAndSize);
     if (yAlign === 'center') {
@@ -14665,19 +14837,19 @@ function $96f6c9dd9eb68c73$var$getBackgroundPoint(options, size, alignment, char
     } else if (xAlign === 'left') x -= Math.max(topLeft, bottomLeft) + caretSize;
     else if (xAlign === 'right') x += Math.max(topRight, bottomRight) + caretSize;
     return {
-        x: (0, $b01a7196b5650856$export$25ce5a424b770e84)(x, 0, chart.width - size.width),
-        y: (0, $b01a7196b5650856$export$25ce5a424b770e84)(y, 0, chart.height - size.height)
+        x: (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(x, 0, chart.width - size.width),
+        y: (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(y, 0, chart.height - size.height)
     };
 }
 function $96f6c9dd9eb68c73$var$getAlignedX(tooltip, align, options) {
-    const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(options.padding);
+    const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(options.padding);
     return align === 'center' ? tooltip.x + tooltip.width / 2 : align === 'right' ? tooltip.x + tooltip.width - padding.right : tooltip.x + padding.left;
 }
 function $96f6c9dd9eb68c73$var$getBeforeAfterBodyLines(callback) {
     return $96f6c9dd9eb68c73$var$pushOrConcat([], $96f6c9dd9eb68c73$var$splitNewlines(callback));
 }
 function $96f6c9dd9eb68c73$var$createTooltipContext(parent, tooltip, tooltipItems) {
-    return (0, $b01a7196b5650856$export$35e795649ee09318)(parent, {
+    return (0, $b01a7196b5650856$export$2219238a014317b0)(parent, {
         tooltip: tooltip,
         tooltipItems: tooltipItems,
         type: 'tooltip'
@@ -14708,7 +14880,7 @@ const $96f6c9dd9eb68c73$var$defaultCallbacks = {
         let label = tooltipItem.dataset.label || '';
         if (label) label += ': ';
         const value = tooltipItem.formattedValue;
-        if (!(0, $b01a7196b5650856$export$342063e11d6c3cad)(value)) label += value;
+        if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(value)) label += value;
         return label;
     },
     labelColor (tooltipItem) {
@@ -14751,6 +14923,7 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         super();
         this.opacity = 0;
         this._active = [];
+        this._activeSetByCode = false;
         this._eventPosition = undefined;
         this._size = undefined;
         this._cachedAnimations = undefined;
@@ -14812,7 +14985,7 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
     getBody(tooltipItems, options) {
         const { callbacks: callbacks } = options;
         const bodyItems = [];
-        (0, $b01a7196b5650856$export$d66501df72047452)(tooltipItems, (context)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(tooltipItems, (context)=>{
             const bodyItem = {
                 before: [],
                 lines: [],
@@ -14851,7 +15024,7 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         for(i = 0, len = active.length; i < len; ++i)tooltipItems.push($96f6c9dd9eb68c73$var$createTooltipItem(this.chart, active[i]));
         if (options.filter) tooltipItems = tooltipItems.filter((element, index, array)=>options.filter(element, index, array, data));
         if (options.itemSort) tooltipItems = tooltipItems.sort((a, b)=>options.itemSort(a, b, data));
-        (0, $b01a7196b5650856$export$d66501df72047452)(tooltipItems, (context)=>{
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(tooltipItems, (context)=>{
             const scoped = $96f6c9dd9eb68c73$var$overrideCallbacks(options.callbacks, context);
             labelColors.push($96f6c9dd9eb68c73$var$invokeCallbackWithFallback(scoped, 'labelColor', this, context));
             labelPointStyles.push($96f6c9dd9eb68c73$var$invokeCallbackWithFallback(scoped, 'labelPointStyle', this, context));
@@ -14868,13 +15041,25 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         const active = this._active;
         let properties;
         let tooltipItems = [];
-        if (!active.length) {
+        if (active.length) tooltipItems = this._createItems(options);
+        if (!tooltipItems.length) {
+            if (active.length) {
+                this.title = [];
+                this.beforeBody = [];
+                this.body = [];
+                this.afterBody = [];
+                this.footer = [];
+                const position = $96f6c9dd9eb68c73$var$positioners[options.position].call(this, active, this._eventPosition);
+                if (position !== false) {
+                    this.caretX = position.x;
+                    this.caretY = position.y;
+                }
+            }
             if (this.opacity !== 0) properties = {
                 opacity: 0
             };
         } else {
             const position = $96f6c9dd9eb68c73$var$positioners[options.position].call(this, active, this._eventPosition);
-            tooltipItems = this._createItems(options);
             this.title = this.getTitle(tooltipItems, options);
             this.beforeBody = this.getBeforeBody(tooltipItems, options);
             this.body = this.getBody(tooltipItems, options);
@@ -14914,7 +15099,7 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
     getCaretPosition(tooltipPoint, size, options) {
         const { xAlign: xAlign, yAlign: yAlign } = this;
         const { caretSize: caretSize, cornerRadius: cornerRadius } = options;
-        const { topLeft: topLeft, topRight: topRight, bottomLeft: bottomLeft, bottomRight: bottomRight } = (0, $b01a7196b5650856$export$28f7fcd39efa255)(cornerRadius);
+        const { topLeft: topLeft, topRight: topRight, bottomLeft: bottomLeft, bottomRight: bottomRight } = (0, $b01a7196b5650856$export$2ec5befb9e6c97d4)(cornerRadius);
         const { x: ptX, y: ptY } = tooltipPoint;
         const { width: width, height: height } = size;
         let x1, x2, x3, y1, y2, y3;
@@ -14963,11 +15148,11 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         const length = title.length;
         let titleFont, titleSpacing, i;
         if (length) {
-            const rtlHelper = (0, $b01a7196b5650856$export$91c6e00c14e7e6fd)(options.rtl, this.x, this.width);
+            const rtlHelper = (0, $b01a7196b5650856$export$6554612db691658e)(options.rtl, this.x, this.width);
             pt.x = $96f6c9dd9eb68c73$var$getAlignedX(this, options.titleAlign, options);
             ctx.textAlign = rtlHelper.textAlign(options.titleAlign);
             ctx.textBaseline = 'middle';
-            titleFont = (0, $b01a7196b5650856$export$34aec0b863436764)(options.titleFont);
+            titleFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(options.titleFont);
             titleSpacing = options.titleSpacing;
             ctx.fillStyle = options.titleColor;
             ctx.font = titleFont.string;
@@ -14982,7 +15167,7 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         const labelColor = this.labelColors[i];
         const labelPointStyle = this.labelPointStyles[i];
         const { boxHeight: boxHeight, boxWidth: boxWidth } = options;
-        const bodyFont = (0, $b01a7196b5650856$export$34aec0b863436764)(options.bodyFont);
+        const bodyFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(options.bodyFont);
         const colorX = $96f6c9dd9eb68c73$var$getAlignedX(this, 'left', options);
         const rtlColorX = rtlHelper.x(colorX);
         const yOffSet = boxHeight < bodyFont.lineHeight ? (bodyFont.lineHeight - boxHeight) / 2 : 0;
@@ -14998,22 +15183,22 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
             const centerY = colorY + boxHeight / 2;
             ctx.strokeStyle = options.multiKeyBackground;
             ctx.fillStyle = options.multiKeyBackground;
-            (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(ctx, drawOptions, centerX, centerY);
+            (0, $b01a7196b5650856$export$ee7c8ad385a60b7b)(ctx, drawOptions, centerX, centerY);
             ctx.strokeStyle = labelColor.borderColor;
             ctx.fillStyle = labelColor.backgroundColor;
-            (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(ctx, drawOptions, centerX, centerY);
+            (0, $b01a7196b5650856$export$ee7c8ad385a60b7b)(ctx, drawOptions, centerX, centerY);
         } else {
-            ctx.lineWidth = (0, $b01a7196b5650856$export$23f2a1d2818174ef)(labelColor.borderWidth) ? Math.max(...Object.values(labelColor.borderWidth)) : labelColor.borderWidth || 1;
+            ctx.lineWidth = (0, $b01a7196b5650856$export$3d12bd131bb975d1)(labelColor.borderWidth) ? Math.max(...Object.values(labelColor.borderWidth)) : labelColor.borderWidth || 1;
             ctx.strokeStyle = labelColor.borderColor;
             ctx.setLineDash(labelColor.borderDash || []);
             ctx.lineDashOffset = labelColor.borderDashOffset || 0;
             const outerX = rtlHelper.leftForLtr(rtlColorX, boxWidth);
             const innerX = rtlHelper.leftForLtr(rtlHelper.xPlus(rtlColorX, 1), boxWidth - 2);
-            const borderRadius = (0, $b01a7196b5650856$export$28f7fcd39efa255)(labelColor.borderRadius);
+            const borderRadius = (0, $b01a7196b5650856$export$2ec5befb9e6c97d4)(labelColor.borderRadius);
             if (Object.values(borderRadius).some((v)=>v !== 0)) {
                 ctx.beginPath();
                 ctx.fillStyle = options.multiKeyBackground;
-                (0, $b01a7196b5650856$export$92108d983e8ee699)(ctx, {
+                (0, $b01a7196b5650856$export$efca4cbe5dd06740)(ctx, {
                     x: outerX,
                     y: colorY,
                     w: boxWidth,
@@ -15024,7 +15209,7 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
                 ctx.stroke();
                 ctx.fillStyle = labelColor.backgroundColor;
                 ctx.beginPath();
-                (0, $b01a7196b5650856$export$92108d983e8ee699)(ctx, {
+                (0, $b01a7196b5650856$export$efca4cbe5dd06740)(ctx, {
                     x: innerX,
                     y: colorY + 1,
                     w: boxWidth - 2,
@@ -15045,10 +15230,10 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
     drawBody(pt, ctx, options) {
         const { body: body } = this;
         const { bodySpacing: bodySpacing, bodyAlign: bodyAlign, displayColors: displayColors, boxHeight: boxHeight, boxWidth: boxWidth, boxPadding: boxPadding } = options;
-        const bodyFont = (0, $b01a7196b5650856$export$34aec0b863436764)(options.bodyFont);
+        const bodyFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(options.bodyFont);
         let bodyLineHeight = bodyFont.lineHeight;
         let xLinePadding = 0;
-        const rtlHelper = (0, $b01a7196b5650856$export$91c6e00c14e7e6fd)(options.rtl, this.x, this.width);
+        const rtlHelper = (0, $b01a7196b5650856$export$6554612db691658e)(options.rtl, this.x, this.width);
         const fillLineOfText = function(line) {
             ctx.fillText(line, rtlHelper.x(pt.x + xLinePadding), pt.y + bodyLineHeight / 2);
             pt.y += bodyLineHeight + bodySpacing;
@@ -15060,13 +15245,13 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         ctx.font = bodyFont.string;
         pt.x = $96f6c9dd9eb68c73$var$getAlignedX(this, bodyAlignForCalculation, options);
         ctx.fillStyle = options.bodyColor;
-        (0, $b01a7196b5650856$export$d66501df72047452)(this.beforeBody, fillLineOfText);
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(this.beforeBody, fillLineOfText);
         xLinePadding = displayColors && bodyAlignForCalculation !== 'right' ? bodyAlign === 'center' ? boxWidth / 2 + boxPadding : boxWidth + 2 + boxPadding : 0;
         for(i = 0, ilen = body.length; i < ilen; ++i){
             bodyItem = body[i];
             textColor = this.labelTextColors[i];
             ctx.fillStyle = textColor;
-            (0, $b01a7196b5650856$export$d66501df72047452)(bodyItem.before, fillLineOfText);
+            (0, $b01a7196b5650856$export$f38c853ae54ed474)(bodyItem.before, fillLineOfText);
             lines = bodyItem.lines;
             if (displayColors && lines.length) {
                 this._drawColorBox(ctx, pt, i, rtlHelper, options);
@@ -15076,11 +15261,11 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
                 fillLineOfText(lines[j]);
                 bodyLineHeight = bodyFont.lineHeight;
             }
-            (0, $b01a7196b5650856$export$d66501df72047452)(bodyItem.after, fillLineOfText);
+            (0, $b01a7196b5650856$export$f38c853ae54ed474)(bodyItem.after, fillLineOfText);
         }
         xLinePadding = 0;
         bodyLineHeight = bodyFont.lineHeight;
-        (0, $b01a7196b5650856$export$d66501df72047452)(this.afterBody, fillLineOfText);
+        (0, $b01a7196b5650856$export$f38c853ae54ed474)(this.afterBody, fillLineOfText);
         pt.y -= bodySpacing;
     }
     drawFooter(pt, ctx, options) {
@@ -15088,12 +15273,12 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         const length = footer.length;
         let footerFont, i;
         if (length) {
-            const rtlHelper = (0, $b01a7196b5650856$export$91c6e00c14e7e6fd)(options.rtl, this.x, this.width);
+            const rtlHelper = (0, $b01a7196b5650856$export$6554612db691658e)(options.rtl, this.x, this.width);
             pt.x = $96f6c9dd9eb68c73$var$getAlignedX(this, options.footerAlign, options);
             pt.y += options.footerMarginTop;
             ctx.textAlign = rtlHelper.textAlign(options.footerAlign);
             ctx.textBaseline = 'middle';
-            footerFont = (0, $b01a7196b5650856$export$34aec0b863436764)(options.footerFont);
+            footerFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(options.footerFont);
             ctx.fillStyle = options.footerColor;
             ctx.font = footerFont.string;
             for(i = 0; i < length; ++i){
@@ -15106,7 +15291,7 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         const { xAlign: xAlign, yAlign: yAlign } = this;
         const { x: x, y: y } = pt;
         const { width: width, height: height } = tooltipSize;
-        const { topLeft: topLeft, topRight: topRight, bottomLeft: bottomLeft, bottomRight: bottomRight } = (0, $b01a7196b5650856$export$28f7fcd39efa255)(options.cornerRadius);
+        const { topLeft: topLeft, topRight: topRight, bottomLeft: bottomLeft, bottomRight: bottomRight } = (0, $b01a7196b5650856$export$2ec5befb9e6c97d4)(options.cornerRadius);
         ctx.fillStyle = options.backgroundColor;
         ctx.strokeStyle = options.borderColor;
         ctx.lineWidth = options.borderWidth;
@@ -15168,19 +15353,27 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
             y: this.y
         };
         opacity = Math.abs(opacity) < 1e-3 ? 0 : opacity;
-        const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(options.padding);
+        const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(options.padding);
         const hasTooltipContent = this.title.length || this.beforeBody.length || this.body.length || this.afterBody.length || this.footer.length;
         if (options.enabled && hasTooltipContent) {
             ctx.save();
             ctx.globalAlpha = opacity;
             this.drawBackground(pt, ctx, tooltipSize, options);
-            (0, $b01a7196b5650856$export$9d398bebfec1c039)(ctx, options.textDirection);
+            (0, $b01a7196b5650856$export$a33b77bbdbb8366c)(ctx, options.textDirection);
             pt.y += padding.top;
             this.drawTitle(pt, ctx, options);
             this.drawBody(pt, ctx, options);
             this.drawFooter(pt, ctx, options);
-            (0, $b01a7196b5650856$export$24baa2b76016ce0e)(ctx, options.textDirection);
+            (0, $b01a7196b5650856$export$faec65b429be379)(ctx);
             ctx.restore();
+        }
+    }
+    _dropHiddenActive() {
+        const lastActive = this._active;
+        const active = this.chart._filterActive(lastActive);
+        if (active.length !== lastActive.length) {
+            this._active = active;
+            if (this.options.enabled || this.options.external) this.update(true);
         }
     }
     getActiveElements() {
@@ -15196,8 +15389,9 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
                 element: meta.data[index],
                 index: index
             };
-        });
-        const changed = !(0, $b01a7196b5650856$export$f38c853ae54ed474)(lastActive, active);
+        }).filter(({ element: element })=>element);
+        this._activeSetByCode = true;
+        const changed = !(0, $b01a7196b5650856$export$2408f22a0fab9ae5)(lastActive, active);
         const positionChanged = this._positionChanged(active, eventPosition);
         if (changed || positionChanged) {
             this._active = active;
@@ -15213,7 +15407,9 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
         const lastActive = this._active || [];
         const active = this._getActiveElements(e, lastActive, replay, inChartArea);
         const positionChanged = this._positionChanged(active, e);
-        const changed = replay || !(0, $b01a7196b5650856$export$f38c853ae54ed474)(active, lastActive) || positionChanged;
+        const elementsChanged = !(0, $b01a7196b5650856$export$2408f22a0fab9ae5)(active, lastActive);
+        const changed = replay || elementsChanged || positionChanged;
+        if ((0, $b01a7196b5650856$export$3a6d5c9ae78a2c08)(inChartArea, replay, elementsChanged)) this._activeSetByCode = false;
         if (changed) {
             this._active = active;
             if (options.enabled || options.external) {
@@ -15229,7 +15425,7 @@ class $96f6c9dd9eb68c73$var$Tooltip extends $96f6c9dd9eb68c73$export$db77ccec0bb
     _getActiveElements(e, lastActive, replay, inChartArea) {
         const options = this.options;
         if (e.type === 'mouseout') return [];
-        if (!inChartArea) return lastActive.filter((i)=>this.chart.data.datasets[i.datasetIndex] && this.chart.getDatasetMeta(i.datasetIndex).controller.getParsed(i.index) !== undefined);
+        if (!inChartArea) return this._activeSetByCode ? this.chart._filterActive(lastActive) : [];
         const active = this.chart.getElementsAtEventForMode(e, options.mode, options, replay);
         if (options.reverse) active.reverse();
         return active;
@@ -15252,6 +15448,9 @@ var $96f6c9dd9eb68c73$export$28c660c63b792dea = {
     },
     beforeUpdate (chart, _args, options) {
         if (chart.tooltip) chart.tooltip.initialize(options);
+    },
+    afterUpdate (chart) {
+        if (chart.tooltip) chart.tooltip._dropHiddenActive();
     },
     reset (chart, _args, options) {
         if (chart.tooltip) chart.tooltip.initialize(options);
@@ -15366,23 +15565,26 @@ var $96f6c9dd9eb68c73$export$8b3ca321c77fdea6 = /*#__PURE__*/ Object.freeze({
     Title: $96f6c9dd9eb68c73$export$f99233281efd08a0,
     Tooltip: $96f6c9dd9eb68c73$export$28c660c63b792dea
 });
-const $96f6c9dd9eb68c73$var$addIfString = (labels, raw, index, addedLabels)=>{
-    if (typeof raw === 'string') {
-        index = labels.push(raw) - 1;
-        addedLabels.unshift({
-            index: index,
-            label: raw
-        });
-    } else if (isNaN(raw)) index = null;
+const $96f6c9dd9eb68c73$var$sameLabel = (a, b)=>a === b || (0, $b01a7196b5650856$export$1fbe638ecf81657e)(a) && (0, $b01a7196b5650856$export$1fbe638ecf81657e)(b) && a.length === b.length && a.every((line, i)=>line === b[i]);
+function $96f6c9dd9eb68c73$var$findLabel(labels, raw, fromEnd) {
+    if (!(0, $b01a7196b5650856$export$1fbe638ecf81657e)(raw)) return fromEnd ? labels.lastIndexOf(raw) : labels.indexOf(raw);
+    if (!fromEnd) return labels.findIndex((label)=>$96f6c9dd9eb68c73$var$sameLabel(label, raw));
+    let i = labels.length - 1;
+    while(i >= 0 && !$96f6c9dd9eb68c73$var$sameLabel(labels[i], raw))i--;
+    return i;
+}
+const $96f6c9dd9eb68c73$var$addIfLabel = (labels, raw, index)=>{
+    if (typeof raw === 'string' || (0, $b01a7196b5650856$export$1fbe638ecf81657e)(raw)) index = labels.push(raw) - 1;
+    else if (isNaN(raw)) index = null;
     return index;
 };
-function $96f6c9dd9eb68c73$var$findOrAddLabel(labels, raw, index, addedLabels) {
-    const first = labels.indexOf(raw);
-    if (first === -1) return $96f6c9dd9eb68c73$var$addIfString(labels, raw, index, addedLabels);
-    const last = labels.lastIndexOf(raw);
+function $96f6c9dd9eb68c73$var$findOrAddLabel(labels, raw, index) {
+    const first = $96f6c9dd9eb68c73$var$findLabel(labels, raw);
+    if (first === -1) return $96f6c9dd9eb68c73$var$addIfLabel(labels, raw, index);
+    const last = $96f6c9dd9eb68c73$var$findLabel(labels, raw, true);
     return first !== last ? index : first;
 }
-const $96f6c9dd9eb68c73$var$validIndex = (index, max)=>index === null ? null : (0, $b01a7196b5650856$export$25ce5a424b770e84)(Math.round(index), 0, max);
+const $96f6c9dd9eb68c73$var$validIndex = (index, max)=>index === null ? null : (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(Math.round(index), 0, max);
 function $96f6c9dd9eb68c73$var$_getLabelForValue(value) {
     const labels = this.getLabels();
     if (value >= 0 && value < labels.length) return labels[value];
@@ -15399,21 +15601,28 @@ class $96f6c9dd9eb68c73$export$29e663ba4d09fe7 extends $96f6c9dd9eb68c73$export$
         super(cfg);
         this._startValue = undefined;
         this._valueRange = 0;
-        this._addedLabels = [];
+        this._labels = undefined;
     }
     init(scaleOptions) {
-        const added = this._addedLabels;
-        if (added.length) {
-            const labels = this.getLabels();
-            for (const { index: index, label: label } of added)if (labels[index] === label) labels.splice(index, 1);
-            this._addedLabels = [];
-        }
+        this._labels = undefined;
         super.init(scaleOptions);
+        this._labels = undefined;
+    }
+    getLabels() {
+        return this._labels || (this._labels = super.getLabels().slice());
+    }
+    beforeLayout() {
+        super.beforeLayout();
+        const options = this.options;
+        this._userMin = this.parse(options.min);
+        this._userMax = this.parse(options.max);
+        this._suggestedMin = this.parse(options.suggestedMin);
+        this._suggestedMax = this.parse(options.suggestedMax);
     }
     parse(raw, index) {
-        if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(raw)) return null;
+        if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(raw)) return null;
         const labels = this.getLabels();
-        index = isFinite(index) && labels[index] === raw ? index : $96f6c9dd9eb68c73$var$findOrAddLabel(labels, raw, (0, $b01a7196b5650856$export$90a7f3efeed30595)(index, raw), this._addedLabels);
+        index = isFinite(index) && $96f6c9dd9eb68c73$var$sameLabel(labels[index], raw) ? index : $96f6c9dd9eb68c73$var$findOrAddLabel(labels, raw, (0, $b01a7196b5650856$export$c18d01048907ea92)(index, raw));
         return $96f6c9dd9eb68c73$var$validIndex(index, labels.length - 1);
     }
     determineDataLimits() {
@@ -15463,6 +15672,10 @@ class $96f6c9dd9eb68c73$export$29e663ba4d09fe7 extends $96f6c9dd9eb68c73$export$
         return this.bottom;
     }
 }
+function $96f6c9dd9eb68c73$var$isWholeStepCount(lo, hi, step) {
+    const epsilon = Math.max((Math.abs(hi) + Math.abs(lo)) / step * 2 * Number.EPSILON, 1e-14);
+    return (0, $b01a7196b5650856$export$2e2af4578d910ddf)((hi - lo) / step, epsilon);
+}
 function $96f6c9dd9eb68c73$var$generateTicks$1(generationOptions, dataRange) {
     const ticks = [];
     const MIN_SPACING = 1e-14;
@@ -15470,11 +15683,11 @@ function $96f6c9dd9eb68c73$var$generateTicks$1(generationOptions, dataRange) {
     const unit = step || 1;
     const maxSpaces = maxTicks - 1;
     const { min: rmin, max: rmax } = dataRange;
-    const minDefined = !(0, $b01a7196b5650856$export$342063e11d6c3cad)(min);
-    const maxDefined = !(0, $b01a7196b5650856$export$342063e11d6c3cad)(max);
-    const countDefined = !(0, $b01a7196b5650856$export$342063e11d6c3cad)(count);
+    const minDefined = !(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(min);
+    const maxDefined = !(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(max);
+    const countDefined = !(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(count);
     const minSpacing = (rmax - rmin) / (maxDigits + 1);
-    let spacing = (0, $b01a7196b5650856$export$b9a6b53f9be3734)((rmax - rmin) / maxSpaces / unit) * unit;
+    let spacing = (0, $b01a7196b5650856$export$cf2f7c5792f80b46)((rmax - rmin) / maxSpaces / unit) * unit;
     let factor, niceMin, niceMax, numSpaces;
     if (spacing < MIN_SPACING && !minDefined && !maxDefined) return [
         {
@@ -15485,19 +15698,20 @@ function $96f6c9dd9eb68c73$var$generateTicks$1(generationOptions, dataRange) {
         }
     ];
     numSpaces = Math.ceil(rmax / spacing) - Math.floor(rmin / spacing);
-    if (numSpaces > maxSpaces) spacing = (0, $b01a7196b5650856$export$b9a6b53f9be3734)(numSpaces * spacing / maxSpaces / unit) * unit;
-    if (!(0, $b01a7196b5650856$export$342063e11d6c3cad)(precision)) {
+    if (numSpaces > maxSpaces) spacing = (0, $b01a7196b5650856$export$cf2f7c5792f80b46)(numSpaces * spacing / maxSpaces / unit) * unit;
+    if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(precision)) {
         factor = Math.pow(10, precision);
         spacing = Math.ceil(spacing * factor) / factor;
     }
     if (bounds === 'ticks') {
-        niceMin = Math.floor(rmin / spacing) * spacing;
-        niceMax = Math.ceil(rmax / spacing) * spacing;
+        const spacingFactor = Math.pow(10, (0, $b01a7196b5650856$export$ffb5f4729a158638)(spacing));
+        niceMin = (0, $b01a7196b5650856$export$21579262ef46735b)(Math.round(Math.floor(rmin / spacing) * spacing * spacingFactor) / spacingFactor, rmin);
+        niceMax = (0, $b01a7196b5650856$export$21579262ef46735b)(Math.round(Math.ceil(rmax / spacing) * spacing * spacingFactor) / spacingFactor, rmax);
     } else {
         niceMin = rmin;
         niceMax = rmax;
     }
-    if (minDefined && maxDefined && step && (0, $b01a7196b5650856$export$a05254e7c3aeba6e)((max - min) / step, spacing / 1000)) {
+    if (minDefined && maxDefined && step && $96f6c9dd9eb68c73$var$isWholeStepCount(min, max, step)) {
         numSpaces = Math.round(Math.min((max - min) / spacing, maxTicks));
         spacing = (max - min) / numSpaces;
         niceMin = min;
@@ -15509,11 +15723,27 @@ function $96f6c9dd9eb68c73$var$generateTicks$1(generationOptions, dataRange) {
         spacing = (niceMax - niceMin) / numSpaces;
     } else {
         numSpaces = (niceMax - niceMin) / spacing;
-        if ((0, $b01a7196b5650856$export$23ebac1979863676)(numSpaces, Math.round(numSpaces), spacing / 1000)) numSpaces = Math.round(numSpaces);
+        if ($96f6c9dd9eb68c73$var$isWholeStepCount(niceMin, niceMax, spacing)) numSpaces = Math.round(numSpaces);
         else numSpaces = Math.ceil(numSpaces);
     }
-    const decimalPlaces = Math.max((0, $b01a7196b5650856$export$91477dc880baac21)(spacing), (0, $b01a7196b5650856$export$91477dc880baac21)(niceMin));
-    factor = Math.pow(10, (0, $b01a7196b5650856$export$342063e11d6c3cad)(precision) ? decimalPlaces : precision);
+    if (!(0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(numSpaces) || !(0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(spacing)) return [
+        {
+            value: niceMin
+        },
+        {
+            value: niceMax
+        }
+    ];
+    const decimalPlaces = Math.max((0, $b01a7196b5650856$export$ffb5f4729a158638)(spacing), (0, $b01a7196b5650856$export$ffb5f4729a158638)(niceMin));
+    factor = Math.pow(10, (0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(precision) ? decimalPlaces : precision);
+    if (!(0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(Math.max(Math.abs(niceMin), Math.abs(niceMax)) * factor)) return [
+        {
+            value: niceMin
+        },
+        {
+            value: niceMax
+        }
+    ];
     niceMin = Math.round(niceMin * factor) / factor;
     niceMax = Math.round(niceMax * factor) / factor;
     let j = 0;
@@ -15523,7 +15753,7 @@ function $96f6c9dd9eb68c73$var$generateTicks$1(generationOptions, dataRange) {
                 value: min
             });
             if (niceMin < min) j++;
-            if ((0, $b01a7196b5650856$export$23ebac1979863676)(Math.round((niceMin + j * spacing) * factor) / factor, min, $96f6c9dd9eb68c73$var$relativeLabelSize(min, minSpacing, generationOptions))) j++;
+            if ((0, $b01a7196b5650856$export$a8550f7dbe79f93a)(Math.round((niceMin + j * spacing) * factor) / factor, min, $96f6c9dd9eb68c73$var$relativeLabelSize(min, minSpacing, generationOptions))) j++;
         } else if (niceMin < min) j++;
     }
     for(; j < numSpaces; ++j){
@@ -15534,17 +15764,19 @@ function $96f6c9dd9eb68c73$var$generateTicks$1(generationOptions, dataRange) {
         });
     }
     if (maxDefined && includeBounds && niceMax !== max) {
-        if (ticks.length && (0, $b01a7196b5650856$export$23ebac1979863676)(ticks[ticks.length - 1].value, max, $96f6c9dd9eb68c73$var$relativeLabelSize(max, minSpacing, generationOptions))) ticks[ticks.length - 1].value = max;
+        if (ticks.length && (0, $b01a7196b5650856$export$a8550f7dbe79f93a)(ticks[ticks.length - 1].value, max, $96f6c9dd9eb68c73$var$relativeLabelSize(max, minSpacing, generationOptions))) ticks[ticks.length - 1].value = max;
         else ticks.push({
             value: max
         });
-    } else if (!maxDefined || niceMax === max) ticks.push({
-        value: niceMax
-    });
+    } else if (!maxDefined || niceMax === max) {
+        if (!ticks.length || ticks[ticks.length - 1].value !== niceMax) ticks.push({
+            value: niceMax
+        });
+    }
     return ticks;
 }
 function $96f6c9dd9eb68c73$var$relativeLabelSize(value, minSpacing, { horizontal: horizontal, minRotation: minRotation }) {
-    const rad = (0, $b01a7196b5650856$export$625550452a3fa3ec)(minRotation);
+    const rad = (0, $b01a7196b5650856$export$8c78c7c36408ea29)(minRotation);
     const ratio = (horizontal ? Math.sin(rad) : Math.cos(rad)) || 0.001;
     const length = 0.75 * minSpacing * ('' + value).length;
     return Math.min(minSpacing / ratio, length);
@@ -15559,8 +15791,8 @@ class $96f6c9dd9eb68c73$var$LinearScaleBase extends $96f6c9dd9eb68c73$export$d60
         this._valueRange = 0;
     }
     parse(raw, index) {
-        if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(raw)) return null;
-        if ((typeof raw === 'number' || raw instanceof Number) && !isFinite(+raw)) return null;
+        if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(raw)) return null;
+        if ((typeof raw === 'number' || raw instanceof Number) && !(0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(+raw)) return null;
         return +raw;
     }
     handleTickRangeOptions() {
@@ -15570,8 +15802,8 @@ class $96f6c9dd9eb68c73$var$LinearScaleBase extends $96f6c9dd9eb68c73$export$d60
         const setMin = (v)=>min = minDefined ? min : v;
         const setMax = (v)=>max = maxDefined ? max : v;
         if (beginAtZero) {
-            const minSign = (0, $b01a7196b5650856$export$2408f22a0fab9ae5)(min);
-            const maxSign = (0, $b01a7196b5650856$export$2408f22a0fab9ae5)(max);
+            const minSign = (0, $b01a7196b5650856$export$f96d196f7728bb5)(min);
+            const maxSign = (0, $b01a7196b5650856$export$f96d196f7728bb5)(max);
             if (minSign < 0 && maxSign < 0) setMax(0);
             else if (minSign > 0 && maxSign > 0) setMin(0);
         }
@@ -15588,7 +15820,8 @@ class $96f6c9dd9eb68c73$var$LinearScaleBase extends $96f6c9dd9eb68c73$export$d60
         let { maxTicksLimit: maxTicksLimit, stepSize: stepSize } = tickOpts;
         let maxTicks;
         if (stepSize) {
-            maxTicks = Math.ceil(this.max / stepSize) - Math.floor(this.min / stepSize) + 1;
+            const { min: min, max: max } = this._range || this;
+            maxTicks = Math.ceil(max / stepSize) - Math.floor(min / stepSize) + 1;
             if (maxTicks > 1000) {
                 console.warn(`scales.${this.id}.ticks.stepSize: ${stepSize} would result generating up to ${maxTicks} ticks. Limiting to 1000.`);
                 maxTicks = 1000;
@@ -15623,7 +15856,7 @@ class $96f6c9dd9eb68c73$var$LinearScaleBase extends $96f6c9dd9eb68c73$export$d60
         };
         const dataRange = this._range || this;
         const ticks = $96f6c9dd9eb68c73$var$generateTicks$1(numericGeneratorOptions, dataRange);
-        if (opts.bounds === 'ticks') (0, $b01a7196b5650856$export$a33b77bbdbb8366c)(ticks, this, 'value');
+        if (opts.bounds === 'ticks') (0, $b01a7196b5650856$export$8743009a87fcb00f)(ticks, this, 'value');
         if (opts.reverse) {
             ticks.reverse();
             this.start = this.max;
@@ -15649,26 +15882,26 @@ class $96f6c9dd9eb68c73$var$LinearScaleBase extends $96f6c9dd9eb68c73$export$d60
         this._valueRange = end - start;
     }
     getLabelForValue(value) {
-        return (0, $b01a7196b5650856$export$ae1af26003f05816)(value, this.chart.options.locale, this.options.ticks.format);
+        return (0, $b01a7196b5650856$export$1a82df3d29112e01)(value, this.chart.options.locale, this.options.ticks.format);
     }
 }
 class $96f6c9dd9eb68c73$export$e7f4e5e8656f0b93 extends $96f6c9dd9eb68c73$var$LinearScaleBase {
     static id = 'linear';
     static defaults = {
         ticks: {
-            callback: (0, $b01a7196b5650856$export$9f4f30ee63539e24).formatters.numeric
+            callback: (0, $b01a7196b5650856$export$7060da4b5db56fb9).formatters.numeric
         }
     };
     determineDataLimits() {
         const { min: min, max: max } = this.getMinMax(true);
-        this.min = (0, $b01a7196b5650856$export$39b482c5e57630a8)(min) ? min : 0;
-        this.max = (0, $b01a7196b5650856$export$39b482c5e57630a8)(max) ? max : 1;
+        this.min = (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(min) ? min : 0;
+        this.max = (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(max) ? max : 1;
         this.handleTickRangeOptions();
     }
     computeTickLimit() {
         const horizontal = this.isHorizontal();
         const length = horizontal ? this.width : this.height;
-        const minRotation = (0, $b01a7196b5650856$export$625550452a3fa3ec)(this.options.ticks.minRotation);
+        const minRotation = (0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.options.ticks.minRotation);
         const ratio = (horizontal ? Math.sin(minRotation) : Math.cos(minRotation)) || 0.001;
         const tickFont = this._resolveTickFontOptions(0);
         return Math.ceil(length / Math.min(40, tickFont.lineHeight / ratio));
@@ -15680,7 +15913,7 @@ class $96f6c9dd9eb68c73$export$e7f4e5e8656f0b93 extends $96f6c9dd9eb68c73$var$Li
         return this._startValue + this.getDecimalForPixel(pixel) * this._valueRange;
     }
 }
-const $96f6c9dd9eb68c73$var$log10Floor = (v)=>Math.floor((0, $b01a7196b5650856$export$faec65b429be379)(v));
+const $96f6c9dd9eb68c73$var$log10Floor = (v)=>Math.floor((0, $b01a7196b5650856$export$890c4ad488842ce7)(v));
 const $96f6c9dd9eb68c73$var$changeExponent = (v, m)=>Math.pow(10, $96f6c9dd9eb68c73$var$log10Floor(v) + m);
 function $96f6c9dd9eb68c73$var$isMajor(tickVal) {
     const remain = tickVal / Math.pow(10, $96f6c9dd9eb68c73$var$log10Floor(tickVal));
@@ -15700,17 +15933,17 @@ function $96f6c9dd9eb68c73$var$startExp(min, max) {
     return Math.min(rangeExp, $96f6c9dd9eb68c73$var$log10Floor(min));
 }
 function $96f6c9dd9eb68c73$var$generateTicks(generationOptions, { min: min, max: max }) {
-    min = (0, $b01a7196b5650856$export$c4ce752e73470fba)(generationOptions.min, min);
+    min = (0, $b01a7196b5650856$export$21579262ef46735b)(generationOptions.min, min);
     const ticks = [];
     const minExp = $96f6c9dd9eb68c73$var$log10Floor(min);
     let exp = $96f6c9dd9eb68c73$var$startExp(min, max);
     let precision = exp < 0 ? Math.pow(10, Math.abs(exp)) : 1;
     const stepSize = Math.pow(10, exp);
     const base = minExp > exp ? Math.pow(10, minExp) : 0;
-    const start = Math.round((min - base) * precision) / precision;
+    const start = Math.round((min - base) * precision);
     const offset = Math.floor((min - base) / stepSize / 10) * stepSize * 10;
-    let significand = Math.floor((start - offset) / Math.pow(10, exp));
-    let value = (0, $b01a7196b5650856$export$c4ce752e73470fba)(generationOptions.min, Math.round((base + offset + significand * Math.pow(10, exp)) * precision) / precision);
+    let significand = Math.floor((start - Math.round(offset * precision)) / Math.round(stepSize * precision));
+    let value = (0, $b01a7196b5650856$export$21579262ef46735b)(generationOptions.min, Math.round((base + offset + significand * Math.pow(10, exp)) * precision) / precision);
     while(value < max){
         ticks.push({
             value: value,
@@ -15726,7 +15959,7 @@ function $96f6c9dd9eb68c73$var$generateTicks(generationOptions, { min: min, max:
         }
         value = Math.round((base + offset + significand * Math.pow(10, exp)) * precision) / precision;
     }
-    const lastTick = (0, $b01a7196b5650856$export$c4ce752e73470fba)(generationOptions.max, value);
+    const lastTick = (0, $b01a7196b5650856$export$21579262ef46735b)(generationOptions.max, value);
     ticks.push({
         value: lastTick,
         major: $96f6c9dd9eb68c73$var$isMajor(lastTick),
@@ -15738,7 +15971,7 @@ class $96f6c9dd9eb68c73$export$85295eaf7cb3ac3e extends $96f6c9dd9eb68c73$export
     static id = 'logarithmic';
     static defaults = {
         ticks: {
-            callback: (0, $b01a7196b5650856$export$9f4f30ee63539e24).formatters.logarithmic,
+            callback: (0, $b01a7196b5650856$export$7060da4b5db56fb9).formatters.logarithmic,
             major: {
                 enabled: true
             }
@@ -15760,14 +15993,14 @@ class $96f6c9dd9eb68c73$export$85295eaf7cb3ac3e extends $96f6c9dd9eb68c73$export
             this._zero = true;
             return undefined;
         }
-        return (0, $b01a7196b5650856$export$39b482c5e57630a8)(value) && value > 0 ? value : null;
+        return (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(value) && value > 0 ? value : null;
     }
     determineDataLimits() {
         const { min: min, max: max } = this.getMinMax(true);
-        this.min = (0, $b01a7196b5650856$export$39b482c5e57630a8)(min) ? Math.max(0, min) : null;
-        this.max = (0, $b01a7196b5650856$export$39b482c5e57630a8)(max) ? Math.max(0, max) : null;
+        this.min = (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(min) ? Math.max(0, min) : null;
+        this.max = (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(max) ? Math.max(0, max) : null;
         if (this.options.beginAtZero) this._zero = true;
-        if (this._zero && this.min !== this._suggestedMin && !(0, $b01a7196b5650856$export$39b482c5e57630a8)(this._userMin)) this.min = min === $96f6c9dd9eb68c73$var$changeExponent(this.min, 0) ? $96f6c9dd9eb68c73$var$changeExponent(this.min, -1) : $96f6c9dd9eb68c73$var$changeExponent(this.min, 0);
+        if (this._zero && this.min !== this._suggestedMin && !(0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(this._userMin)) this.min = min === $96f6c9dd9eb68c73$var$changeExponent(this.min, 0) ? $96f6c9dd9eb68c73$var$changeExponent(this.min, -1) : $96f6c9dd9eb68c73$var$changeExponent(this.min, 0);
         this.handleTickRangeOptions();
     }
     handleTickRangeOptions() {
@@ -15797,7 +16030,7 @@ class $96f6c9dd9eb68c73$export$85295eaf7cb3ac3e extends $96f6c9dd9eb68c73$export
             max: this._userMax
         };
         const ticks = $96f6c9dd9eb68c73$var$generateTicks(generationOptions, this);
-        if (opts.bounds === 'ticks') (0, $b01a7196b5650856$export$a33b77bbdbb8366c)(ticks, this, 'value');
+        if (opts.bounds === 'ticks') (0, $b01a7196b5650856$export$8743009a87fcb00f)(ticks, this, 'value');
         if (opts.reverse) {
             ticks.reverse();
             this.start = this.max;
@@ -15809,18 +16042,21 @@ class $96f6c9dd9eb68c73$export$85295eaf7cb3ac3e extends $96f6c9dd9eb68c73$export
         return ticks;
     }
     getLabelForValue(value) {
-        return value === undefined ? '0' : (0, $b01a7196b5650856$export$ae1af26003f05816)(value, this.chart.options.locale, this.options.ticks.format);
+        return value === undefined ? '0' : (0, $b01a7196b5650856$export$1a82df3d29112e01)(value, this.chart.options.locale, this.options.ticks.format);
     }
     configure() {
         const start = this.min;
         super.configure();
-        this._startValue = (0, $b01a7196b5650856$export$faec65b429be379)(start);
-        this._valueRange = (0, $b01a7196b5650856$export$faec65b429be379)(this.max) - (0, $b01a7196b5650856$export$faec65b429be379)(start);
+        this._startValue = (0, $b01a7196b5650856$export$890c4ad488842ce7)(start);
+        this._valueRange = (0, $b01a7196b5650856$export$890c4ad488842ce7)(this.max) - (0, $b01a7196b5650856$export$890c4ad488842ce7)(start);
+    }
+    _valueToAxis(value) {
+        return (0, $b01a7196b5650856$export$890c4ad488842ce7)(value);
     }
     getPixelForValue(value) {
         if (value === undefined || value === 0) value = this.min;
         if (value === null || isNaN(value)) return NaN;
-        return this.getPixelForDecimal(value === this.min ? 0 : ((0, $b01a7196b5650856$export$faec65b429be379)(value) - this._startValue) / this._valueRange);
+        return this.getPixelForDecimal(value === this.min ? 0 : ((0, $b01a7196b5650856$export$890c4ad488842ce7)(value) - this._startValue) / this._valueRange);
     }
     getValueForPixel(pixel) {
         const decimal = this.getDecimalForPixel(pixel);
@@ -15830,17 +16066,17 @@ class $96f6c9dd9eb68c73$export$85295eaf7cb3ac3e extends $96f6c9dd9eb68c73$export
 function $96f6c9dd9eb68c73$var$getTickBackdropHeight(opts) {
     const tickOpts = opts.ticks;
     if (tickOpts.display && opts.display) {
-        const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(tickOpts.backdropPadding);
-        return (0, $b01a7196b5650856$export$90a7f3efeed30595)(tickOpts.font && tickOpts.font.size, (0, $b01a7196b5650856$export$4368d992c4eafac0).font.size) + padding.height;
+        const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(tickOpts.backdropPadding);
+        return (0, $b01a7196b5650856$export$c18d01048907ea92)(tickOpts.font && tickOpts.font.size, (0, $b01a7196b5650856$export$f074adc9fbd50943).font.size) + padding.height;
     }
     return 0;
 }
 function $96f6c9dd9eb68c73$var$measureLabelSize(ctx, font, label) {
-    label = (0, $b01a7196b5650856$export$8b22cf2602fb60ce)(label) ? label : [
+    label = (0, $b01a7196b5650856$export$1fbe638ecf81657e)(label) ? label : [
         label
     ];
     return {
-        w: (0, $b01a7196b5650856$export$c03999cb2f36933f)(ctx, font.string, label),
+        w: (0, $b01a7196b5650856$export$d66501df72047452)(ctx, font.string, label),
         h: label.length * font.lineHeight
     };
 }
@@ -15875,11 +16111,11 @@ function $96f6c9dd9eb68c73$var$fitWithPointLabels(scale) {
         const opts = pointLabelOpts.setContext(scale.getPointLabelContext(i));
         padding[i] = opts.padding;
         const pointPosition = scale.getPointPosition(i, scale.drawingArea + padding[i], additionalAngle);
-        const plFont = (0, $b01a7196b5650856$export$34aec0b863436764)(opts.font);
+        const plFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(opts.font);
         const textSize = $96f6c9dd9eb68c73$var$measureLabelSize(scale.ctx, plFont, scale._pointLabels[i]);
         labelSizes[i] = textSize;
-        const angleRadians = (0, $b01a7196b5650856$export$ab83b03e4111b1d0)(scale.getIndexAngle(i) + additionalAngle);
-        const angle = Math.round((0, $b01a7196b5650856$export$3a6d5c9ae78a2c08)(angleRadians));
+        const angleRadians = (0, $b01a7196b5650856$export$a07804094c3ecf2d)(scale.getIndexAngle(i) + additionalAngle);
+        const angle = Math.round((0, $b01a7196b5650856$export$1ee57be6f6687d2c)(angleRadians));
         const hLimits = $96f6c9dd9eb68c73$var$determineLimits(angle, pointPosition.x, textSize.w, 0, 180);
         const vLimits = $96f6c9dd9eb68c73$var$determineLimits(angle, pointPosition.y, textSize.h, 90, 270);
         $96f6c9dd9eb68c73$var$updateLimits(limits, orig, angleRadians, hLimits, vLimits);
@@ -15911,7 +16147,7 @@ function $96f6c9dd9eb68c73$var$createPointLabelItem(scale, index, itemOpts) {
     const outerDistance = scale.drawingArea;
     const { extra: extra, additionalAngle: additionalAngle, padding: padding, size: size } = itemOpts;
     const pointLabelPosition = scale.getPointPosition(index, outerDistance + extra + padding, additionalAngle);
-    const angle = Math.round((0, $b01a7196b5650856$export$3a6d5c9ae78a2c08)((0, $b01a7196b5650856$export$ab83b03e4111b1d0)(pointLabelPosition.angle + (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd))));
+    const angle = Math.round((0, $b01a7196b5650856$export$1ee57be6f6687d2c)((0, $b01a7196b5650856$export$a07804094c3ecf2d)(pointLabelPosition.angle + (0, $b01a7196b5650856$export$7f8ddf7c7c20b3cd))));
     const y = $96f6c9dd9eb68c73$var$yForAngle(pointLabelPosition.y, size.h, angle);
     const textAlign = $96f6c9dd9eb68c73$var$getTextAlignForAngle(angle);
     const left = $96f6c9dd9eb68c73$var$leftForTextAlign(pointLabelPosition.x, size.w, textAlign);
@@ -15984,9 +16220,9 @@ function $96f6c9dd9eb68c73$var$yForAngle(y, h, angle) {
 function $96f6c9dd9eb68c73$var$drawPointLabelBox(ctx, opts, item) {
     const { left: left, top: top, right: right, bottom: bottom } = item;
     const { backdropColor: backdropColor } = opts;
-    if (!(0, $b01a7196b5650856$export$342063e11d6c3cad)(backdropColor)) {
-        const borderRadius = (0, $b01a7196b5650856$export$28f7fcd39efa255)(opts.borderRadius);
-        const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(opts.backdropPadding);
+    if (!(0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(backdropColor)) {
+        const borderRadius = (0, $b01a7196b5650856$export$2ec5befb9e6c97d4)(opts.borderRadius);
+        const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(opts.backdropPadding);
         ctx.fillStyle = backdropColor;
         const backdropLeft = left - padding.left;
         const backdropTop = top - padding.top;
@@ -15994,7 +16230,7 @@ function $96f6c9dd9eb68c73$var$drawPointLabelBox(ctx, opts, item) {
         const backdropHeight = bottom - top + padding.height;
         if (Object.values(borderRadius).some((v)=>v !== 0)) {
             ctx.beginPath();
-            (0, $b01a7196b5650856$export$92108d983e8ee699)(ctx, {
+            (0, $b01a7196b5650856$export$efca4cbe5dd06740)(ctx, {
                 x: backdropLeft,
                 y: backdropTop,
                 w: backdropWidth,
@@ -16012,9 +16248,9 @@ function $96f6c9dd9eb68c73$var$drawPointLabels(scale, labelCount) {
         if (!item.visible) continue;
         const optsAtIndex = pointLabels.setContext(scale.getPointLabelContext(i));
         $96f6c9dd9eb68c73$var$drawPointLabelBox(ctx, optsAtIndex, item);
-        const plFont = (0, $b01a7196b5650856$export$34aec0b863436764)(optsAtIndex.font);
+        const plFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(optsAtIndex.font);
         const { x: x, y: y, textAlign: textAlign } = item;
-        (0, $b01a7196b5650856$export$dc98b0b04f4c7758)(ctx, scale._pointLabels[i], x, y + plFont.lineHeight / 2, plFont, {
+        (0, $b01a7196b5650856$export$a05254e7c3aeba6e)(ctx, scale._pointLabels[i], x, y + plFont.lineHeight / 2, plFont, {
             color: optsAtIndex.color,
             textAlign: textAlign,
             textBaseline: 'middle'
@@ -16050,7 +16286,7 @@ function $96f6c9dd9eb68c73$var$drawRadiusLine(scale, gridLineOpts, radius, label
     ctx.restore();
 }
 function $96f6c9dd9eb68c73$var$createPointLabelContext(parent, index, label) {
-    return (0, $b01a7196b5650856$export$35e795649ee09318)(parent, {
+    return (0, $b01a7196b5650856$export$2219238a014317b0)(parent, {
         label: label,
         index: index,
         type: 'pointLabel'
@@ -16074,7 +16310,7 @@ class $96f6c9dd9eb68c73$export$cfafc36d95386d38 extends $96f6c9dd9eb68c73$var$Li
         startAngle: 0,
         ticks: {
             showLabelBackdrop: true,
-            callback: (0, $b01a7196b5650856$export$9f4f30ee63539e24).formatters.numeric
+            callback: (0, $b01a7196b5650856$export$7060da4b5db56fb9).formatters.numeric
         },
         pointLabels: {
             backdropColor: undefined,
@@ -16109,7 +16345,7 @@ class $96f6c9dd9eb68c73$export$cfafc36d95386d38 extends $96f6c9dd9eb68c73$var$Li
         this._pointLabelItems = [];
     }
     setDimensions() {
-        const padding = this._padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)($96f6c9dd9eb68c73$var$getTickBackdropHeight(this.options) / 2);
+        const padding = this._padding = (0, $b01a7196b5650856$export$a17c37559e1db147)($96f6c9dd9eb68c73$var$getTickBackdropHeight(this.options) / 2);
         const w = this.width = this.maxWidth - padding.width;
         const h = this.height = this.maxHeight - padding.height;
         this.xCenter = Math.floor(this.left + w / 2 + padding.left);
@@ -16118,8 +16354,8 @@ class $96f6c9dd9eb68c73$export$cfafc36d95386d38 extends $96f6c9dd9eb68c73$var$Li
     }
     determineDataLimits() {
         const { min: min, max: max } = this.getMinMax(false);
-        this.min = (0, $b01a7196b5650856$export$39b482c5e57630a8)(min) && !isNaN(min) ? min : 0;
-        this.max = (0, $b01a7196b5650856$export$39b482c5e57630a8)(max) && !isNaN(max) ? max : 0;
+        this.min = (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(min) && !isNaN(min) ? min : 0;
+        this.max = (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(max) && !isNaN(max) ? max : 0;
         this.handleTickRangeOptions();
     }
     computeTickLimit() {
@@ -16128,7 +16364,7 @@ class $96f6c9dd9eb68c73$export$cfafc36d95386d38 extends $96f6c9dd9eb68c73$var$Li
     generateTickLabels(ticks) {
         $96f6c9dd9eb68c73$var$LinearScaleBase.prototype.generateTickLabels.call(this, ticks);
         this._pointLabels = this.getLabels().map((value, index)=>{
-            const label = (0, $b01a7196b5650856$export$3722cfe417b6ed86)(this.options.pointLabels.callback, [
+            const label = (0, $b01a7196b5650856$export$a93c5207d687da10)(this.options.pointLabels.callback, [
                 value,
                 index
             ], this);
@@ -16148,16 +16384,16 @@ class $96f6c9dd9eb68c73$export$cfafc36d95386d38 extends $96f6c9dd9eb68c73$var$Li
     getIndexAngle(index) {
         const angleMultiplier = (0, $b01a7196b5650856$export$971d5caa766a69d7) / (this._pointLabels.length || 1);
         const startAngle = this.options.startAngle || 0;
-        return (0, $b01a7196b5650856$export$ab83b03e4111b1d0)(index * angleMultiplier + (0, $b01a7196b5650856$export$625550452a3fa3ec)(startAngle));
+        return (0, $b01a7196b5650856$export$a07804094c3ecf2d)(index * angleMultiplier + (0, $b01a7196b5650856$export$8c78c7c36408ea29)(startAngle));
     }
     getDistanceFromCenterForValue(value) {
-        if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(value)) return NaN;
+        if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(value)) return NaN;
         const scalingFactor = this.drawingArea / (this.max - this.min);
         if (this.options.reverse) return (this.max - value) * scalingFactor;
         return (value - this.min) * scalingFactor;
     }
     getValueForDistanceFromCenter(distance) {
-        if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(distance)) return NaN;
+        if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(distance)) return NaN;
         const scaledDistance = distance / (this.drawingArea / (this.max - this.min));
         return this.options.reverse ? this.max - scaledDistance : this.min + scaledDistance;
     }
@@ -16256,16 +16492,16 @@ class $96f6c9dd9eb68c73$export$cfafc36d95386d38 extends $96f6c9dd9eb68c73$var$Li
         this.ticks.forEach((tick, index)=>{
             if (index === 0 && this.min >= 0 && !opts.reverse) return;
             const optsAtIndex = tickOpts.setContext(this.getContext(index));
-            const tickFont = (0, $b01a7196b5650856$export$34aec0b863436764)(optsAtIndex.font);
+            const tickFont = (0, $b01a7196b5650856$export$1a8f5705751d8277)(optsAtIndex.font);
             offset = this.getDistanceFromCenterForValue(this.ticks[index].value);
             if (optsAtIndex.showLabelBackdrop) {
                 ctx.font = tickFont.string;
                 width = ctx.measureText(tick.label).width;
                 ctx.fillStyle = optsAtIndex.backdropColor;
-                const padding = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(optsAtIndex.backdropPadding);
+                const padding = (0, $b01a7196b5650856$export$a17c37559e1db147)(optsAtIndex.backdropPadding);
                 ctx.fillRect(-width / 2 - padding.left, -offset - tickFont.size / 2 - padding.top, width + padding.width, tickFont.size + padding.height);
             }
-            (0, $b01a7196b5650856$export$dc98b0b04f4c7758)(ctx, tick.label, 0, -offset, tickFont, {
+            (0, $b01a7196b5650856$export$a05254e7c3aeba6e)(ctx, tick.label, 0, -offset, tickFont, {
                 color: optsAtIndex.color,
                 strokeColor: optsAtIndex.textStrokeColor,
                 strokeWidth: optsAtIndex.textStrokeWidth
@@ -16326,14 +16562,14 @@ function $96f6c9dd9eb68c73$var$sorter(a, b) {
     return a - b;
 }
 function $96f6c9dd9eb68c73$var$parse(scale, input) {
-    if ((0, $b01a7196b5650856$export$342063e11d6c3cad)(input)) return null;
+    if ((0, $b01a7196b5650856$export$9fa96a7d116ea3ce)(input)) return null;
     const adapter = scale._adapter;
     const { parser: parser, round: round, isoWeekday: isoWeekday } = scale._parseOpts;
     let value = input;
     if (typeof parser === 'function') value = parser(value);
-    if (!(0, $b01a7196b5650856$export$39b482c5e57630a8)(value)) value = typeof parser === 'string' ? adapter.parse(value, parser) : adapter.parse(value);
+    if (!(0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(value)) value = typeof parser === 'string' ? adapter.parse(value, parser) : adapter.parse(value);
     if (value === null) return null;
-    if (round) value = round === 'week' && ((0, $b01a7196b5650856$export$d141bba7fdc215a3)(isoWeekday) || isoWeekday === true) ? adapter.startOf(value, 'isoWeek', isoWeekday) : adapter.startOf(value, round);
+    if (round) value = round === 'week' && ((0, $b01a7196b5650856$export$28f7fcd39efa255)(isoWeekday) || isoWeekday === true) ? adapter.startOf(value, 'isoWeek', isoWeekday) : adapter.startOf(value, round);
     return +value;
 }
 function $96f6c9dd9eb68c73$var$determineUnitForAutoTicks(minUnit, min, max, capacity) {
@@ -16358,12 +16594,13 @@ function $96f6c9dd9eb68c73$var$determineMajorUnit(unit) {
     }
 }
 function $96f6c9dd9eb68c73$var$addTick(ticks, time, timestamps) {
-    if (!timestamps) ticks[time] = true;
-    else if (timestamps.length) {
-        const { lo: lo, hi: hi } = (0, $b01a7196b5650856$export$f96d196f7728bb5)(timestamps, time);
-        const timestamp = timestamps[lo] >= time ? timestamps[lo] : timestamps[hi];
-        ticks[timestamp] = true;
+    let timestamp = time;
+    if (timestamps) {
+        if (!timestamps.length) return;
+        const { lo: lo, hi: hi } = (0, $b01a7196b5650856$export$2329c99376c9d0a4)(timestamps, time);
+        timestamp = timestamps[lo] >= time ? timestamps[lo] : timestamps[hi];
     }
+    if (ticks[ticks.length - 1] !== timestamp) ticks.push(timestamp);
 }
 function $96f6c9dd9eb68c73$var$setMajorTicks(scale, ticks, map, majorUnit) {
     const adapter = scale._adapter;
@@ -16371,25 +16608,23 @@ function $96f6c9dd9eb68c73$var$setMajorTicks(scale, ticks, map, majorUnit) {
     const last = ticks[ticks.length - 1].value;
     let major, index;
     for(major = first; major <= last; major = +adapter.add(major, 1, majorUnit)){
-        index = map[major];
+        index = map.get(major);
         if (index >= 0) ticks[index].major = true;
     }
     return ticks;
 }
 function $96f6c9dd9eb68c73$var$ticksFromTimestamps(scale, values, majorUnit) {
-    const ticks = [];
-    const map = {};
     const ilen = values.length;
-    let i, value;
-    for(i = 0; i < ilen; ++i){
-        value = values[i];
-        map[value] = i;
-        ticks.push({
-            value: value,
-            major: false
-        });
-    }
-    return ilen === 0 || !majorUnit ? ticks : $96f6c9dd9eb68c73$var$setMajorTicks(scale, ticks, map, majorUnit);
+    const ticks = new Array(ilen);
+    let i;
+    for(i = 0; i < ilen; ++i)ticks[i] = {
+        value: values[i],
+        major: false
+    };
+    if (ilen === 0 || !majorUnit) return ticks;
+    const map = new Map();
+    for(i = 0; i < ilen; ++i)map.set(values[i], i);
+    return $96f6c9dd9eb68c73$var$setMajorTicks(scale, ticks, map, majorUnit);
 }
 class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$d60cfc58d3c358b6 {
     static id = 'time';
@@ -16429,7 +16664,7 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
         const time = scaleOpts.time || (scaleOpts.time = {});
         const adapter = this._adapter = new $96f6c9dd9eb68c73$export$f32766ea09ec8bc4._date(scaleOpts.adapters.date);
         adapter.init(opts);
-        (0, $b01a7196b5650856$export$555508cbc6add439)(time.displayFormats, adapter.formats());
+        (0, $b01a7196b5650856$export$158acd800e1ef08b)(time.displayFormats, adapter.formats());
         this._parseOpts = {
             parser: time.parser,
             round: time.round,
@@ -16463,8 +16698,8 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
             _applyBounds(this._getLabelBounds());
             if (options.bounds !== 'ticks' || options.ticks.source !== 'labels') _applyBounds(this.getMinMax(false));
         }
-        min = (0, $b01a7196b5650856$export$39b482c5e57630a8)(min) && !isNaN(min) ? min : +adapter.startOf(Date.now(), unit);
-        max = (0, $b01a7196b5650856$export$39b482c5e57630a8)(max) && !isNaN(max) ? max : +adapter.endOf(Date.now(), unit) + 1;
+        min = (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(min) && !isNaN(min) ? min : +adapter.startOf(Date.now(), unit);
+        max = (0, $b01a7196b5650856$export$d66dc83d8cfc8dd)(max) && !isNaN(max) ? max : +adapter.endOf(Date.now(), unit) + 1;
         this.min = Math.min(min, max - 1);
         this.max = Math.max(min + 1, max);
     }
@@ -16492,12 +16727,12 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
         }
         const min = this.min;
         const max = this.max;
-        const ticks = (0, $b01a7196b5650856$export$2ed0fc6709e59212)(timestamps, min, max);
+        const ticks = (0, $b01a7196b5650856$export$3b14a55fb2447963)(timestamps, min, max);
         this._unit = timeOpts.unit || (tickOpts.autoSkip ? $96f6c9dd9eb68c73$var$determineUnitForAutoTicks(timeOpts.minUnit, this.min, this.max, this._getLabelCapacity(min)) : $96f6c9dd9eb68c73$var$determineUnitForFormatting(this, ticks.length, timeOpts.minUnit, this.min, this.max));
         this._majorUnit = !tickOpts.major.enabled || this._unit === 'year' ? undefined : $96f6c9dd9eb68c73$var$determineMajorUnit(this._unit);
         this.initOffsets(timestamps);
-        if (options.reverse) ticks.reverse();
-        return $96f6c9dd9eb68c73$var$ticksFromTimestamps(this, ticks, this._majorUnit);
+        const result = $96f6c9dd9eb68c73$var$ticksFromTimestamps(this, ticks, this._majorUnit);
+        return options.reverse ? result.reverse() : result;
     }
     afterAutoSkip() {
         if (this.options.offsetAfterAutoskip) this.initOffsets(this.ticks.map((tick)=>+tick.value));
@@ -16515,8 +16750,8 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
             else end = (last - this.getDecimalForValue(timestamps[timestamps.length - 2])) / 2;
         }
         const limit = timestamps.length < 3 ? 0.5 : 0.25;
-        start = (0, $b01a7196b5650856$export$25ce5a424b770e84)(start, 0, limit);
-        end = (0, $b01a7196b5650856$export$25ce5a424b770e84)(end, 0, limit);
+        start = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(start, 0, limit);
+        end = (0, $b01a7196b5650856$export$a9c23c6ac3fc3eca)(end, 0, limit);
         this._offsets = {
             start: start,
             end: end,
@@ -16530,10 +16765,10 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
         const options = this.options;
         const timeOpts = options.time;
         const minor = timeOpts.unit || $96f6c9dd9eb68c73$var$determineUnitForAutoTicks(timeOpts.minUnit, min, max, this._getLabelCapacity(min));
-        const stepSize = (0, $b01a7196b5650856$export$90a7f3efeed30595)(options.ticks.stepSize, 1);
+        const stepSize = (0, $b01a7196b5650856$export$c18d01048907ea92)(options.ticks.stepSize, 1);
         const weekday = minor === 'week' ? timeOpts.isoWeekday : false;
-        const hasWeekday = (0, $b01a7196b5650856$export$d141bba7fdc215a3)(weekday) || weekday === true;
-        const ticks = {};
+        const hasWeekday = (0, $b01a7196b5650856$export$28f7fcd39efa255)(weekday) || weekday === true;
+        const ticks = [];
         let first = min;
         let time, count;
         if (hasWeekday) first = +adapter.startOf(first, 'isoWeek', weekday);
@@ -16542,7 +16777,7 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
         const timestamps = options.ticks.source === 'data' && this.getDataTimestamps();
         for(time = first, count = 0; time < max; time = +adapter.add(time, stepSize, minor), count++)$96f6c9dd9eb68c73$var$addTick(ticks, time, timestamps);
         if (time === max || options.bounds === 'ticks' || count === 1) $96f6c9dd9eb68c73$var$addTick(ticks, time, timestamps);
-        return Object.keys(ticks).sort($96f6c9dd9eb68c73$var$sorter).map((x)=>+x);
+        return ticks;
     }
     getLabelForValue(value) {
         const adapter = this._adapter;
@@ -16560,7 +16795,7 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
     _tickFormatFunction(time, index, ticks, format) {
         const options = this.options;
         const formatter = options.ticks.callback;
-        if (formatter) return (0, $b01a7196b5650856$export$3722cfe417b6ed86)(formatter, [
+        if (formatter) return (0, $b01a7196b5650856$export$a93c5207d687da10)(formatter, [
             time,
             index,
             ticks
@@ -16575,10 +16810,15 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
         return this._adapter.format(time, format || (major ? majorFormat : minorFormat));
     }
     generateTickLabels(ticks) {
+        const formatter = this.options.ticks.callback;
         let i, ilen, tick;
         for(i = 0, ilen = ticks.length; i < ilen; ++i){
             tick = ticks[i];
-            tick.label = this._tickFormatFunction(tick.value, i, ticks);
+            tick.label = formatter ? (0, $b01a7196b5650856$export$a93c5207d687da10)(formatter, [
+                tick.value,
+                i,
+                ticks
+            ], this) : this._tickFormatFunction(tick.value, i, ticks);
         }
     }
     getDecimalForValue(value) {
@@ -16591,13 +16831,13 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
     }
     getValueForPixel(pixel) {
         const offsets = this._offsets;
-        const pos = this.getDecimalForPixel(pixel) / offsets.factor - offsets.end;
+        const pos = this.getDecimalForPixel(pixel) / offsets.factor - offsets.start;
         return this.min + pos * (this.max - this.min);
     }
     _getLabelSize(label) {
         const ticksOpts = this.options.ticks;
         const tickLabelWidth = this.ctx.measureText(label).width;
-        const angle = (0, $b01a7196b5650856$export$625550452a3fa3ec)(this.isHorizontal() ? ticksOpts.maxRotation : ticksOpts.minRotation);
+        const angle = (0, $b01a7196b5650856$export$8c78c7c36408ea29)(this.isHorizontal() ? ticksOpts.maxRotation : ticksOpts.minRotation);
         const cosRotation = Math.cos(angle);
         const sinRotation = Math.sin(angle);
         const tickFontSize = this._resolveTickFontOptions(0).size;
@@ -16635,7 +16875,7 @@ class $96f6c9dd9eb68c73$export$a894c72689ff3ec extends $96f6c9dd9eb68c73$export$
         return this._cache.labels = this._normalized ? timestamps : this.normalize(timestamps);
     }
     normalize(values) {
-        return (0, $b01a7196b5650856$export$71511d61b312f219)(values.sort($96f6c9dd9eb68c73$var$sorter));
+        return (0, $b01a7196b5650856$export$39b482c5e57630a8)(values.sort($96f6c9dd9eb68c73$var$sorter));
     }
 }
 function $96f6c9dd9eb68c73$var$interpolate(table, val, reverse) {
@@ -16643,11 +16883,11 @@ function $96f6c9dd9eb68c73$var$interpolate(table, val, reverse) {
     let hi = table.length - 1;
     let prevSource, nextSource, prevTarget, nextTarget;
     if (reverse) {
-        if (val >= table[lo].pos && val <= table[hi].pos) ({ lo: lo, hi: hi } = (0, $b01a7196b5650856$export$ef35774e6d314e91)(table, 'pos', val));
+        if (val >= table[lo].pos && val <= table[hi].pos) ({ lo: lo, hi: hi } = (0, $b01a7196b5650856$export$b4171a6734a65d42)(table, 'pos', val));
         ({ pos: prevSource, time: prevTarget } = table[lo]);
         ({ pos: nextSource, time: nextTarget } = table[hi]);
     } else {
-        if (val >= table[lo].time && val <= table[hi].time) ({ lo: lo, hi: hi } = (0, $b01a7196b5650856$export$ef35774e6d314e91)(table, 'time', val));
+        if (val >= table[lo].time && val <= table[hi].time) ({ lo: lo, hi: hi } = (0, $b01a7196b5650856$export$b4171a6734a65d42)(table, 'time', val));
         ({ time: prevSource, pos: prevTarget } = table[lo]);
         ({ time: nextSource, pos: nextTarget } = table[hi]);
     }
@@ -16723,7 +16963,7 @@ class $96f6c9dd9eb68c73$export$85df64a8eb6dc986 extends $96f6c9dd9eb68c73$export
     }
     getValueForPixel(pixel) {
         const offsets = this._offsets;
-        const decimal = this.getDecimalForPixel(pixel) / offsets.factor - offsets.end;
+        const decimal = this.getDecimalForPixel(pixel) / offsets.factor - offsets.start;
         return $96f6c9dd9eb68c73$var$interpolate(this._table, decimal * this._tableRange + this._minPos, true);
     }
 }
@@ -17811,8 +18051,27 @@ class $b642db848cc622aa$export$45a407047dba884a extends (0, $ab210b2da7b39b9d$ex
 };
 
 
+/** Integrations whose devices the Pi-hole card can display */ const $a1c3df4b1a664a1d$var$PI_HOLE_PLATFORMS = [
+    'pi_hole_v6',
+    'pi_hole'
+];
+const $a1c3df4b1a664a1d$export$eef4717271055433 = (hass, entityId)=>{
+    const entity = hass.entities[entityId];
+    if (!entity?.device_id || !$a1c3df4b1a664a1d$var$PI_HOLE_PLATFORMS.includes(entity.platform ?? '')) return null;
+    return [
+        {
+            label: 'Pi-hole',
+            config: {
+                type: 'custom:pi-hole',
+                device_id: entity.device_id
+            }
+        }
+    ];
+};
+
+
 var $b06602ab53bd58a3$exports = {};
-$b06602ab53bd58a3$exports = JSON.parse("{\"name\":\"pi-hole\",\"version\":\"0.28.0\",\"author\":{\"name\":\"Patrick Masters\",\"url\":\"https://curiouscat.consulting/projects/ha-pi-hole-card?utm_source=github-pi-hole&utm_medium=package-metadata&utm_campaign=oss-presence&utm_content=author-url\"},\"license\":\"ISC\",\"prettier\":\"@homeassistant-extras/config/prettier\",\"description\":\"UDPATE ME.\",\"homepage\":\"https://homeassistant-extras.github.io/pi-hole-card/\",\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/homeassistant-extras/pi-hole-card.git\"},\"bugs\":{\"url\":\"https://github.com/homeassistant-extras/pi-hole-card/issues\"},\"source\":\"src/index.ts\",\"module\":\"dist/pi-hole-card.js\",\"targets\":{\"module\":{\"includeNodeModules\":true}},\"@parcel/resolver-default\":{\"packageExports\":true},\"scripts\":{\"watch\":\"parcel watch\",\"build\":\"parcel build\",\"lint\":\"eslint .\",\"lint:fix\":\"eslint . --fix\",\"format\":\"prettier --write .\",\"pass\":\"yarn format && yarn typecheck && yarn lint && yarn test\",\"typecheck\":\"tsc --noEmit && tsc -p tsconfig.test.json --noEmit\",\"test\":\"TS_NODE_PROJECT='./tsconfig.test.json' mocha\",\"test:coverage\":\"nyc yarn run test\",\"test:watch\":\"TS_NODE_PROJECT='./tsconfig.test.json' mocha --watch\",\"update\":\"npx npm-check-updates -u && yarn install\"},\"devDependencies\":{\"@eslint/js\":\"^10.0.1\",\"@homeassistant-extras/config\":\"^0.3.1\",\"@istanbuljs/nyc-config-typescript\":\"^1.0.2\",\"@open-wc/testing\":\"^5.0.0\",\"@parcel/transformer-inline-string\":\"^2.16.4\",\"@testing-library/dom\":\"^10.4.2\",\"@trivago/prettier-plugin-sort-imports\":\"^6.0.2\",\"@types/chai\":\"^5.2.3\",\"@types/jsdom\":\"^30.0.0\",\"@types/mocha\":\"^10.0.10\",\"@types/node\":\"^26.6.3\",\"@types/sinon\":\"^22.0.0\",\"chai\":\"^6.2.2\",\"eslint\":\"^10.11.0\",\"eslint-plugin-lit\":\"^2.3.1\",\"eslint-plugin-wc\":\"^3.1.0\",\"globals\":\"^17.12.0\",\"jsdom\":\"^30.1.1\",\"mocha\":\"^12.0.2\",\"nyc\":\"^18.0.0\",\"parcel\":\"^2.16.4\",\"prettier\":\"3.9.9\",\"prettier-plugin-organize-imports\":\"^4.3.0\",\"sinon\":\"^22.1.0\",\"ts-node\":\"^10.9.2\",\"tsconfig-paths\":\"^4.2.0\",\"typescript\":\"^6.0.3\",\"typescript-eslint\":\"^8.70.1\"},\"dependencies\":{\"@homeassistant-extras/hass\":\"^0.8.0\",\"@lit/task\":\"^1.0.3\",\"chart.js\":\"^4.5.1\",\"fast-deep-equal\":\"^3.1.3\",\"lit\":\"^3.3.3\"}}");
+$b06602ab53bd58a3$exports = JSON.parse("{\"name\":\"pi-hole\",\"version\":\"0.29.0\",\"author\":{\"name\":\"Patrick Masters\",\"url\":\"https://curiouscat.consulting/projects/ha-pi-hole-card?utm_source=github-pi-hole&utm_medium=package-metadata&utm_campaign=oss-presence&utm_content=author-url\"},\"license\":\"ISC\",\"prettier\":\"@homeassistant-extras/config/prettier\",\"description\":\"UDPATE ME.\",\"homepage\":\"https://homeassistant-extras.github.io/pi-hole-card/\",\"repository\":{\"type\":\"git\",\"url\":\"https://github.com/homeassistant-extras/pi-hole-card.git\"},\"bugs\":{\"url\":\"https://github.com/homeassistant-extras/pi-hole-card/issues\"},\"source\":\"src/index.ts\",\"module\":\"dist/pi-hole-card.js\",\"targets\":{\"module\":{\"includeNodeModules\":true}},\"@parcel/resolver-default\":{\"packageExports\":true},\"scripts\":{\"watch\":\"parcel watch\",\"build\":\"parcel build\",\"lint\":\"eslint .\",\"lint:fix\":\"eslint . --fix\",\"format\":\"prettier --write .\",\"pass\":\"yarn format && yarn typecheck && yarn lint && yarn test\",\"typecheck\":\"tsc --noEmit && tsc -p tsconfig.test.json --noEmit\",\"test\":\"TS_NODE_PROJECT='./tsconfig.test.json' mocha\",\"test:coverage\":\"nyc yarn run test\",\"test:watch\":\"TS_NODE_PROJECT='./tsconfig.test.json' mocha --watch\",\"update\":\"npx npm-check-updates -u && yarn install\"},\"devDependencies\":{\"@eslint/js\":\"^10.0.1\",\"@homeassistant-extras/config\":\"^0.3.1\",\"@istanbuljs/nyc-config-typescript\":\"^1.0.2\",\"@open-wc/testing\":\"^5.0.0\",\"@parcel/transformer-inline-string\":\"^2.16.4\",\"@testing-library/dom\":\"^10.4.2\",\"@trivago/prettier-plugin-sort-imports\":\"^7.0.0\",\"@types/chai\":\"^5.2.3\",\"@types/jsdom\":\"^30.0.0\",\"@types/mocha\":\"^10.0.10\",\"@types/node\":\"^26.6.12\",\"@types/sinon\":\"^22.0.2\",\"chai\":\"^6.3.0\",\"eslint\":\"^10.17.0\",\"eslint-plugin-lit\":\"^2.4.0\",\"eslint-plugin-wc\":\"^3.1.1\",\"globals\":\"^17.15.0\",\"jsdom\":\"^31.3.0\",\"mocha\":\"^12.0.3\",\"nyc\":\"^18.0.0\",\"parcel\":\"^2.16.4\",\"prettier\":\"3.10.3\",\"prettier-plugin-organize-imports\":\"^4.3.0\",\"sinon\":\"^22.1.0\",\"ts-node\":\"^10.9.2\",\"tsconfig-paths\":\"^4.2.0\",\"typescript\":\"^6.0.3\",\"typescript-eslint\":\"^8.76.0\"},\"dependencies\":{\"@homeassistant-extras/hass\":\"^0.10.0\",\"@lit/task\":\"^1.0.3\",\"chart.js\":\"^4.6.3\",\"fast-deep-equal\":\"^3.1.3\",\"lit\":\"^3.3.3\"}}");
 
 
 // Register the custom elements with the browser
@@ -17833,7 +18092,9 @@ globalThis.customCards.push({
     // Show a preview of the card in the UI
     preview: true,
     // URL for the card's documentation
-    documentationURL: 'https://github.com/homeassistant-extras/pi-hole-card'
+    documentationURL: 'https://github.com/homeassistant-extras/pi-hole-card',
+    getEntitySuggestion: // Card-picker entity suggestion hook (Home Assistant 2026.6+)
+    $a1c3df4b1a664a1d$export$eef4717271055433
 });
 console.info(`%c\u{1F431} Poat's Tools: pi-hole-card - ${(0, $b06602ab53bd58a3$exports.version)}`, 'color: #CFC493;');
 
